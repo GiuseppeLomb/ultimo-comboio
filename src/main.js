@@ -25,6 +25,14 @@ import { typewriter } from './ui/typewriter.js';
 import { createAudio } from './audio/engine.js';
 import { createMusic } from './audio/music.js';
 import { createIntro } from './game/intro.js';
+import { ITEMS, COMBOS } from './data/items.js';
+import { PHRASES, ENDINGS } from './data/notebook.js';
+import { newRun, tick, watch, addMatches, addItem, combine } from './logic/run.js';
+import { newMeta, addClue, learn, seePhrase, addEnding, serialize, deserialize } from './logic/meta.js';
+import { viewObject, doAction, useItemOn } from './logic/interact.js';
+import { createInventory } from './ui/inventory.js';
+import { createNotebook } from './ui/notebook.js';
+import { createMenu } from './ui/menu.js';
 
 const DEBUG = new URLSearchParams(location.search).get('debug') === '1';
 const deg = Math.PI / 180;
@@ -40,7 +48,13 @@ async function boot() {
     await f.load();
   } catch (e) { /* fonte de recurso */ }
   const touch = matchMedia('(pointer: coarse)').matches;
-  const settings = Object.assign({ goreReduced: false, reduceMotion: matchMedia('(prefers-reduced-motion: reduce)').matches, volume: 0.9 }, store.get('def', {}));
+  // o que fica entre tentativas: caderno, finais, definições, abertura vista, tutorial feito
+  let raw = null;
+  try { raw = localStorage.getItem('uc_meta'); } catch (e) { /* sem gravação */ }
+  const meta = raw ? deserialize(raw) : newMeta();
+  if (!raw && matchMedia('(prefers-reduced-motion: reduce)').matches) meta.settings.reduceMotion = true;
+  const saveMeta = () => { try { localStorage.setItem('uc_meta', serialize(meta)); } catch (e) { /* sem gravação */ } };
+  const settings = meta.settings;
 
   const canvas = document.getElementById('view');
   const R = createRenderer(canvas, CONFIG);
@@ -119,6 +133,13 @@ async function boot() {
   const hud = createHud(TXT, touch);
   const input = createInput(canvas, hud.els);
   const overlay = createOverlay(TXT, settings);
+  const inventory = createInventory(TXT, ITEMS);
+  const notebook = createNotebook(TXT, PHRASES, ENDINGS, () => meta, (id) => showClue(id));
+  const menu = createMenu(TXT, settings, () => applySettings(), {
+    recomecar: () => restartRun(),
+    caderno: () => openNotebook(),
+    menu: () => toTitle(),
+  });
   const A = createAudio();
   const music = createMusic(A);
   const intro = createIntro(STATION);
@@ -130,7 +151,7 @@ async function boot() {
 
   const game = {
     state: 'start', t: 0, dying: 0, fadeIn: 0, twitch: 0, scaredCd: 0, approachCd: 0, dogT: 12, stepT: 0,
-    matches: 4, loop: 1, pending: null, tutorial: null, wayBack: 0,
+    run: newRun(), useItem: null, pending: null, tutorial: null, wayBack: 0, thunderT: 90,
     grid, scene,
     camTarget: new THREE.Vector3(E.x, 0.8, E.z),
     aim: new THREE.Vector3(E.x, 0.8, E.z),
@@ -140,17 +161,23 @@ async function boot() {
       player.x = E.x; player.z = E.z; player.facing = Math.PI / 2; setPath(player, null);
       lighter.gas = lighter.max; lighter.on = false;
       resetSoul(soul); placeSoul();
-      game.matches = 4; game.pending = null;
+      game.run = newRun(); game.pending = null; setUse(null);
       game.dying = 0; game.fadeIn = 1;
       game.camTarget.set(E.x, 0.8, E.z);
     },
     setPs1(on) { R.post.uDither.value = on ? 1 : 0; R.post.uGrade.value = on ? 1 : 0; CONFIG.snap = on ? 0.5 : 100; fitCamera(); },
     debugSoulNear() { soul.x = player.x + 4; soul.z = player.z; soul.path = null; placeSoul(); },
+    debugLoop(n) { game.run.loop = n; music.setStage(stageFor(n)); },
+    debugSkip(s) { for (const ev of tick(game.run, s)) onLoopEvent(ev); },
+    debugItems() { for (const id of Object.keys(ITEMS)) addItem(game.run, id); },
+    debugMatches() { addMatches(game.run, 4); },
+    debugFacts() { learn(meta, PHRASES.flatMap((p) => p.needs), PHRASES); for (const p of PHRASES) seePhrase(meta, p.id); learn(meta, [], PHRASES); saveMeta(); },
+    debugEnding(n) { endGame(n); },
   };
   if (DEBUG) {
     const { createDebug } = await import('./ui/debug.js');
     dbg = createDebug(game);
-    window.__uc = { game, player, soul, lighter, toggleLighter, intro, A, music, overlay, CONFIG };
+    window.__uc = { game, player, soul, lighter, toggleLighter, intro, A, music, overlay, CONFIG, meta, inventory, notebook, menu };
   }
 
   function placeSoul() {
@@ -210,7 +237,8 @@ async function boot() {
     hud.setVisible(false);
     letter.classList.add('on');
     cap.classList.remove('on');
-    skipBtn.hidden = !(store.get('intro', false) || DEBUG);
+    skipBtn.hidden = !(meta.introSeen || DEBUG);
+    document.body.classList.add('cine');
     lighter.on = false;
     setPath(player, null);
     music.setStage('abertura_corrida');
@@ -219,7 +247,8 @@ async function boot() {
     game.fadeIn = 1;
   }
   function endIntro() {
-    store.set('intro', true);
+    meta.introSeen = true; saveMeta();
+    document.body.classList.remove('cine');
     game.state = 'play';
     letter.classList.remove('on');
     cap.classList.remove('on');
@@ -231,12 +260,12 @@ async function boot() {
     game.camTarget.set(E.x, 0.8, E.z);
     fitCamera();
     hud.setVisible(true);
-    music.setStage('estacao_voltas_1_2');
-    if (!store.get('tut', false)) setTimeout(() => startTutorial(), 900);
+    music.setStage(stageFor(game.run.loop));
+    if (!meta.tutorialDone) setTimeout(() => startTutorial(), 900);
   }
   enter.addEventListener('click', async () => {
     await A.start();
-    A.setVolume(settings.volume);
+    applySettings();
     A.resume();
     await music.init().catch(() => {});
     A.preload(['passos/terra', 'passos/betao', 'objetos/isqueiro_acender', 'ambiente/caes_ao_longe', 'sobrenatural/alma_aproxima']);
@@ -249,6 +278,18 @@ async function boot() {
     if (game.state === 'intro' && !skipBtn.hidden && ['Escape', 'Enter', 'Space'].includes(e.code)) intro.done = true;
   });
   hud.els.btn.addEventListener('pointerdown', (e) => { e.preventDefault(); input.toggleLighter = true; });
+  const busy = () => overlay.open || inventory.open || notebook.open || menu.open;
+  document.getElementById('btnInv').addEventListener('click', () => { if (!busy()) openInventory(); });
+  document.getElementById('btnNotebook').addEventListener('click', () => { if (!busy()) openNotebook(); });
+  document.getElementById('btnPause').addEventListener('click', () => { if (!busy() && game.state === 'play') menu.show(); });
+  for (const [k, id] of [['invBtn', 'btnInv'], ['nbBtn', 'btnNotebook'], ['pauseBtn', 'btnPause']]) document.getElementById(id).setAttribute('aria-label', TXT[k]);
+  window.addEventListener('keydown', (e) => {
+    if (e.defaultPrevented || e.repeat || game.state !== 'play' || busy() || hud.helpOpen) return;
+    if (e.code === 'Escape') { if (game.useItem) setUse(null); else menu.show(); }
+    else if (e.code === 'KeyI' || e.code === 'Tab') { e.preventDefault(); openInventory(); }
+    else if (e.code === 'KeyC') openNotebook();
+  });
+  canvas.addEventListener('contextmenu', () => setUse(null));
   document.addEventListener('visibilitychange', () => A.resume());
 
   // ---------- tutorial: 3 dicas, uma de cada vez ----------
@@ -258,7 +299,7 @@ async function boot() {
     const tu = game.tutorial;
     if (!tu || tu.step !== step || tu.wait > 0) return;
     tu.tip.close();
-    if (step >= 2) { game.tutorial = null; store.set('tut', true); return; }
+    if (step >= 2) { game.tutorial = null; meta.tutorialDone = true; saveMeta(); return; }
     tu.wait = 1.4;
   }
   hud.els.tip.addEventListener('pointerdown', () => { if (game.tutorial) tutorialDone(game.tutorial.step); });
@@ -280,17 +321,127 @@ async function boot() {
     ray.setFromCamera(ndc(cx, cy), camera);
     return ray.ray.intersectPlane(ground, hit) ? hit.clone() : null;
   }
+  const useChip = document.getElementById('useChip');
+  function setUse(id) {
+    game.useItem = id;
+    useChip.classList.toggle('on', !!id);
+    if (id) useChip.textContent = TXT.using.replace('{x}', ITEMS[id].nome);
+  }
+  // caderno: pista + factos + frases vistas
+  function record(id, entry, facts, frases) {
+    addClue(meta, id, entry);
+    for (const p of frases || []) seePhrase(meta, p);
+    const gained = learn(meta, facts || [], PHRASES);
+    if (gained.length) setTimeout(() => hud.say(TXT.phraseGained, 2.4), 400);
+    saveMeta();
+  }
   async function openObject(o) {
     game.pending = null;
     setPath(player, null);
     player.facing = Math.atan2(o.hit[0] - player.x, o.hit[2] - player.z);
-    if (/jornal|abilio|caixote|horario|calendario/.test(o.id)) A.play('objetos/jornal', { pos: [o.hit[0], o.hit[1], o.hit[2]], vol: 0.6 });
-    if (o.id === 'gaveta') A.play('objetos/gaveta_abrir', { pos: [o.hit[0], o.hit[1], o.hit[2]] });
-    if (o.id === 'tv') A.play('objetos/tv_ligar', { pos: [o.hit[0], o.hit[1], o.hit[2]] });
+    const P = [o.hit[0], o.hit[1], o.hit[2]];
+    if (game.useItem) { const it = game.useItem; setUse(null); return useOn(it, o); }
+    if (/jornal|abilio|caixote|horario|calendario/.test(o.id)) A.play('objetos/jornal', { pos: P, vol: 0.6 });
+    if (o.id === 'gaveta') A.play('objetos/gaveta_abrir', { pos: P });
+    if (o.id === 'tv') A.play('objetos/tv_ligar', { pos: P });
     tutorialDone(2);
-    await overlay.show({ img: o.img, text: o.text, more: o.more });
-    if (o.id === 'gaveta') A.play('objetos/gaveta_fechar', { pos: [o.hit[0], o.hit[1], o.hit[2]] });
-    if (o.id === 'tv') A.play('objetos/tv_desligar', { pos: [o.hit[0], o.hit[1], o.hit[2]] });
+    let v = viewObject(o, game.run);
+    record(o.id, { img: v.img, text: v.text, more: v.more, loop: game.run.loop }, v.facts, v.frases);
+    for (;;) {
+      const r = await overlay.show({ img: v.img, text: v.text, more: v.more, actions: v.actions });
+      if (!r || !r.action) break;
+      const a = v.actions.find((x) => x.id === r.action);
+      if (a.cost && game.run.matches < a.cost) { A.play('objetos/fosforo_falha', { vol: 0.8 }); hud.say(TXT.noMatches, 2.4); break; }
+      let code;
+      if (a.input) {
+        code = await overlay.code({ img: v.img, text: v.text, onTurn: () => A.play('objetos/cofre_rodar', { pos: P, vol: 0.35 }) }, a.input.digits);
+        if (code === null) continue; // cancelou: não gasta nada
+      }
+      const res = doAction(o, a.id, game.run, code);
+      if (!res.ok) break;
+      if (a.cost) A.play('objetos/fosforo_riscar', { pos: [player.x, 1.2, player.z], vol: 0.8 });
+      if (a.sound && !res.failed) A.play(a.sound, { pos: P });
+      if (res.gave) hud.say(TXT.gotItem.replace('{x}', ITEMS[res.gave].nome), 2);
+      v = viewObject(o, game.run);
+      v = { ...v, text: res.text || v.text };
+    }
+    if (o.id === 'gaveta') A.play('objetos/gaveta_fechar', { pos: P });
+    if (o.id === 'tv') A.play('objetos/tv_desligar', { pos: P });
+  }
+  const USES = []; // usar itens em objetos da estação: nenhum por agora (cabine, alavanca e mapa vêm com o comboio)
+  function useOn(item, o) {
+    const res = useItemOn(item, o, game.run, USES);
+    if (!res.ok) { if (res.reason === 'sem_fosforos') { A.play('objetos/fosforo_falha', { vol: 0.8 }); hud.say(TXT.noMatches, 2.4); } else hud.say(TXT.notHere, 1.8); return; }
+    A.play('objetos/fosforo_riscar', { pos: [player.x, 1.2, player.z], vol: 0.8 });
+    if (res.text) overlay.show({ img: o.img, text: res.text });
+  }
+  async function openInventory() {
+    if (game.state !== 'play') return;
+    A.play('corpo/roupa_movimento', { vol: 0.5 });
+    const r = await inventory.show(game.run.inv);
+    if (!r) return;
+    if (r.use) { setUse(r.use); return; }
+    if (r.examine) {
+      const it = ITEMS[r.examine];
+      if (r.examine === 'livro_servico') A.play('objetos/livro_de_servico', { vol: 0.7 });
+      else A.play('objetos/papel_apanhar', { vol: 0.5 });
+      record('item_' + r.examine, { img: it.img, text: it.nome + '. ' + it.texto, more: it.more, loop: game.run.loop }, it.facts, it.frases);
+      if (it.img) await overlay.show({ img: it.img, text: it.texto, more: it.more });
+      else hud.say(it.texto, 2.6);
+      return;
+    }
+    if (r.combine) {
+      const res = combine(game.run, r.combine[0], r.combine[1], COMBOS);
+      hud.say(res ? (res.done || TXT.gotItem.replace('{x}', ITEMS[res.give].nome)) : TXT.noCombo, 2);
+    }
+  }
+  async function openNotebook(tab) {
+    A.play('objetos/papel_apanhar', { vol: 0.4 });
+    await notebook.show(tab);
+  }
+  function showClue(id) {
+    const c = meta.clues[id];
+    if (c && c.img) overlay.show({ img: c.img, text: c.text, more: c.more });
+  }
+  const stageFor = (l) => (l <= 2 ? 'estacao_voltas_1_2' : l <= 4 ? 'voltas_3_4' : 'voltas_5_6_e_tunel');
+  const TRAIN = [0, 1.6, STATION.track.z];
+  function onLoopEvent(ev) {
+    if (ev.type === 'chegada') A.play('comboio/chegada_e_paragem', { pos: TRAIN, ref: 9, roll: 0.5 });
+    else if (ev.type === 'portas_abrem') A.play('comboio/portas_abrir', { pos: TRAIN, ref: 7, roll: 0.6 });
+    else if (ev.type === 'portas_fecham') A.play('comboio/portas_fechar', { pos: TRAIN, ref: 7, roll: 0.6 });
+    else if (ev.type === 'partida') A.play('comboio/partida', { pos: TRAIN, ref: 9, roll: 0.5 });
+    else if (ev.type === 'volta') {
+      setTimeout(() => A.play('objetos/caixa_fosforos', { vol: 0.8 }), 1200);
+      hud.say(TXT.newLoop.replace('{n}', ev.loop), 2);
+      music.setStage(stageFor(ev.loop));
+    } else if (ev.type === 'fim_v6') endGame(1);
+  }
+  // Final (versão da fase 2: imagem + texto; os ecrãs de final completos vêm na fase 5)
+  async function endGame(n) {
+    if (game.state !== 'play') return;
+    game.state = 'ending';
+    lighter.on = false;
+    music.final(n === 4 ? 'alvorada' : 'desfazer');
+    const e = ENDINGS.find((x) => x.n === n);
+    addEnding(meta, n); saveMeta();
+    await overlay.show({ img: 'img_final_maquinista', text: `${e.titulo}\n\n${TXT.endingMaquinista}\n\n${TXT.endingOf.replace('{n}', n)}`, minTime: 2 });
+    toTitle();
+  }
+  function toTitle() {
+    game.state = 'start';
+    hud.setVisible(false);
+    document.body.classList.add('cine');
+    if (game.tutorial) { game.tutorial.tip.close(); game.tutorial = null; }
+    game.reset();
+    music.stop(1);
+    start.classList.remove('off');
+  }
+  function restartRun() { game.reset(); beginIntro(); }
+  function applySettings() {
+    A.setVolume(settings.volume); A.setMuted(settings.muted);
+    document.documentElement.style.setProperty('--ts', settings.textSize);
+    document.body.classList.toggle('rm', settings.reduceMotion);
+    saveMeta();
   }
   function surface(x, z) { return x < STATION.platform.x0 - 0.2 || z < -4.25 && !inBuilding(x, z) ? 'terra' : 'betao'; }
 
@@ -303,8 +454,7 @@ async function boot() {
     setTimeout(async () => {
       music.shock();
       await overlay.show({ img: 'img_morte', text: TXT.touched, shock: true, minTime: 2 });
-      game.reset();
-      beginIntro();
+      restartRun();
     }, 1300);
   }
 
@@ -319,7 +469,7 @@ async function boot() {
     game.t += dt;
     const t = game.t;
     const flags = dbg ? dbg.flags : {};
-    const paused = overlay.open || hud.helpOpen;
+    const paused = overlay.open || hud.helpOpen || inventory.open || notebook.open || menu.open;
 
     for (const l of lampLights) {
       l.prevK = l.k;
@@ -371,6 +521,7 @@ async function boot() {
         if (o) { game.pending = o; [tx, tz] = o.stand; }
         else {
           game.pending = null;
+          if (game.useItem) setUse(null);
           const g = screenToGround(c.x, c.y);
           if (!g) continue;
           tx = g.x; tz = g.z;
@@ -389,6 +540,7 @@ async function boot() {
       updatePlayer(player, { x: wx, z: wz, run: input.run() }, grid, CONFIG.player, dt);
       walkSpeed = player.speed; run = input.run() && player.moving;
       updateLighter(lighter, dt, flags.infiniteGas);
+      for (const ev of tick(game.run, dt)) onLoopEvent(ev);
       if (game.pending && !player.path) {
         const o = game.pending;
         if (Math.hypot(player.x - o.stand[0], player.z - o.stand[1]) < 1.6) openObject(o);
@@ -433,6 +585,11 @@ async function boot() {
         amb.whisper.set({ vol: Math.max(0, 1 - near / 10) * 0.8 });
         amb.heartSlow.set({ vol: near < 6 && near >= 2.5 ? 0.7 : 0 });
         amb.heartFast.set({ vol: near < 2.5 ? 0.85 : 0 });
+      }
+      // trovões raros nas voltas 4–6
+      if (game.run.loop >= 4) {
+        game.thunderT -= dt;
+        if (game.thunderT <= 0) { game.thunderT = 60 + rnd() * 90; A.play('ambiente/trovao_longe', { bus: 'amb', vol: 0.9 }); }
       }
       // cães ao longe, ao acaso a cada 20–60 s
       game.dogT -= dt;
@@ -558,10 +715,10 @@ async function boot() {
 
     // pós
     R.post.uTime.value = t;
-    R.post.uTear.value = game.state === 'dying' && game.dying > 0 ? Math.min(1, (1.3 - game.dying) * 2.5) : 0;
+    R.post.uTear.value = !settings.reduceMotion && game.state === 'dying' && game.dying > 0 ? Math.min(1, (1.3 - game.dying) * 2.5) : 0;
     if (game.fadeIn > 0) game.fadeIn = Math.max(0, game.fadeIn - dt * 0.7);
     R.post.uFade.value = game.state === 'dying' ? Math.min(1, Math.max(0, (0.5 - game.dying) / 0.5)) : game.fadeIn;
-    hud.update(dt, { lighter, matches: game.matches, loop: game.loop, clock: '23:59', t });
+    hud.update(dt, { lighter, matches: game.run.matches, loop: game.run.loop, clock: watch(game.run), t });
 
     R.renderer.info.reset();
     R.render(scene, camera);

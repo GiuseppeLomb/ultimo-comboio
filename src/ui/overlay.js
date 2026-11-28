@@ -1,4 +1,5 @@
-// Camada de interação: imagem em ecrã inteiro (zoom lento) + texto à máquina de escrever + Ler mais.
+// Camada de interação: imagem em ecrã inteiro (zoom lento) + texto à máquina de escrever + Ler mais
+// + ações (as que gastam fósforo levam o fósforo desenhado) + código em rodas de dígitos.
 // Clicar completa a frase; clicar de novo avança/fecha.
 import { filteredImage, grainDataURL } from './imagefx.js';
 import { typewriter } from './typewriter.js';
@@ -9,34 +10,40 @@ export function createOverlay(TXT, settings) {
   el.setAttribute('role', 'dialog');
   el.setAttribute('aria-modal', 'true');
   el.innerHTML = `<div class="ov-img"><div class="ov-zoom"></div><div class="ov-grain"></div></div>
-    <div class="ov-box"><p class="ov-text"></p><div class="ov-act"><button type="button" class="ov-more"></button><span class="ov-next" aria-hidden="true"></span></div></div>`;
+    <div class="ov-box"><p class="ov-text"></p>
+      <div class="ov-input" hidden></div>
+      <div class="ov-acts"></div>
+      <div class="ov-act"><button type="button" class="ov-more"></button><span class="ov-next" aria-hidden="true"></span></div></div>`;
   document.body.appendChild(el);
   const zoom = el.querySelector('.ov-zoom'), textEl = el.querySelector('.ov-text');
   const moreBtn = el.querySelector('.ov-more'), next = el.querySelector('.ov-next');
+  const acts = el.querySelector('.ov-acts'), inputEl = el.querySelector('.ov-input');
   el.querySelector('.ov-grain').style.backgroundImage = `url(${grainDataURL()})`;
   moreBtn.textContent = TXT.more;
-  let tw = null, cur = null, resolve = null, minUntil = 0, showingMore = false;
+  let tw = null, cur = null, resolve = null, minUntil = 0, showingMore = false, digits = null;
 
   function setText(t) {
     next.classList.remove('on');
-    tw = typewriter(textEl, t, 40, () => next.classList.add('on'));
+    acts.classList.remove('on');
+    tw = typewriter(textEl, t, 40, () => { next.classList.add('on'); acts.classList.add('on'); });
   }
-  function close() {
+  function close(result) {
     if (!cur) return;
     if (tw) tw.cancel();
     el.classList.remove('on', 'shock');
     const r = resolve;
-    cur = null; resolve = null;
-    if (r) r();
+    cur = null; resolve = null; digits = null;
+    inputEl.hidden = true;
+    if (r) r(result);
   }
   function advance() {
     if (!cur) return;
     if (tw && !tw.done) { tw.complete(); return; }
-    if (performance.now() < minUntil) return;
+    if (performance.now() < minUntil || digits) return;
     close();
   }
   el.addEventListener('pointerdown', (e) => {
-    if (e.target === moreBtn) return;
+    if (e.target.closest('button')) return;
     e.preventDefault();
     advance();
   });
@@ -49,28 +56,71 @@ export function createOverlay(TXT, settings) {
   });
   window.addEventListener('keydown', (e) => {
     if (!cur) return;
+    if (digits && /^Digit\d$|^Numpad\d$/.test(e.code)) { e.preventDefault(); digits.type(e.code.slice(-1)); return; }
+    if (digits && e.code === 'Backspace') { digits.back(); return; }
+    if (digits && e.code === 'Enter') { digits.ok(); return; }
     if (e.code === 'Space' || e.code === 'Enter') { e.preventDefault(); advance(); }
-    else if (e.code === 'Escape') { if (performance.now() >= minUntil) close(); }
+    else if (e.code === 'Escape') { e.preventDefault(); if (performance.now() >= minUntil) close(); }
   });
+
+  function renderActions(list) {
+    acts.textContent = '';
+    for (const a of list || []) {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'ov-action' + (a.cost ? ' cost' : '');
+      b.innerHTML = (a.cost ? '<i class="match" aria-hidden="true"></i>' : '') + `<span></span>`;
+      b.querySelector('span').textContent = a.label;
+      if (a.cost) b.setAttribute('aria-label', `${a.label} (${TXT.costMatch})`);
+      b.addEventListener('click', (e) => { e.stopPropagation(); close({ action: a.id }); });
+      acts.appendChild(b);
+    }
+  }
+
+  async function open(o) {
+    cur = o; showingMore = false;
+    const canvas = await filteredImage(o.img, { gore: o.shock && settings.goreReduced ? 1 : 0 });
+    zoom.textContent = '';
+    zoom.appendChild(canvas);
+    zoom.classList.remove('anim');
+    void zoom.offsetWidth;
+    if (!settings.reduceMotion) zoom.classList.add('anim');
+    moreBtn.hidden = !o.more;
+    el.classList.toggle('shock', !!o.shock);
+    el.classList.add('on');
+    minUntil = performance.now() + (o.minTime || 0) * 1000;
+    renderActions(o.actions);
+    setText(o.text);
+  }
 
   return {
     get open() { return !!cur; },
-    // o: {img, text, more, shock, minTime}
-    async show(o) {
-      cur = o; showingMore = false;
-      const canvas = await filteredImage(o.img, { gore: o.shock && settings.goreReduced ? 1 : 0 });
-      zoom.textContent = '';
-      zoom.appendChild(canvas);
-      zoom.classList.toggle('portrait', o.img.startsWith('ret_'));
-      zoom.classList.remove('anim');
-      void zoom.offsetWidth;
-      if (!settings.reduceMotion) zoom.classList.add('anim');
-      moreBtn.hidden = !o.more;
-      el.classList.toggle('shock', !!o.shock);
-      el.classList.add('on');
-      minUntil = performance.now() + (o.minTime || 0) * 1000;
-      setText(o.text);
-      return new Promise((r) => { resolve = r; });
+    // o: {img, text, more, shock, minTime, actions:[{id,label,cost}]} → resolve com {action} ou undefined
+    show(o) { return new Promise((r) => { resolve = r; open(o); }); },
+    // Código: rodas de dígitos. Resolve com a string ou null (cancelar).
+    code(o, n) {
+      return new Promise((r) => {
+        resolve = (res) => r(res && res.code !== undefined ? res.code : null);
+        open({ ...o, actions: [] });
+        const vals = Array(n).fill(0);
+        let pos = 0;
+        inputEl.hidden = false;
+        inputEl.innerHTML = vals.map((_, i) => `<div class="wheel" data-i="${i}"><button type="button" class="up" aria-label="${TXT.up}">▲</button><b>0</b><button type="button" class="dn" aria-label="${TXT.down}">▼</button></div>`).join('') +
+          `<button type="button" class="ov-ok">${TXT.confirm}</button><button type="button" class="ov-cancel">${TXT.cancel}</button>`;
+        const draw = () => inputEl.querySelectorAll('.wheel').forEach((w, i) => { w.querySelector('b').textContent = vals[i]; w.classList.toggle('sel', i === pos); });
+        inputEl.querySelectorAll('.wheel').forEach((w, i) => {
+          w.querySelector('.up').onclick = (e) => { e.stopPropagation(); vals[i] = (vals[i] + 1) % 10; pos = i; draw(); if (cur && cur.onTurn) cur.onTurn(); };
+          w.querySelector('.dn').onclick = (e) => { e.stopPropagation(); vals[i] = (vals[i] + 9) % 10; pos = i; draw(); if (cur && cur.onTurn) cur.onTurn(); };
+        });
+        digits = {
+          type(d) { vals[pos] = +d; pos = Math.min(n - 1, pos + 1); draw(); if (cur && cur.onTurn) cur.onTurn(); },
+          back() { pos = Math.max(0, pos - 1); draw(); },
+          ok() { close({ code: vals.join('') }); },
+        };
+        inputEl.querySelector('.ov-ok').onclick = (e) => { e.stopPropagation(); digits.ok(); };
+        inputEl.querySelector('.ov-cancel').onclick = (e) => { e.stopPropagation(); close(null); };
+        draw();
+      });
     },
     close,
   };

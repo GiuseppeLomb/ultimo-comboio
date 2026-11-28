@@ -23,7 +23,7 @@ export function createHud(TXT, touch) {
   window.addEventListener('keydown', (e) => {
     if (e.target && e.target.tagName === 'INPUT') return;
     if (e.code === 'KeyH' || e.key === '?') setHelp(!els.help.classList.contains('on'));
-    if (e.code === 'Escape' && els.help.classList.contains('on')) setHelp(false);
+    if (e.code === 'Escape' && els.help.classList.contains('on')) { e.preventDefault(); setHelp(false); }
   });
 
   function next() {

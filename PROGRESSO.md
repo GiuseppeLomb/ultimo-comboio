@@ -12,7 +12,7 @@ Depois de pôr imagens em `assets/imagens/<id>.png`: `node tools/listar-imagens.
 | 1b Correções do GUIÃO §1 | feita e aprovada |
 | 1c Correções pós-1b (retrato, abertura, áudio iOS) | feita |
 | Montagens do IMAGENS.md (33 imagens CC0/PDM) | feita |
-| 2 Motor (interação completa, inventário, caderno, fósforos, voltas, morte, gravação, pausa/definições, áudio todo) | por fazer |
+| 2 Motor (interação completa, inventário, caderno, fósforos, voltas, morte, gravação, pausa/definições, áudio) | **feita** |
 | 3 Comboio | por fazer |
 | 4 Conteúdo V1–V6 | por fazer |
 | 5 Finais, título, créditos (incluir `assets/CREDITOS_AUDIO.md` no ecrã de créditos) | por fazer |
@@ -46,6 +46,19 @@ Depois de pôr imagens em `assets/imagens/<id>.png`: `node tools/listar-imagens.
 - Quando chegarem `face_abilio_novo.png`, `face_nuno.png` e `vitimas_1983.png`: trocar as silhuetas em `img_fotografia_abilio`, `img_cartao_maquinista`, `img_tv_3` e `img_jornal_lista` (função `silhueta` em `tools/montagens.mjs`) e correr de novo.
 - No jogo, as imagens reais já não levam a gradação outra vez (só 15 bits + Bayer); a proporção vem da própria imagem (as referências 16:9 aparecem inteiras).
 
+## Fase 2 — motor
+- **Lógica pura** (`src/logic/`): `run.js` (tentativa: voltas com espera inicial 35 s → chegada 7 s → portas 45 s → partida 5 s → viagem 175 s; máx. 6 voltas → final 1; relógio do Nuno 23:59 a cada chegada; 4 fósforos por volta + bónus; inventário; combinações; variantes por volta), `meta.js` (caderno: pistas, factos, frases; finais; definições; abertura/tutorial; serialização), `interact.js` (o que se vê de cada objeto, ações disponíveis, efeito de cada ação, usar item em objeto). **18 testes** a passar (`node --test tests/logic.test.mjs`).
+- **Dados**: `src/data/objects.js` (ações com custo, flags, `after` para trocar texto, factos e frases), `items.js`, `notebook.js` (frases e os 4 finais; pista só nos finais 2 e 3).
+- **Interação**: ações por baixo do texto (as que gastam fósforo têm o fósforo desenhado); código do cofre em 4 rodas de dígitos (toque ▲▼, ou teclado 0–9/Enter), cada rodar faz `cofre_rodar`; código errado gasta o fósforo; cancelar não gasta. Estação V1: tirar a chave ao Abílio (decisão moral: flag `roubou_chave`), giz e chave quadrada da gaveta, cofre 1411 → livro de serviço e fotografia (cada um 1 fósforo).
+- **Fósforos**: sem fósforos → `fosforo_falha` + "As mãos já não me obedecem."; gastar → `fosforo_riscar`; nova volta → `caixa_fosforos`.
+- **Inventário RE** (I / Tab / botão): grelha, item low-poly a rodar (canvas WebGL próprio, píxeis grandes), descrição, Usar (o Nuno fica em "modo usar": clicar/tocar no objeto; clique direito/Esc/clicar no chão cancela), Combinar (motor pronto, sem combinações na história por agora), Examinar (livro e fotografia abrem a imagem com Ler mais; o livro tem as páginas do GUIÃO).
+- **Caderno** (C / botão): Pistas (reabrem a imagem), Frases (cinzento → branco com o sentido; aviso "Uma frase ganhou sentido."), Finais (4 lugares, o secreto ???; botão Pista só nos finais 2 e 3).
+- **Pausa** (Esc / botão): Continuar, Recomeçar do início, Caderno, Definições (volume, sem som, gore reduzido, tamanho do texto 3 níveis, reduzir movimento — tira o rasgão da morte, o zoom e o grão animado), Menu (volta ao ecrã inicial).
+- **Gravação** (`localStorage` `uc_meta`): caderno, finais, definições, abertura vista, tutorial feito. Morrer/recomeçar repõe a tentativa (voltas, inventário, flags, fósforos) e mantém o caderno.
+- **Voltas no som** (o comboio visível vem na fase 3): chegada, portas a abrir/fechar, partida (posicionais na linha); música muda por volta (V1–2 tema+piano, V3–4 graus, V5–6 drone+clarinete); trovões raros nas voltas 4–6. Fim da V6 → final "O Maquinista" (versão simples; ecrãs de final na fase 5).
+- `?debug=1` (recolhível): volta 1–6, +30 s, dar itens, +4 fósforos, ligar factos, forçar final, mais o que já havia.
+- Limitação: no telemóvel usar um item é "escolher no inventário e tocar no objeto" (sem arrastar).
+
 ## Decisões
 - **Personagens: Quaternius** (pacote "Ultimate Animated Characters", 2022, via Poly Pizza, cada página diz "Public Domain (CC0)"). Comparação: *KayKit* (CC0, mas cabeçudos de fantasia, tom errado); *Kenney Animated Characters* (CC0, peles UV fáceis de pintar, mas só idle/salto/corrida, sem andar, e só FBX). Quaternius: adultos com proporções normais, mesmo esqueleto (62 ossos) e 24 animações partilhadas entre todos os modelos (homem de fato, mulher, rapaz de capuz, aventureiro) → servem para Nuno, Abílio, as 6 almas e a Inês. Reduzidos de 13–20 mil para ~1 000 vértices com glTF-Transform + meshoptimizer (MIT), animações só no `base_anim.glb`. Licença registada em `assets/modelos/LICENCA.md` e no README.
 - `GLTFLoader` e `SkeletonUtils` do three.js (MIT) em `vendor/three/addons/`.
@@ -54,14 +67,12 @@ Depois de pôr imagens em `assets/imagens/<id>.png`: `node tools/listar-imagens.
 - O som segue o LEIA-ME à letra; nada em `assets/audio` foi alterado.
 
 ## Falta (próximas fases)
-- Fase 2: pegar/usar/combinar, fósforos a gastar (4 por volta, sons `fosforo_riscar`/`fosforo_falha`), inventário RE, caderno, voltas e relógio a andar, gravação, pausa e definições (volume, gore reduzido, tamanho do texto, reduzir movimento), resto do áudio.
 - Fase 3: comboio, chegada/portas/partida/viagem/túnel.
 - Fase 4: conteúdo V1–V6, almas (6, com retratos), Inês, telejornais 2 e 3, decisões morais, choques.
 - Fase 5: finais, título, créditos com `CREDITOS_AUDIO.md`.
 
 ## Bugs / limitações conhecidas
 - Som no iPhone: a confirmar num aparelho real (ver 1c).
-- Fósforos e relógio do HUD ainda são fixos (4 e 23:59) até à fase 2; o comboio ainda não aparece (fase 3).
-- Os objetos só se examinam (pegar e usar vêm na fase 2).
+- O comboio ainda não aparece (fase 3): as voltas por agora ouvem-se.
 - A alma de teste continua na ponta nascente da plataforma (só para testar o escuro).
 - Antivírus local (proxy AVG) corta o servidor local em browsers automáticos; as capturas usam rotas do Playwright.

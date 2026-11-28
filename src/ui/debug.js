@@ -7,10 +7,14 @@ export function createDebug(game) {
   const flags = { collisions: false, soulsOff: false, infiniteGas: false, noPs1: false, lampsOff: false };
   const el = document.createElement('div');
   el.id = 'debug';
-  el.innerHTML = `<b>DEBUG</b><div id="dbgFps">-</div>
+  el.innerHTML = `<div id="dbgFps">-</div><details><summary>DEBUG</summary>
     ${[['collisions', 'Ver colisões'], ['soulsOff', 'Desligar almas'], ['infiniteGas', 'Gás infinito'], ['lampsOff', 'Apagar candeeiros'], ['noPs1', 'Sem efeito PS1']]
       .map(([k, l]) => `<label><input type="checkbox" data-k="${k}"> ${l}</label>`).join('')}
-    <button data-a="soul">Alma para perto</button><button data-a="reset">Repor</button>`;
+    <button data-a="soul">Alma para perto</button><button data-a="reset">Repor</button>
+    <label>Volta <select data-s="loop">${[1, 2, 3, 4, 5, 6].map((n) => `<option>${n}</option>`).join('')}</select></label>
+    <button data-a="skip">+30 s</button><button data-a="items">Dar itens</button><button data-a="matches">+4 fósforos</button>
+    <button data-a="facts">Ligar factos</button>
+    <label>Final <select data-s="ending"><option value="">—</option>${[1, 2, 3, 4].map((n) => `<option>${n}</option>`).join('')}</select></label></details>`;
   document.body.appendChild(el);
   let overlay = null;
   el.addEventListener('change', (e) => {
@@ -28,6 +32,15 @@ export function createDebug(game) {
     const a = e.target.dataset.a;
     if (a === 'soul') game.debugSoulNear();
     if (a === 'reset') game.reset();
+    if (a === 'skip') game.debugSkip(30);
+    if (a === 'items') game.debugItems();
+    if (a === 'matches') game.debugMatches();
+    if (a === 'facts') game.debugFacts();
+  });
+  el.addEventListener('change', (e) => {
+    const k = e.target.dataset.s;
+    if (k === 'loop') game.debugLoop(+e.target.value);
+    if (k === 'ending' && e.target.value) game.debugEnding(+e.target.value);
   });
   const fpsEl = el.querySelector('#dbgFps');
   let acc = 0, frames = 0;
@@ -36,7 +49,7 @@ export function createDebug(game) {
     frame(dt, info) {
       acc += dt; frames++;
       if (acc > 0.5) {
-        fpsEl.textContent = `${Math.round(frames / acc)} fps · ${info.calls} draws · ${info.tris} tris · alma ${info.soul}`;
+        fpsEl.textContent = `${Math.round(frames / acc)} fps · ${info.calls} draws · ${info.tris} tris · alma ${info.soul} · ${game.run.stage} ${Math.floor(game.run.t)}s`;
         acc = 0; frames = 0;
       }
     },

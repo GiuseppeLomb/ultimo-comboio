@@ -105,3 +105,100 @@ test('almas desligadas não se mexem', () => {
   for (let i = 0; i < 300; i++) updateSoul(s, ctx, 1 / 60);
   assert.equal(s.steps, 0);
 });
+
+// ---------- fase 2: voltas, fósforos, interações, caderno ----------
+import { newRun, tick, watch, LOOP, spendMatch, addItem, hasItem, combine } from '../src/logic/run.js';
+import { newMeta, addClue, learn, seePhrase, addEnding, serialize, deserialize } from '../src/logic/meta.js';
+import { viewObject, doAction, useItemOn } from '../src/logic/interact.js';
+import { OBJECTS } from '../src/data/objects.js';
+import { PHRASES } from '../src/data/notebook.js';
+
+const step = (run, secs) => { const ev = []; for (let t = 0; t < secs; t += 0.5) ev.push(...tick(run, 0.5)); return ev; };
+
+test('voltas: espera, chegada, 45 s de portas, partida, viagem e nova volta com 4 fósforos', () => {
+  const r = newRun();
+  assert.equal(r.loop, 1); assert.equal(r.stage, 'espera');
+  const ev = step(r, LOOP.wait + LOOP.arrive + 1);
+  assert.ok(ev.some((e) => e.type === 'chegada'));
+  assert.ok(ev.some((e) => e.type === 'portas_abrem'));
+  assert.equal(watch(r).slice(0, 2), '23');
+  spendMatch(r); spendMatch(r);
+  const ev2 = step(r, LOOP.doors + LOOP.depart + LOOP.travel + 1);
+  assert.ok(ev2.some((e) => e.type === 'volta' && e.loop === 2));
+  assert.equal(r.loop, 2);
+  assert.equal(r.matches, 4);
+  assert.equal(watch(r), '23:59');
+});
+
+test('fim da V6 dá o final O Maquinista', () => {
+  const r = newRun();
+  const per = LOOP.arrive + LOOP.doors + LOOP.depart + LOOP.travel;
+  const ev = step(r, LOOP.wait + per * 6 + 2);
+  assert.equal(r.ended, 'maquinista');
+  assert.ok(ev.some((e) => e.type === 'fim_v6'));
+  assert.equal(r.loop, 6);
+});
+
+test('fósforos: sem fósforos não há ações fortes; examinar é grátis', () => {
+  const r = newRun();
+  const ab = OBJECTS.find((o) => o.id === 'abilio');
+  assert.equal(viewObject(ab, r).actions.length, 1);
+  r.matches = 0;
+  assert.equal(doAction(ab, 'chave', r).reason, 'sem_fosforos');
+  assert.ok(!hasItem(r, 'chave_triangular'));
+  r.matches = 4;
+  assert.ok(doAction(ab, 'chave', r).ok);
+  assert.ok(hasItem(r, 'chave_triangular'));
+  assert.equal(r.matches, 3);
+  assert.equal(viewObject(ab, r).actions.length, 0, 'a ação só se faz uma vez');
+  assert.match(viewObject(ab, r).text, /aberta/);
+});
+
+test('cofre: código errado gasta o fósforo; 1411 abre e deixa levar livro e fotografia', () => {
+  const r = newRun();
+  const c = OBJECTS.find((o) => o.id === 'cofre');
+  assert.deepEqual(viewObject(c, r).actions.map((a) => a.id), ['abrir']);
+  assert.equal(doAction(c, 'abrir', r, '1983').failed, true);
+  assert.equal(r.matches, 3);
+  assert.ok(!r.flags.cofre_aberto);
+  assert.ok(doAction(c, 'abrir', r, '1411').ok);
+  assert.ok(r.flags.cofre_aberto);
+  assert.deepEqual(viewObject(c, r).actions.map((a) => a.id), ['livro', 'foto']);
+  doAction(c, 'livro', r); 
+  assert.equal(r.matches, 1);
+  assert.ok(hasItem(r, 'livro_servico'));
+  doAction(c, 'foto', r);
+  assert.equal(r.matches, 0);
+  assert.match(viewObject(c, r).text, /vazio/);
+});
+
+test('usar item onde não serve não gasta fósforos', () => {
+  const r = newRun(); addItem(r, 'giz');
+  const res = useItemOn('giz', OBJECTS[0], r, []);
+  assert.equal(res.reason, 'nao_serve');
+  assert.equal(r.matches, 4);
+  assert.equal(combine(r, 'giz', 'chave_quadrada', []), null);
+});
+
+test('caderno: frase vista a cinzento ganha sentido com o facto; gravação ida e volta', () => {
+  const m = newMeta();
+  assert.ok(seePhrase(m, 'signo'));
+  assert.deepEqual(learn(m, [], PHRASES), []);
+  assert.deepEqual(learn(m, ['sinal_saimao'], PHRASES), ['signo']);
+  assert.ok(m.phrases.signo.meaning);
+  addClue(m, 'banco', { img: 'img_banco_sinal_saimao', text: 'x', loop: 1 });
+  addEnding(m, 3); addEnding(m, 3);
+  const m2 = deserialize(serialize(m));
+  assert.deepEqual(m2.endings, [3]);
+  assert.ok(m2.phrases.signo.meaning);
+  assert.ok(m2.clues.banco);
+  assert.equal(deserialize('lixo').v, 1);
+});
+
+test('morte: nova tentativa repõe tudo menos o caderno', () => {
+  const m = newMeta(); seePhrase(m, 'cofre');
+  let r = newRun(); addItem(r, 'giz'); r.flags.cofre_aberto = true; r.matches = 1; step(r, 60);
+  r = newRun();
+  assert.equal(r.loop, 1); assert.equal(r.inv.length, 0); assert.equal(r.matches, 4); assert.ok(!r.flags.cofre_aberto);
+  assert.ok(m.phrases.cofre);
+});
