@@ -3,15 +3,42 @@
  "imagens": [
   {
    "nome": "ref_sem_abrigo_banco.png",
-   "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3FepwBz9rNTYb5pSxSUT3pLdzGc/hf_20261128_071836_0648a318-ad7b-4e57-9b54-9222a6e48a22.png"
+   "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3FepwBz9rNTYb5pSxSUT3pLdzGc/hf_20261128_071836_0648a318-ad7b-4e57-9b54-9222a6e48a22.png",
+   "nota": "gerada no Higgsfield, GPT Image 2.6"
   },
   {
    "nome": "ref_cabine_vazia.png",
-   "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3FepwBz9rNTYb5pSxSUT3pLdzGc/hf_20261128_071836_4f724bb1-94f3-4b4b-a898-95ffa5418050.png"
+   "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3FepwBz9rNTYb5pSxSUT3pLdzGc/hf_20261128_071836_4f724bb1-94f3-4b4b-a898-95ffa5418050.png",
+   "nota": "gerada no Higgsfield, GPT Image 2.6"
   },
   {
    "nome": "ref_alma_jornal.png",
-   "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3FepwBz9rNTYb5pSxSUT3pLdzGc/hf_20261128_071836_dcc8ce27-3d4e-4d72-92d1-0b2de60aa284.png"
+   "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3FepwBz9rNTYb5pSxSUT3pLdzGc/hf_20261128_071836_dcc8ce27-3d4e-4d72-92d1-0b2de60aa284.png",
+   "nota": "gerada no Higgsfield, GPT Image 2.6"
+  },
+  {
+   "nome": "face_abilio_novo.png",
+   "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3FepwBz9rNTYb5pSxSUT3pLdzGc/hf_20261128_183620_2fdcc843-b298-4af0-809e-faccd3affbf5.png",
+   "nota": "gerada no Higgsfield, GPT Image 2.6",
+   "uso": "fonte para montagens (img_fotografia_abilio, img_cartao_maquinista); não aparece sozinha"
+  },
+  {
+   "nome": "face_nuno.png",
+   "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3FepwBz9rNTYb5pSxSUT3pLdzGc/hf_20261128_183619_4d76d341-33f2-4bbc-8390-4df3fac24cc5.png",
+   "nota": "gerada no Higgsfield, GPT Image 2.6",
+   "uso": "fonte para montagens (img_tv_3); não aparece sozinha"
+  },
+  {
+   "nome": "vitimas_1983.png",
+   "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3FepwBz9rNTYb5pSxSUT3pLdzGc/hf_20261128_183619_f3efc6a2-2d19-4d04-b45d-32539adf55ee.png",
+   "nota": "gerada no Higgsfield, GPT Image 2.6",
+   "uso": "fonte para montagens (img_jornal_lista, grelha 3x2); não aparece sozinha"
+  },
+  {
+   "nome": "img_morte.png",
+   "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3FepwBz9rNTYb5pSxSUT3pLdzGc/hf_20261128_183619_4c224ee3-d979-4c3b-8fd5-681ee451d46a.png",
+   "nota": "gerada no Higgsfield, GPT Image 2.6",
+   "uso": "usada tal como está (substitui a montagem)"
   }
  ],
  "estilo": "Fotografia real transformada por um filtro macabro: quase monocromático verde-azulado, pretos esmagados, tons posterizados, grão de película e dithering, pintura digital por cima das caras, ar analógico dos anos 90, uma única luz quente âmbar. Caras de frente, imóveis, naturais mas 'erradas'. Sem texto nem logótipos.",

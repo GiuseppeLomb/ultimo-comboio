@@ -59,6 +59,9 @@ Depois de pôr imagens em `assets/imagens/<id>.png`: `node tools/listar-imagens.
 - `?debug=1` (recolhível): volta 1–6, +30 s, dar itens, +4 fósforos, ligar factos, forçar final, mais o que já havia.
 - Limitação: no telemóvel usar um item é "escolher no inventário e tocar no objeto" (sem arrastar).
 
+## Pós-fase 2
+- Passo 0: imagens do Higgsfield `face_abilio_novo`, `face_nuno`, `vitimas_1983` (só fontes para montagens) e `img_morte` (usada tal como está, substitui a montagem) em `assets/imagens/`, registadas em `referencias.json` e `CREDITOS_IMAGENS.md`.
+
 ## Decisões
 - **Personagens: Quaternius** (pacote "Ultimate Animated Characters", 2022, via Poly Pizza, cada página diz "Public Domain (CC0)"). Comparação: *KayKit* (CC0, mas cabeçudos de fantasia, tom errado); *Kenney Animated Characters* (CC0, peles UV fáceis de pintar, mas só idle/salto/corrida, sem andar, e só FBX). Quaternius: adultos com proporções normais, mesmo esqueleto (62 ossos) e 24 animações partilhadas entre todos os modelos (homem de fato, mulher, rapaz de capuz, aventureiro) → servem para Nuno, Abílio, as 6 almas e a Inês. Reduzidos de 13–20 mil para ~1 000 vértices com glTF-Transform + meshoptimizer (MIT), animações só no `base_anim.glb`. Licença registada em `assets/modelos/LICENCA.md` e no README.
 - `GLTFLoader` e `SkeletonUtils` do three.js (MIT) em `vendor/three/addons/`.

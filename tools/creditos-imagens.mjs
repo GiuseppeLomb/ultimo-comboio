@@ -24,8 +24,11 @@ feitos por script (\`tools/montagens.mjs\`) e passadas pelo filtro do jogo (\`to
 ${linhas.join('\n')}
 
 ## Imagens geradas para o jogo
-- \`ret_abilio_jornais\`, \`img_cabine_vazia\`, \`ret_alma_maria\`: referências de estilo aprovadas, geradas com Higgsfield (ver \`referencias.json\`).
-- As restantes 12 (retratos, Inês, finais Troca e Alvorada 1) virão do Higgsfield; até lá o jogo mostra um placeholder.
+Geradas pelo Giuseppe no Higgsfield (GPT Image 2.6) e aprovadas; URLs em \`referencias.json\`.
+- \`ret_abilio_jornais\`, \`img_cabine_vazia\`, \`ret_alma_maria\`: referências de estilo, usadas tal como estão.
+- \`img_morte\`: usada tal como está.
+- \`face_abilio_novo\`, \`face_nuno\`, \`vitimas_1983\`: só fontes para montagens (\`img_fotografia_abilio\`, \`img_cartao_maquinista\`, \`img_tv_3\`, \`img_jornal_lista\`), passadas pelo filtro do jogo.
+- Faltam: retratos (Abílio sentado e rosto, Inês, almas), \`img_ines_levada\`, \`img_final_troca\`, \`img_final_alvorada_1\`; até lá o jogo mostra um placeholder.
 
 ## Fontes usadas no texto das imagens
 - Special Elite (Astigmatic) — Apache 2.0 — \`fonts/SpecialElite-Regular.ttf\` (máquina de escrever, documentos).

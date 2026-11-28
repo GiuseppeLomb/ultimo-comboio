@@ -1,4 +1,6 @@
 [
+ "face_abilio_novo",
+ "face_nuno",
  "img_banco_sinal_saimao",
  "img_cabine_vazia",
  "img_calendario_1983",
@@ -37,5 +39,6 @@
  "ref_cabine_vazia",
  "ref_sem_abrigo_banco",
  "ret_abilio_jornais",
- "ret_alma_maria"
+ "ret_alma_maria",
+ "vitimas_1983"
 ]

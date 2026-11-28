@@ -386,17 +386,7 @@ const M = {
     // botas e pés descalços à volta (vultos)
     for (let i = 0; i < 9; i++) { const a = (i / 9) * 6.283 + 0.3, x = cx + Math.cos(a) * (r + 140), y = cy + Math.sin(a) * (r + 120); g.save(); g.translate(x, y); g.rotate(a + Math.PI / 2); g.fillStyle = 'rgba(8,8,8,0.9)'; g.beginPath(); g.ellipse(-30, 0, 26, 60, 0, 0, 7); g.ellipse(30, 0, 26, 60, 0, 0, 7); g.fill(); g.restore(); }
   },
-  async img_morte(g) {
-    cover(g, await foto('maos'), W, H);
-    const j = await fotoBorrada('jornal', 10);
-    for (let i = 0; i < 9; i++) { g.save(); g.translate(rnd() * W, rnd() * H); g.rotate(rnd() * 6); g.globalAlpha = 0.8; g.drawImage(j, rnd() * j.width * 0.6, rnd() * j.height * 0.6, j.width * 0.3, j.height * 0.08, -220, -30, 440, 60); g.restore(); }
-    g.save(); g.globalAlpha = 0.95; g.beginPath(); g.rect(420, 120, 760, 680); g.clip(); cover(g, j, W, H, 0.5, 0.5, 1.6); g.restore();
-    // a forma de uma cara a empurrar o papel por trás
-    const gr = g.createRadialGradient(780, 430, 40, 800, 450, 300);
-    gr.addColorStop(0, 'rgba(255,255,250,0.35)'); gr.addColorStop(0.6, 'rgba(0,0,0,0.0)'); gr.addColorStop(1, 'rgba(0,0,0,0.55)');
-    g.fillStyle = gr; g.fillRect(420, 120, 760, 680);
-    for (const [x, y, s] of [[720, 400, 40], [880, 400, 40], [800, 600, 70]]) { g.fillStyle = 'rgba(0,0,0,0.16)'; g.beginPath(); g.ellipse(x, y, s, s * 0.5, 0, 0, 7); g.fill(); }
-  },
+  // img_morte: imagem do Higgsfield, usada tal como está (não se monta)
   async img_final_maquinista(g) {
     cover(g, await foto('via_nevoeiro'), W, H, 0.5, 0.6);
     vulto(g, 1020, 560, 62, 'rgba(10,10,10,0.9)');
