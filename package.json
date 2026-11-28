@@ -1,0 +1,9 @@
+{
+  "name": "ultimo-comboio",
+  "private": true,
+  "type": "module",
+  "description": "Último Comboio — terror sobrenatural em loop, estilo PS1. Sem passo de build.",
+  "scripts": {
+    "test": "node --test tests/logic.test.mjs"
+  }
+}

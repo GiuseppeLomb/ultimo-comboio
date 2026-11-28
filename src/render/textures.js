@@ -1,0 +1,481 @@
+// Texturas geradas por código no arranque (32x32, 64x64, poucas maiores), paleta curta, 15 bits.
+import * as THREE from 'three';
+import { rng, hash2 } from '../logic/rng.js';
+
+const FONT = 'VT323';
+
+function lattice(i, j, p, s) { return hash2((((i % p) + p) % p) + s * 977, (((j % p) + p) % p) + s * 131); }
+function vn(x, y, p, s) {
+  const i = Math.floor(x), j = Math.floor(y), fx = x - i, fy = y - j;
+  const u = fx * fx * (3 - 2 * fx), v = fy * fy * (3 - 2 * fy);
+  const a = lattice(i, j, p, s), b = lattice(i + 1, j, p, s), c = lattice(i, j + 1, p, s), d = lattice(i + 1, j + 1, p, s);
+  return a + (b - a) * u + (c - a) * v + (a - b - c + d) * u * v;
+}
+// fbm periódico (encaixa no tamanho da textura)
+function fbm(x, y, size, s, oct = 4, base = 4) {
+  let sum = 0, amp = 0.5, tot = 0;
+  for (let o = 0; o < oct; o++) {
+    const p = base << o;
+    sum += amp * vn((x / size) * p, (y / size) * p, p, s + o * 7);
+    tot += amp; amp *= 0.5;
+  }
+  return sum / tot;
+}
+const H = (x, y, s) => hash2(x * 73 + y * 9301, s);
+const clamp = (v) => Math.max(0, Math.min(255, v));
+
+function finish(c, o) {
+  const t = new THREE.CanvasTexture(c);
+  t.magFilter = THREE.NearestFilter;
+  const mip = o.mip ?? !o.alpha;
+  t.minFilter = mip ? THREE.NearestMipmapNearestFilter : THREE.NearestFilter;
+  t.generateMipmaps = mip;
+  t.wrapS = t.wrapT = o.clamp ? THREE.ClampToEdgeWrapping : THREE.RepeatWrapping;
+  t.colorSpace = THREE.NoColorSpace;
+  return t;
+}
+
+// gen(w,h, fn(x,y)->[r,g,b,a], after(g,w,h,R), opts{alpha, soft, clamp, mip, seed})
+function gen(w, h, fn, after, o = {}) {
+  const c = document.createElement('canvas');
+  c.width = w; c.height = h;
+  const g = c.getContext('2d', { willReadFrequently: true });
+  g.imageSmoothingEnabled = false;
+  if (fn) {
+    const id = g.createImageData(w, h), d = id.data;
+    for (let y = 0; y < h; y++)
+      for (let x = 0; x < w; x++) {
+        const r = fn(x, y), k = (y * w + x) * 4;
+        d[k] = clamp(r[0]); d[k + 1] = clamp(r[1]); d[k + 2] = clamp(r[2]); d[k + 3] = r[3] ?? 255;
+      }
+    g.putImageData(id, 0, 0);
+  }
+  if (after) after(g, w, h, rng(o.seed ?? (w * 31 + h)));
+  // 15 bits: 5 bits por canal; alfa binário nos recortes
+  const id = g.getImageData(0, 0, w, h), d = id.data;
+  for (let k = 0; k < d.length; k += 4) {
+    d[k] = Math.round(d[k] / 8.226) * 8.226; d[k + 1] = Math.round(d[k + 1] / 8.226) * 8.226; d[k + 2] = Math.round(d[k + 2] / 8.226) * 8.226;
+    if (o.alpha && !o.soft) d[k + 3] = d[k + 3] > 110 ? 255 : 0;
+  }
+  g.putImageData(id, 0, 0);
+  return finish(c, o);
+}
+
+function px(g, x, y, col) { g.fillStyle = col; g.fillRect(x | 0, y | 0, 1, 1); }
+function walk(g, R, n, len, col, w, h) {
+  for (let i = 0; i < n; i++) {
+    let x = R() * w, y = R() * h, a = R() * 6.28;
+    for (let k = 0; k < len; k++) {
+      px(g, ((x % w) + w) % w, ((y % h) + h) % h, col);
+      a += (R() - 0.5) * 1.2; x += Math.cos(a); y += Math.sin(a);
+    }
+  }
+}
+function blobs(g, R, n, rmin, rmax, cols, w, h) {
+  for (let i = 0; i < n; i++) {
+    const x = R() * w, y = R() * h, r = rmin + R() * (rmax - rmin);
+    g.fillStyle = cols[Math.floor(R() * cols.length)];
+    g.beginPath(); g.ellipse(x, y, r, r * (0.6 + R() * 0.5), R() * 3, 0, 7); g.fill();
+  }
+}
+function text(g, s, x, y, size, col, align = 'center') {
+  g.font = `${size}px ${FONT}`; g.textAlign = align; g.textBaseline = 'middle'; g.fillStyle = col;
+  g.fillText(s, x, y);
+}
+function spray(g, R, lines, col, size, w, h) {
+  const lh = h / (lines.length + 0.4);
+  lines.forEach((s, i) => {
+    const y = lh * (i + 0.75);
+    for (let k = 0; k < 2; k++) text(g, s, w / 2 + (R() - 0.5) * 1.2, y + (R() - 0.5) * 1.2, size, col);
+    g.font = `${size}px ${FONT}`;
+    const tw = g.measureText(s).width;
+    for (let d = 0; d < 6; d++) {
+      const x = w / 2 - tw / 2 + R() * tw, l = 2 + R() * 6;
+      g.fillStyle = col; g.fillRect(x | 0, (y + size * 0.3) | 0, 1, l | 0);
+    }
+  });
+}
+function paperLines(g, R, x0, y0, x1, y1, col, gap = 2) {
+  g.fillStyle = col;
+  for (let y = y0; y < y1; y += gap) {
+    let x = x0;
+    while (x < x1) { const l = 2 + Math.floor(R() * 6); g.fillRect(x, y, Math.min(l, x1 - x), 1); x += l + 1; }
+  }
+}
+function torn(g, R, w, h, depth = 3) {
+  g.globalCompositeOperation = 'destination-out';
+  for (let x = 0; x < w; x++) {
+    g.fillRect(x, 0, 1, Math.floor(R() * depth));
+    g.fillRect(x, h - Math.floor(R() * depth), 1, depth);
+  }
+  for (let y = 0; y < h; y++) {
+    g.fillRect(0, y, Math.floor(R() * depth), 1);
+    g.fillRect(w - Math.floor(R() * depth), y, depth, 1);
+  }
+  g.globalCompositeOperation = 'source-over';
+}
+
+export function makeTextures() {
+  const T = {};
+
+  // ----- chão e via -----
+  T.concrete = gen(64, 64, (x, y) => {
+    const n = fbm(x, y, 64, 11), s = fbm(x, y, 64, 12, 3, 2);
+    let v = 72 + n * 46 - (s > 0.6 ? (s - 0.6) * 120 : 0);
+    if (H(x, y, 5) > 0.985) v -= 30;
+    if (x % 32 === 0 || y % 32 === 0) v -= 24;
+    return [v * 0.97, v, v * 0.93];
+  }, (g, w, h, R) => {
+    walk(g, R, 1, 22, 'rgba(40,42,40,0.7)', w, h);
+    blobs(g, R, 7, 0.6, 1.4, ['#2a2a28', '#3a3936'], w, h);
+  }, { seed: 3 });
+
+  T.coping = gen(32, 32, (x, y) => {
+    const n = fbm(x, y, 32, 21);
+    let v = 104 + n * 40;
+    const stripe = y >= 12 && y <= 21 && n > 0.32;
+    return stripe ? [150 + n * 40, 124 + n * 30, 34] : [v, v * 0.98, v * 0.9];
+  });
+
+  T.platFace = gen(64, 32, (x, y) => {
+    const n = fbm(x, y, 64, 31, 4, 4);
+    let v = 58 + n * 40 - (H(x, 0, 9) > 0.6 ? y * 0.9 : 0) * 0.6;
+    if (x % 32 === 0) v -= 20;
+    return [v, v * 1.02, v * 0.95];
+  });
+
+  T.gravel = gen(64, 64, (x, y) => {
+    const v = 40 + fbm(x, y, 64, 41) * 26;
+    return [v, v * 0.95, v * 0.88];
+  }, (g, w, h, R) => {
+    for (let i = 0; i < 520; i++) {
+      const x = Math.floor(R() * w), y = Math.floor(R() * h), s = 1 + Math.floor(R() * 2.5);
+      const k = 60 + R() * 70, rust = R() < 0.2;
+      g.fillStyle = rust ? `rgb(${k * 0.9},${k * 0.6},${k * 0.4})` : `rgb(${k},${k * 0.97},${k * 0.92})`;
+      g.fillRect(x, y, s, s);
+      g.fillStyle = `rgba(230,230,220,0.25)`; g.fillRect(x, y, 1, 1);
+    }
+  }, { seed: 5 });
+
+  T.sleeper = gen(32, 32, (x, y) => {
+    const n = fbm(x * 0.25, y * 2, 32, 51, 3, 2);
+    const v = 34 + n * 30 + (H(x, y, 3) > 0.95 ? 12 : 0);
+    return [v * 1.1, v * 0.85, v * 0.6];
+  }, (g) => { g.fillStyle = '#2b2c2e'; g.fillRect(12, 6, 8, 20); g.fillStyle = '#5a4030'; g.fillRect(14, 8, 2, 2); g.fillRect(16, 22, 2, 2); });
+
+  T.rail = gen(32, 16, (x, y) => {
+    const n = fbm(x, y, 32, 61, 3, 2);
+    const v = 70 + n * 50;
+    return [v * 1.15, v * 0.62, v * 0.38];
+  });
+  T.railTop = gen(16, 16, (x, y) => { const v = 130 + fbm(x, y, 16, 62, 2, 2) * 50; return [v, v, v * 1.05]; });
+
+  T.grass = gen(64, 64, (x, y) => {
+    const n = fbm(x, y, 64, 71), m = fbm(x, y, 64, 72, 2, 2);
+    const v = 40 + n * 40;
+    return [v * (0.9 + m * 0.4), v * 1.12, v * 0.62];
+  }, (g, w, h, R) => {
+    for (let i = 0; i < 260; i++) {
+      const x = R() * w, y = R() * h, k = 50 + R() * 50;
+      g.fillStyle = `rgb(${k * 0.95},${k},${k * 0.5})`; g.fillRect(x | 0, y | 0, 1, 2 + (R() * 2) | 0);
+    }
+  }, { seed: 7 });
+
+  T.dirt = gen(64, 64, (x, y) => {
+    const n = fbm(x, y, 64, 81);
+    let v = 74 + n * 44;
+    const ru = Math.min(Math.abs(x - 19), Math.abs(x - 45));
+    if (ru < 4) v -= (4 - ru) * 5;
+    let gr = x < 5 || x > 58 ? 1 : 0;
+    return gr ? [v * 0.6, v * 0.75, v * 0.4] : [v, v * 0.82, v * 0.6];
+  }, (g, w, h, R) => {
+    for (let i = 0; i < 90; i++) { const k = 80 + R() * 60; g.fillStyle = `rgb(${k},${k * 0.9},${k * 0.8})`; g.fillRect((R() * w) | 0, (R() * h) | 0, 1, 1); }
+    blobs(g, R, 4, 1.5, 4, ['#251e17'], w, h);
+  }, { seed: 8 });
+
+  // ----- paredes -----
+  T.wallExt = gen(128, 128, (x, y) => {
+    const n = fbm(x, y, 128, 91, 5, 4), s = fbm(x, y * 0.25, 128, 92, 3, 4);
+    let v = 150 + n * 40 - Math.max(0, s - 0.45) * 120 * (1 - y / 128);
+    if (y > 105) { const o = 0.85 + n * 0.3; return [168 * o, 118 * o, 52 * o]; }
+    if (y > 102) v -= 30;
+    return [v * 1.0, v * 0.97, v * 0.86];
+  }, (g, w, h, R) => { blobs(g, R, 6, 2, 6, ['rgba(120,112,95,0.9)', 'rgba(90,86,74,0.8)'], w, 100); }, { seed: 9 });
+
+  T.wallLow = gen(64, 64, (x, y) => {
+    const n = fbm(x, y, 64, 93, 4, 4), s = fbm(x, y * 0.3, 64, 94, 3, 4);
+    let v = 128 + n * 40 - Math.max(0, s - 0.4) * 110;
+    if (y > 51) { const o = 0.8 + n * 0.3; return [150 * o, 104 * o, 46 * o]; }
+    return [v, v * 0.97, v * 0.86];
+  });
+
+  T.wallInt = gen(64, 64, (x, y) => {
+    const n = fbm(x, y, 64, 95, 4, 4);
+    if (y > 42) { const o = 0.8 + n * 0.3; return [58 * o, 84 * o, 68 * o]; }
+    if (y > 40) return [40, 50, 44];
+    const v = 140 + n * 30;
+    return [v * 0.95, v * 1.03, v * 0.88];
+  });
+
+  // azulejo: 8x4 azulejos de 16 px (14 cm cada)
+  T.azulejo = gen(128, 64, (x, y) => {
+    const tx = Math.floor(x / 16), ty = Math.floor(y / 16), lx = x % 16, ly = y % 16;
+    if (lx === 0 || ly === 0) return [120, 120, 112];
+    if ((tx === 5 && ty === 1) || (tx === 2 && ty === 3)) return [70 + H(x, y, 1) * 20, 68, 62];
+    const cx = lx - 8, cy = ly - 8, r = Math.hypot(cx, cy);
+    const corner = Math.min(Math.hypot(lx, ly), Math.hypot(16 - lx, ly), Math.hypot(lx, 16 - ly), Math.hypot(16 - lx, 16 - ly));
+    const blue = (r > 3 && r < 4.6) || (Math.abs(cx) + Math.abs(cy) < 2.2) || (corner > 5 && corner < 6.5);
+    const dirt = fbm(x, y, 128, 96, 3, 4) * 40;
+    return blue ? [44 + dirt * 0.4, 72 + dirt * 0.4, 150 - dirt * 0.4] : [206 - dirt, 206 - dirt, 194 - dirt];
+  }, (g, w, h, R) => walk(g, R, 3, 14, 'rgba(70,70,64,0.9)', w, h), { seed: 10 });
+
+  T.azPanel = gen(128, 32, (x, y) => {
+    const lx = x % 16, ly = y % 16;
+    if (lx === 0 || ly === 0) return [130, 130, 122];
+    const b = x < 3 || x > 124 || y < 3 || y > 28;
+    const dirt = fbm(x, y, 128, 97, 3, 4) * 36;
+    return b ? [50, 76, 150] : [210 - dirt, 208 - dirt, 196 - dirt];
+  }, (g) => { text(g, 'ERMIDA', 64, 17, 26, '#2c4a9a'); });
+
+  T.roof = gen(64, 64, (x, y) => {
+    const u = (x % 16) / 16, row = y % 16;
+    const curve = Math.sin(u * Math.PI);
+    const n = fbm(x, y, 64, 101, 3, 4);
+    let k = 0.45 + curve * 0.5 + n * 0.25;
+    if (row < 2) k *= 0.45;
+    const moss = fbm(x, y, 64, 102, 3, 4) > 0.7 && H(x, y, 9) > 0.35;
+    return moss ? [70 * k, 78 * k, 50 * k] : [124 * k, 64 * k, 46 * k];
+  });
+
+  T.door = gen(32, 64, (x, y) => {
+    const n = fbm(x, y, 32, 111, 3, 2);
+    const panel = (x > 4 && x < 27 && ((y > 5 && y < 28) || (y > 34 && y < 59)));
+    const edge = panel && (x === 5 || x === 26 || y === 6 || y === 27 || y === 35 || y === 58);
+    const chip = n > 0.7;
+    let c = chip ? [96, 72, 48] : [44, 74, 58];
+    const k = edge ? 0.6 : panel ? 0.9 : 1;
+    return [c[0] * k * (0.8 + n * 0.4), c[1] * k * (0.8 + n * 0.4), c[2] * k * (0.8 + n * 0.4)];
+  }, (g) => { g.fillStyle = '#b09040'; g.fillRect(24, 31, 2, 3); });
+
+  T.glass = gen(32, 32, (x, y) => {
+    const fr = x < 2 || x > 29 || y < 2 || y > 29 || x === 15 || x === 16;
+    if (fr) return [52, 72, 58];
+    const refl = Math.abs(x - y - 6) < 3 ? 22 : 0;
+    const v = 16 + fbm(x, y, 32, 121, 2, 2) * 14 + refl;
+    return [v * 0.9, v, v * 1.15];
+  });
+
+  T.bars = gen(32, 32, (x, y) => (x % 6 < 2 || y < 2 || y > 29 ? [40, 42, 44, 255] : [0, 0, 0, 0]), null, { alpha: true });
+
+  T.metal = gen(32, 32, (x, y) => {
+    const n = fbm(x, y, 32, 131, 3, 4);
+    if (n > 0.66) return [92, 52, 30];
+    const v = 0.85 + n * 0.3;
+    return [42 * v, 66 * v, 52 * v];
+  });
+  T.metalDark = gen(32, 32, (x, y) => {
+    const n = fbm(x, y, 32, 132, 3, 4);
+    if (n > 0.68) return [84, 48, 28];
+    const v = 36 + n * 22;
+    return [v, v, v * 1.05];
+  });
+
+  T.wood = gen(32, 32, (x, y) => {
+    const n = fbm(x * 3, y * 0.4, 32, 141, 3, 2);
+    const plank = y % 8 === 0;
+    const paint = fbm(x, y, 32, 142, 3, 4) < 0.55;
+    const k = (plank ? 0.5 : 1) * (0.8 + n * 0.4);
+    return paint ? [48 * k, 76 * k, 56 * k] : [112 * k, 84 * k, 56 * k];
+  });
+  T.woodRaw = gen(32, 32, (x, y) => {
+    const n = fbm(x * 3, y * 0.4, 32, 143, 3, 2);
+    const k = (y % 10 === 0 ? 0.55 : 1) * (0.75 + n * 0.45);
+    return [92 * k, 70 * k, 48 * k];
+  });
+
+  T.bark = gen(32, 32, (x, y) => { const n = fbm(x * 2, y * 0.3, 32, 151, 3, 2); const v = 28 + n * 30; return [v, v * 0.92, v * 0.85]; });
+
+  T.floorTile = gen(64, 64, (x, y) => {
+    const tx = Math.floor(x / 16), ty = Math.floor(y / 16), lx = x % 16, ly = y % 16;
+    const n = fbm(x, y, 64, 161, 3, 4);
+    if (lx === 0 || ly === 0) return [50, 46, 42];
+    const d = Math.abs(lx - 8) + Math.abs(ly - 8);
+    const inner = d < 6;
+    const base = (tx + ty) % 2 ? [128, 56, 42] : [164, 140, 104];
+    const c = inner ? [70, 70, 66] : base;
+    const k = 0.75 + n * 0.35;
+    return [c[0] * k, c[1] * k, c[2] * k];
+  });
+
+  // ----- papéis, cartazes, grafitos (recortes com alfa) -----
+  T.newspaper = gen(64, 64, (x, y) => { const v = 150 + fbm(x, y, 64, 171, 3, 4) * 50; return [v, v * 0.96, v * 0.84]; }, (g, w, h, R) => {
+    g.fillStyle = '#2a2a28'; g.fillRect(4, 3, 56, 7);
+    text(g, 'DIÁRIO', 32, 7, 10, '#cfc8b0');
+    g.fillRect(4, 12, 56, 1);
+    text(g, 'NOITE NA LINHA', 32, 17, 9, '#222');
+    g.fillStyle = '#4a4a46'; g.fillRect(36, 23, 24, 16);
+    paperLines(g, R, 4, 23, 33, 61, '#55524a');
+    paperLines(g, R, 36, 42, 60, 61, '#55524a');
+    walk(g, R, 2, 30, 'rgba(110,100,80,0.6)', w, h);
+  }, { seed: 12, mip: false });
+
+  T.posterA = gen(64, 64, (x, y) => { const v = 170 + fbm(x, y, 64, 181, 3, 4) * 40; return [v, v * 0.95, v * 0.78]; }, (g, w, h, R) => {
+    text(g, 'DESAPARECIDO', 32, 8, 12, '#1a1a1a');
+    g.fillStyle = '#5c5850'; g.fillRect(18, 15, 28, 28);
+    g.fillStyle = '#2a2824'; g.fillRect(24, 20, 16, 18); g.fillRect(22, 36, 20, 7);
+    g.fillStyle = '#8a8070'; g.fillRect(27, 26, 3, 2); g.fillRect(34, 26, 3, 2);
+    paperLines(g, R, 8, 48, 56, 60, '#3a3834');
+    torn(g, R, w, h, 4);
+    g.globalCompositeOperation = 'destination-out'; g.beginPath(); g.moveTo(64, 30); g.lineTo(44, 64); g.lineTo(64, 64); g.fill(); g.globalCompositeOperation = 'source-over';
+  }, { alpha: true, seed: 13 });
+
+  T.posterB = gen(64, 64, (x, y) => { const n = fbm(x, y, 64, 182, 3, 4); return [150 + n * 50, 60 + n * 30, 40]; }, (g, w, h, R) => {
+    text(g, 'ROMARIA', 32, 12, 16, '#e8c860');
+    text(g, 'SRA. DA ERMIDA', 32, 26, 10, '#f0e0b0');
+    g.fillStyle = '#e8c860'; g.fillRect(16, 34, 32, 1);
+    text(g, '15 AGOSTO', 32, 42, 10, '#f0e0b0');
+    text(g, 'BAILE · FOGO', 32, 52, 9, '#e8c860');
+    torn(g, R, w, h, 5);
+    g.globalCompositeOperation = 'destination-out'; g.fillRect(0, 0, 22, 18); g.globalCompositeOperation = 'source-over';
+  }, { alpha: true, seed: 14 });
+
+  T.posterC = gen(64, 48, (x, y) => { const v = 180 + fbm(x, y, 64, 183, 3, 4) * 30; return [v, v, v * 0.92]; }, (g, w, h, R) => {
+    g.fillStyle = '#9a2a22'; g.fillRect(0, 0, 64, 12);
+    text(g, 'AVISO', 32, 6, 12, '#f0e8e0');
+    text(g, 'É PROIBIDO', 32, 20, 10, '#222');
+    text(g, 'ATRAVESSAR', 32, 29, 10, '#222');
+    text(g, 'A VIA', 32, 38, 10, '#222');
+    torn(g, R, w, h, 2);
+  }, { alpha: true, seed: 15 });
+
+  T.graf4 = gen(128, 32, null, (g, w, h, R) => spray(g, R, ['Dentro do signo', 'ninguém te toca.'], '#7a1c18', 15, w, h), { alpha: true, seed: 16 });
+  T.graf5 = gen(128, 32, null, (g, w, h, R) => spray(g, R, ['Não olhes para a cara', 'de quem dorme.'], '#151515', 14, w, h), { alpha: true, seed: 17 });
+  T.tags = gen(64, 32, null, (g, w, h, R) => {
+    g.lineWidth = 2;
+    for (let i = 0; i < 3; i++) {
+      g.strokeStyle = ['#c8c8c0', '#2a3a7a', '#1a1a1a'][i];
+      g.beginPath(); let x = 4 + i * 18, y = 10 + R() * 12; g.moveTo(x, y);
+      for (let k = 0; k < 7; k++) { x += 2 + R() * 4; y += (R() - 0.5) * 14; g.lineTo(x, Math.max(3, Math.min(29, y))); }
+      g.stroke();
+    }
+    text(g, 'TÓ 97', 46, 26, 10, '#a0a098');
+  }, { alpha: true, seed: 18 });
+  T.sigil = gen(32, 32, null, (g) => {
+    g.strokeStyle = '#c8b898'; g.lineWidth = 1;
+    g.beginPath(); g.arc(16, 15, 11, 0, 7); g.stroke();
+    g.beginPath();
+    for (let i = 0; i <= 5; i++) { const a = -Math.PI / 2 + i * (Math.PI * 4) / 5; const x = 16 + Math.cos(a) * 10.5, y = 15 + Math.sin(a) * 10.5; i ? g.lineTo(x, y) : g.moveTo(x, y); }
+    g.stroke();
+    text(g, 'A.Q.', 16, 29, 8, '#c8b898');
+  }, { alpha: true });
+
+  T.signErmida = gen(128, 32, (x, y) => {
+    const b = x < 2 || x > 125 || y < 2 || y > 29;
+    const rust = fbm(x, y, 128, 191, 4, 4) > 0.68 || (y > 22 && H(x, 0, 4) > 0.8);
+    if (rust) return [110, 64, 40];
+    return b ? [200, 200, 196] : [26, 44, 96];
+  }, (g) => text(g, 'ERMIDA', 64, 16, 28, '#dcdcd4'));
+
+  T.clock = gen(32, 32, null, (g) => {
+    g.fillStyle = '#20201e'; g.beginPath(); g.arc(16, 16, 15, 0, 7); g.fill();
+    g.fillStyle = '#d0ccb8'; g.beginPath(); g.arc(16, 16, 13, 0, 7); g.fill();
+    g.fillStyle = '#20201e';
+    for (let i = 0; i < 12; i++) { const a = (i / 12) * Math.PI * 2; g.fillRect(16 + Math.cos(a) * 11 - 0.5, 16 + Math.sin(a) * 11 - 0.5, i % 3 ? 1 : 2, i % 3 ? 1 : 2); }
+  }, { alpha: true });
+
+  T.horario = gen(64, 64, (x, y) => { const v = 190 + fbm(x, y, 64, 201, 3, 4) * 30; return [v, v, v * 0.94]; }, (g, w, h, R) => {
+    g.fillStyle = '#1e2e5a'; g.fillRect(0, 0, 64, 10);
+    text(g, 'HORÁRIO', 32, 5, 10, '#e8e8e0');
+    text(g, 'REGIONAL 4413', 32, 17, 9, '#1a1a1a');
+    text(g, '23:59', 32, 26, 12, '#1a1a1a');
+    text(g, 'DESTINO', 22, 37, 8, '#1a1a1a');
+    g.fillStyle = '#1a1a1a'; g.fillRect(34, 39, 24, 1);
+    paperLines(g, R, 6, 46, 58, 60, 'rgba(90,90,90,0.5)', 3);
+    blobs(g, R, 3, 2, 5, ['rgba(120,110,80,0.5)'], w, h);
+  }, { seed: 19 });
+
+  T.calendar = gen(32, 48, (x, y) => [196, 192, 176], (g) => {
+    g.fillStyle = '#8a2a20'; g.fillRect(0, 0, 32, 9);
+    text(g, '1983', 16, 4.5, 9, '#f0e8d8');
+    text(g, 'NOVEMBRO', 16, 13, 7, '#222');
+    g.fillStyle = '#555';
+    for (let r = 0; r < 5; r++) for (let c = 0; c < 7; c++) g.fillRect(2 + c * 4, 19 + r * 5, 2, 2);
+    g.strokeStyle = '#b01810'; g.beginPath(); g.arc(2 + 0 * 4 + 1, 19 + 2 * 5 + 1, 2.6, 0, 7); g.stroke();
+  });
+
+  T.stain = gen(32, 32, (x, y) => {
+    const r = Math.hypot(x - 16, y - 16) / 16, n = fbm(x, y, 32, 211, 3, 4);
+    return [20, 20, 18, r + (n - 0.5) * 0.7 < 0.6 ? 255 : 0];
+  }, null, { alpha: true });
+  T.blood = gen(64, 64, (x, y) => {
+    const r = Math.hypot(x - 32, y - 32) / 32, n = fbm(x, y, 64, 221, 4, 4);
+    const a = r + (n - 0.5) * 0.9 < 0.45 || (H(x >> 1, y >> 1, 7) > 0.93 && r < 0.9);
+    return [70 + n * 40, 8, 8, a ? 255 : 0];
+  }, null, { alpha: true });
+  T.puddle = gen(64, 32, (x, y) => {
+    const r = Math.hypot((x - 32) / 32, (y - 16) / 16), n = fbm(x, y, 64, 231, 3, 4);
+    const inside = r + (n - 0.5) * 0.6 < 0.8;
+    const rip = Math.sin((x + y * 0.5) * 0.6 + n * 6) > 0.92 ? 30 : 0;
+    return [14 + rip, 18 + rip, 22 + rip * 1.2, inside ? 255 : 0];
+  }, null, { alpha: true });
+  T.paper = gen(16, 16, (x, y) => {
+    const inside = x > 1 + H(0, y, 1) * 3 && x < 14 - H(1, y, 1) * 3 && y > 2 && y < 14;
+    const v = 150 + H(x, y, 2) * 50;
+    return [v, v, v * 0.92, inside ? 255 : 0];
+  }, null, { alpha: true });
+  T.leaf = gen(16, 16, (x, y) => {
+    const d = Math.abs(x - 8) / 5 + Math.abs(y - 8) / 7;
+    return [92 + H(x, y, 3) * 30, 56, 24, d < 1 ? 255 : 0];
+  }, null, { alpha: true });
+  T.weeds = gen(32, 32, null, (g, w, h, R) => {
+    for (let i = 0; i < 18; i++) {
+      const x = 4 + R() * 24, k = 40 + R() * 40;
+      g.strokeStyle = `rgb(${k * 0.8},${k},${k * 0.4})`;
+      g.beginPath(); g.moveTo(x, 32); g.quadraticCurveTo(x + (R() - 0.5) * 8, 20, x + (R() - 0.5) * 14, 6 + R() * 16); g.stroke();
+    }
+  }, { alpha: true, seed: 20 });
+
+  // ----- personagens -----
+  T.cloth = gen(32, 32, (x, y) => { const v = 170 + fbm(x, y, 32, 241, 3, 4) * 70 + ((x + y) % 4 === 0 ? -12 : 0); return [v, v, v]; });
+  T.skin = gen(16, 16, (x, y) => { const v = 0.9 + H(x, y, 4) * 0.15; return [186 * v, 140 * v, 112 * v]; });
+  T.hair = gen(16, 16, (x, y) => { const v = 26 + H(x, y, 5) * 20; return [v, v * 0.85, v * 0.7]; });
+  T.faceNuno = gen(16, 16, (x, y) => {
+    if (y < 4 || (y < 6 && (x < 3 || x > 12))) return [34, 28, 22];
+    const v = 0.92 + H(x, y, 6) * 0.1;
+    let c = [186 * v, 140 * v, 112 * v];
+    if (y === 7 && (x === 5 || x === 10)) c = [30, 24, 20];
+    if (y === 6 && (x >= 4 && x <= 6 || x >= 9 && x <= 11)) c = [60, 44, 34];
+    if (y === 11 && x >= 6 && x <= 9) c = [120, 70, 62];
+    if (y === 9 && x === 8) c = [150, 104, 84];
+    return c;
+  });
+
+  // ----- efeitos -----
+  T.fog = gen(64, 64, (x, y) => {
+    const n = fbm(x, y, 64, 251, 4, 2);
+    const a = Math.max(0, Math.min(1, (n - 0.35) * 2.2));
+    return [255, 255, 255, Math.round(a * 15) * 17];
+  }, null, { alpha: true, soft: true, mip: true });
+  T.glow = gen(32, 32, (x, y) => {
+    const r = Math.hypot(x - 15.5, y - 15.5) / 16;
+    const v = Math.pow(Math.max(0, 1 - r), 2.2) * 255;
+    return [v, v, v];
+  }, null, { clamp: true, mip: false });
+  T.blob = gen(32, 32, (x, y) => {
+    const r = Math.hypot(x - 15.5, y - 15.5) / 16;
+    return [0, 0, 0, Math.round(Math.max(0, 1 - r * r) * 8) * 31];
+  }, null, { alpha: true, soft: true, clamp: true, mip: false });
+  T.cone = gen(16, 32, (x, y) => {
+    const v = Math.pow(1 - y / 32, 1.6) * 255 * (0.85 + H(x, y, 8) * 0.15);
+    return [v, v, v];
+  }, null, { clamp: true, mip: false });
+  T.flame = gen(16, 16, (x, y) => {
+    const dx = (x - 7.5) / 4, dy = (y - 10) / 7;
+    const r = Math.hypot(dx * (1 + Math.max(0, -dy)), dy);
+    if (r > 1) return [0, 0, 0];
+    const k = 1 - r;
+    return [255 * Math.min(1, k * 2.2), 170 * k + 40 * k * k, 60 * k * k];
+  }, null, { clamp: true, mip: false });
+
+  return T;
+}
