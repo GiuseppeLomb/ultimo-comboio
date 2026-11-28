@@ -33,6 +33,9 @@ import { viewObject, doAction, useItemOn } from './logic/interact.js';
 import { createInventory } from './ui/inventory.js';
 import { createNotebook } from './ui/notebook.js';
 import { createMenu } from './ui/menu.js';
+import { TRAIN } from './data/train.js';
+import { trainState, doorAt, doorUsable, trainNavDef } from './logic/train.js';
+import { buildTrain, buildTravel } from './render/train.js';
 
 const DEBUG = new URLSearchParams(location.search).get('debug') === '1';
 const deg = Math.PI / 180;
@@ -73,6 +76,14 @@ async function boot() {
   const M = makeMaterials(T);
   const st = buildStation(scene, M, STATION);
   const fog = makeFogLayers(scene, M);
+  // ---------- comboio e paisagem da viagem ----------
+  const TZ = STATION.track.z;
+  const tr = buildTrain(M, TRAIN);
+  tr.group.position.set(TRAIN.dockX, 0, TZ);
+  scene.add(tr.group);
+  const trv = buildTravel(M, TRAIN, TZ, STATION.track.bed);
+  trv.group.visible = false;
+  scene.add(trv.group);
   const [lib] = await Promise.all([loadActorLib(T), loadImageManifest()]);
 
   const nuno = makeNuno(lib, M);
@@ -113,6 +124,9 @@ async function boot() {
 
   // ---------- estado lógico ----------
   const grid = buildNav(STATION.nav, CONFIG.player.radius);
+  const trainGrids = { locked: buildNav(trainNavDef(TRAIN, true), 0.22), open: buildNav(trainNavDef(TRAIN, false), 0.22) };
+  const trainGrid = () => (game.run.flags.cabine_aberta ? trainGrids.open : trainGrids.locked);
+  const pLocal = createPlayer(0, 0); // posição dentro do comboio (coordenadas locais)
   const soulGrid = buildNav(STATION.nav, 0.2);
   const E = STATION.entrance;
   const player = createPlayer(E.x, E.z, Math.PI / 2);
@@ -129,6 +143,9 @@ async function boot() {
   // luz de cinema (luar) que acompanha o Nuno só durante a abertura
   const introLight = { x: 0, y: 0, z: 0, range: 9, intensity: 1.1, color: [0.55, 0.66, 0.78], k: 0 };
   const lights = [...lampLights, interior, signal, roadLight, lighterLight, introLight];
+  const trainLights = tr.lights.map((l) => ({ ...l, x: 0, y: l.ly, z: 0, range: 6.5, intensity: 1.35, color: [0.85, 0.95, 0.88], k: 0 }));
+  const passLight = { x: 0, y: 2.4, z: 0, range: 8, intensity: 1.8, color: [0.9, 0.92, 0.8], k: 0, lx: -999, side: 1 };
+  lights.push(...trainLights, passLight);
 
   const hud = createHud(TXT, touch);
   const input = createInput(canvas, hud.els);
@@ -152,6 +169,7 @@ async function boot() {
   const game = {
     state: 'start', t: 0, dying: 0, fadeIn: 0, twitch: 0, scaredCd: 0, approachCd: 0, dogT: 12, stepT: 0,
     run: newRun(), useItem: null, pending: null, tutorial: null, wayBack: 0, thunderT: 90,
+    aboard: false, trainPend: null, trainDist: 0, lastTravel: false, doorK: 0, passT: 3, creakT: 20, car: -1, wasStopped: true, doorMsgT: 0,
     grid, scene,
     camTarget: new THREE.Vector3(E.x, 0.8, E.z),
     aim: new THREE.Vector3(E.x, 0.8, E.z),
@@ -162,6 +180,7 @@ async function boot() {
       lighter.gas = lighter.max; lighter.on = false;
       resetSoul(soul); placeSoul();
       game.run = newRun(); game.pending = null; setUse(null);
+      game.aboard = false; game.trainPend = null;
       game.dying = 0; game.fadeIn = 1;
       game.camTarget.set(E.x, 0.8, E.z);
     },
@@ -407,12 +426,12 @@ async function boot() {
     if (c && c.img) overlay.show({ img: c.img, text: c.text, more: c.more });
   }
   const stageFor = (l) => (l <= 2 ? 'estacao_voltas_1_2' : l <= 4 ? 'voltas_3_4' : 'voltas_5_6_e_tunel');
-  const TRAIN = [0, 1.6, STATION.track.z];
+  const TRAIN_POS = [0, 1.6, STATION.track.z];
   function onLoopEvent(ev) {
-    if (ev.type === 'chegada') A.play('comboio/chegada_e_paragem', { pos: TRAIN, ref: 9, roll: 0.5 });
-    else if (ev.type === 'portas_abrem') A.play('comboio/portas_abrir', { pos: TRAIN, ref: 7, roll: 0.6 });
-    else if (ev.type === 'portas_fecham') A.play('comboio/portas_fechar', { pos: TRAIN, ref: 7, roll: 0.6 });
-    else if (ev.type === 'partida') A.play('comboio/partida', { pos: TRAIN, ref: 9, roll: 0.5 });
+    if (ev.type === 'chegada') A.play('comboio/chegada_e_paragem', { pos: TRAIN_POS, ref: 9, roll: 0.5 });
+    else if (ev.type === 'portas_abrem') A.play('comboio/portas_abrir', { pos: TRAIN_POS, ref: 7, roll: 0.6 });
+    else if (ev.type === 'portas_fecham') A.play('comboio/portas_fechar', { pos: TRAIN_POS, ref: 7, roll: 0.6 });
+    else if (ev.type === 'partida') A.play('comboio/partida', { pos: TRAIN_POS, ref: 9, roll: 0.5 });
     else if (ev.type === 'volta') {
       setTimeout(() => A.play('objetos/caixa_fosforos', { vol: 0.8 }), 1200);
       hud.say(TXT.newLoop.replace('{n}', ev.loop), 2);
@@ -448,6 +467,92 @@ async function boot() {
   }
   function surface(x, z) { return x < STATION.platform.x0 - 0.2 || z < -4.25 && !inBuilding(x, z) ? 'terra' : 'betao'; }
 
+  // ---------- comboio: entrar, sair, mover ----------
+  const hit2 = new THREE.Vector3();
+  function nearestDoor(lx, maxD = 99) {
+    let best = null, bd = maxD;
+    for (const d of TRAIN.doors) {
+      if (!doorUsable(TRAIN, d, STATION.platform.x0, STATION.platform.x1)) continue;
+      const dd = Math.abs(lx - d);
+      if (dd < bd) { bd = dd; best = d; }
+    }
+    return best;
+  }
+  function syncAboard() {
+    player.x = tr.group.position.x + pLocal.x; player.z = TZ + pLocal.z;
+    player.facing = pLocal.facing; player.speed = pLocal.speed; player.moving = pLocal.moving;
+  }
+  function boardTrain(d) {
+    game.aboard = true; game.trainPend = null; game.car = -1;
+    pLocal.x = d; pLocal.z = -TRAIN.width / 2 + 0.4; pLocal.facing = 0;
+    setPath(pLocal, null); setPath(player, null);
+    syncAboard();
+    A.play('passos/metal', { pos: [player.x, 0.2, player.z], vol: 0.7 });
+  }
+  function leaveTrain(d) {
+    game.aboard = false; game.trainPend = null;
+    player.x = TRAIN.dockX + d; player.z = STATION.platform.z1 - 0.35; player.facing = Math.PI;
+    setPath(player, null); setPath(pLocal, null);
+    A.play('passos/betao', { pos: [player.x, 0.1, player.z], vol: 0.7 });
+  }
+  function musicFor(ts) {
+    const l = game.run.loop;
+    if (game.aboard && ts.travel) return l >= 5 || ts.inTunnel ? 'voltas_5_6_e_tunel' : l >= 3 ? 'voltas_3_4' : 'comboio_em_viagem';
+    return stageFor(l);
+  }
+  function updateTrain(dt, ts, t) {
+    const tx = ts.travel ? TRAIN.travelX : ts.x;
+    const changed = ts.travel !== game.lastTravel;
+    game.lastTravel = ts.travel;
+    tr.group.position.x = tx;
+    if (game.aboard) {
+      syncAboard();
+      if (changed) { game.fadeIn = 0.9; game.camTarget.set(player.x, 0.8, player.z); } // estação ↔ viagem, fora de vista
+    }
+    // portas (só abrem as que dão para a plataforma)
+    game.doorK += ((ts.doorsOpen ? 1 : 0) - game.doorK) * Math.min(1, dt * 3);
+    for (const d of tr.doors) {
+      const usable = doorUsable(TRAIN, d.x, STATION.platform.x0, STATION.platform.x1);
+      for (const m of d.leaves) m.position.x = m.userData.base + m.userData.s * (usable ? game.doorK : 0) * (TRAIN.doorW / 2 - 0.05);
+    }
+    // viagem: a paisagem passa; túnel
+    trv.group.visible = ts.travel && game.aboard;
+    if (ts.travel) {
+      game.trainDist += ts.speed * dt;
+      trv.via.position.x = -(game.trainDist % 0.6);
+      trv.poles.forEach((p, i) => { p.position.x = ((((i * 50 - game.trainDist) % 300) + 300) % 300) - 120; });
+      trv.tunnel.visible = ts.inTunnel;
+      if (ts.inTunnel) { const into = ts.travelT - TRAIN.tunnel.start; trv.tunnel.position.x = into < 3 ? 70 * (1 - into / 3) : 0; }
+      if (game.aboard && ts.stopped && !game.wasStopped) A.play('comboio/travagem_interior', { vol: 0.9 });
+      if (game.aboard) {
+        game.creakT -= dt;
+        if (game.creakT <= 0) { game.creakT = 14 + rnd() * 18; A.play('comboio/rangido_metal', { pos: [player.x + (rnd() - 0.5) * 8, 1.5, player.z], vol: 0.6 }); }
+      }
+    } else game.trainDist = 0;
+    game.wasStopped = ts.stopped;
+    // luzes interiores
+    const lk = ts.lightsOn ? 1 : 0;
+    for (const L of trainLights) { L.x = tx + L.lx; L.z = TZ + L.lz; L.k = lk; }
+    M.tube.uniforms.uEmissive.value.setScalar(lk ? 0.85 : 0.04);
+    // faixas de luz a passar pelas janelas (candeeiros lá fora; no túnel, luzes de serviço)
+    if (ts.travel && ts.speed > 4 && game.aboard) {
+      game.passT -= dt;
+      if (game.passT <= 0 && passLight.lx < -25) {
+        passLight.lx = tr.length + 25; passLight.side = -passLight.side;
+        passLight.color = ts.inTunnel ? [0.95, 0.6, 0.28] : [0.9, 0.92, 0.8];
+        game.passT = ts.inTunnel ? 1.1 : 4 + rnd() * 6;
+      }
+      passLight.lx -= (ts.speed + 6) * dt;
+    } else passLight.lx = -999;
+    passLight.k = passLight.lx > -25 ? 1 : 0;
+    passLight.x = tx + passLight.lx; passLight.z = TZ + passLight.side * 3.4;
+    // som de andamento a bordo
+    if (game.aboard && ts.speed > 0.5) {
+      if (!amb.rail && A.ready) amb.rail = A.loop('comboio/interior_em_andamento_loop', { vol: 0 });
+      if (amb.rail) amb.rail.set({ vol: 0.25 + 0.6 * Math.min(1, ts.speed / TRAIN.speed) });
+    } else if (amb.rail) amb.rail.set({ vol: 0 });
+  }
+
   // ---------- morte ----------
   async function die() {
     game.state = 'dying';
@@ -473,6 +578,8 @@ async function boot() {
     const t = game.t;
     const flags = dbg ? dbg.flags : {};
     const paused = overlay.open || hud.helpOpen || inventory.open || notebook.open || menu.open;
+    const ts = trainState(game.run, TRAIN);
+    if (game.doorMsgT > 0) game.doorMsgT -= dt;
 
     for (const l of lampLights) {
       l.prevK = l.k;
@@ -519,8 +626,9 @@ async function boot() {
       // cliques: objeto primeiro, depois chão
       while (input.clicks.length) {
         const c = input.clicks.shift();
-        const o = pickObject(c.x, c.y);
+        const o = game.aboard ? null : pickObject(c.x, c.y);
         let tx, tz;
+        game.trainPend = null;
         if (o) { game.pending = o; [tx, tz] = o.stand; }
         else {
           game.pending = null;
@@ -528,20 +636,61 @@ async function boot() {
           const g = screenToGround(c.x, c.y);
           if (!g) continue;
           tx = g.x; tz = g.z;
+          let lx = g.x - tr.group.position.x, lz = g.z - TZ;
+          let onTrain = lx > -0.5 && lx < tr.length + 0.5 && Math.abs(lz) < TRAIN.width / 2 + 0.3;
+          if (!game.aboard) { // de fora, clicar no comboio (tejadilho ou parede) também conta
+            const gx = tr.group.position.x;
+            const box = new THREE.Box3(new THREE.Vector3(gx - 0.5, -0.6, TZ - TRAIN.width / 2), new THREE.Vector3(gx + tr.length + 0.5, 3.6, TZ + TRAIN.width / 2));
+            ray.setFromCamera(ndc(c.x, c.y), camera);
+            if (ray.ray.intersectBox(box, hit2)) { onTrain = true; lx = hit2.x - gx; }
+          }
+          if (game.aboard && !onTrain) {
+            const d = nearestDoor(lx);
+            if (d === null || !ts.doorsOpen) { hud.say(TXT.doorsClosed, 1.6); continue; }
+            tx = d; tz = -TRAIN.width / 2 + 0.35; game.trainPend = { exit: d };
+          } else if (!game.aboard && onTrain) {
+            const d = nearestDoor(lx);
+            if (d === null || !ts.doorsOpen || !ts.stopped) continue;
+            tx = TRAIN.dockX + d; tz = STATION.platform.z1 - 0.25; game.trainPend = { board: d };
+          } else if (game.aboard) { tx = lx; tz = lz; }
         }
-        const path = findPath(grid, player.x, player.z, tx, tz);
-        setPath(player, path);
-        if (path) { const e = path[path.length - 1]; marker.position.set(e.x, 0, e.z); marker.visible = !o; markT = 0.6; }
-        else if (o && Math.hypot(player.x - tx, player.z - tz) < 1.6) openObject(o);
+        const P = game.aboard ? pLocal : player, G = game.aboard ? trainGrid() : grid;
+        const path = findPath(G, P.x, P.z, tx, tz);
+        setPath(P, path);
+        if (path) {
+          const e = path[path.length - 1];
+          marker.position.set(game.aboard ? e.x + tr.group.position.x : e.x, game.aboard ? TRAIN.floor : 0, game.aboard ? e.z + TZ : e.z);
+          marker.visible = !o; markT = 0.6;
+        } else if (o && Math.hypot(player.x - tx, player.z - tz) < 1.6) openObject(o);
       }
       const ax = input.axis();
       if (Math.hypot(ax.x, ax.y) > 0.15) game.pending = null;
       const yaw = game.yaw || 0;
       const wx = ax.x * Math.cos(yaw) + ax.y * Math.sin(yaw);
       const wz = -ax.x * Math.sin(yaw) + ax.y * Math.cos(yaw);
-      const ox = player.x, oz = player.z;
-      updatePlayer(player, { x: wx, z: wz, run: input.run() }, grid, CONFIG.player, dt);
-      walkSpeed = player.speed; run = input.run() && player.moving;
+      if (game.aboard) {
+        updatePlayer(pLocal, { x: wx, z: wz, run: input.run() }, trainGrid(), CONFIG.player, dt);
+        syncAboard();
+        walkSpeed = pLocal.speed; run = input.run() && pLocal.moving;
+        // sair pela porta: a andar para a plataforma junto a uma porta aberta
+        const d = doorAt(TRAIN, pLocal.x, pLocal.z, 0.6);
+        const wantOut = (game.trainPend && game.trainPend.exit !== undefined && !pLocal.path) || (d >= 0 && wz < -0.4);
+        if (d >= 0 && wantOut && ts.doorsOpen && ts.stopped && doorUsable(TRAIN, d, STATION.platform.x0, STATION.platform.x1)) leaveTrain(d);
+        else if (d >= 0 && wz < -0.4 && !ts.doorsOpen && game.doorMsgT <= 0) { hud.say(TXT.doorsClosed, 1.6); game.doorMsgT = 2.5; }
+        // passagem entre carruagens
+        const car = TRAIN.cars.findIndex((c) => pLocal.x >= c.x0 - 0.2 && pLocal.x <= c.x1 + 0.2);
+        if (car >= 0 && game.car >= 0 && car !== game.car) A.play('comboio/porta_entre_carruagens_bate', { pos: [player.x, 1.2, player.z], vol: 0.5 });
+        if (car >= 0) game.car = car;
+      } else {
+        updatePlayer(player, { x: wx, z: wz, run: input.run() }, grid, CONFIG.player, dt);
+        walkSpeed = player.speed; run = input.run() && player.moving;
+        // entrar: junto à borda, em frente a uma porta aberta, a andar para o comboio
+        if (ts.doorsOpen && ts.stopped && player.z > STATION.platform.z1 - 0.45) {
+          const d = nearestDoor(player.x - TRAIN.dockX, 0.65);
+          const wantIn = (game.trainPend && game.trainPend.board !== undefined && !player.path) || wz > 0.4;
+          if (d !== null && wantIn) boardTrain(d);
+        }
+      }
       updateLighter(lighter, dt, flags.infiniteGas);
       for (const ev of tick(game.run, dt)) onLoopEvent(ev);
       if (game.pending && !player.path) {
@@ -568,13 +717,13 @@ async function boot() {
         game.stepT -= dt;
         if (game.stepT <= 0) {
           game.stepT = run ? 0.33 : 0.5;
-          A.play('passos/' + surface(player.x, player.z), { pos: [player.x, 0.1, player.z], vol: 0.55 });
+          A.play('passos/' + (game.aboard ? 'metal' : surface(player.x, player.z)), { pos: [player.x, 0.1, player.z], vol: 0.55 });
         }
       } else game.stepT = 0.15;
 
       // alma de teste
-      const res = updateSoul(soul, { grid: soulGrid, player, lights, cfg: CONFIG.soul, rng: rnd, active: !flags.soulsOff }, dt);
-      const sd = Math.hypot(soul.x - player.x, soul.z - player.z);
+      const res = game.aboard ? null : updateSoul(soul, { grid: soulGrid, player, lights, cfg: CONFIG.soul, rng: rnd, active: !flags.soulsOff }, dt);
+      const sd = game.aboard ? 99 : Math.hypot(soul.x - player.x, soul.z - player.z);
       game.scaredCd -= dt; game.approachCd -= dt;
       if (soul.stepped) {
         placeSoul();
@@ -609,7 +758,9 @@ async function boot() {
     if (markT > 0) { markT -= dt; marker.visible = markT > 0 && Math.floor(markT * 10) % 2 === 0; }
 
     // ---------- desenho ----------
-    nuno.root.position.set(player.x, 0, player.z);
+    updateTrain(dt, ts, t);
+    const fy = game.aboard ? TRAIN.floor : 0;
+    nuno.root.position.set(player.x, fy, player.z);
     nuno.root.rotation.y = player.facing;
     if (!paused) {
       nuno.locomote(walkSpeed, run);
@@ -630,7 +781,7 @@ async function boot() {
       lighterLight.k = 0;
       if (amb.flame) { amb.flame.stop(0.2); amb.flame = null; }
     }
-    pShadow.position.set(player.x, 0.012, player.z);
+    pShadow.position.set(player.x, fy + 0.012, player.z);
 
     // alma: imóvel na luz; no escuro, espasmos da cabeça entre passos
     if (!soul.lit && game.state === 'play' && !paused) {
@@ -664,6 +815,10 @@ async function boot() {
     // câmara de jogo
     if (game.state !== 'intro') {
       gameplayCamera(dt, false);
+      if (game.aboard && ts.speed > 1 && !settings.reduceMotion) {
+        const a = (0.03 * ts.speed) / TRAIN.speed;
+        camera.position.x += Math.sin(t * 37) * a; camera.position.y += Math.sin(t * 29 + 1) * a * 0.6;
+      }
       camera.lookAt(game.aim);
     }
 
@@ -690,17 +845,31 @@ async function boot() {
     ray.ray.set(camera.position, dir.normalize());
     const bh = ray.ray.intersectBox(C.box, hit);
     const occl = bh && camera.position.distanceTo(bh) < dist - 0.2;
-    const tr = inside || occl ? 0 : 1, tf = inside || occl ? 0.14 : 1;
-    C.alpha.roof += (tr - C.alpha.roof) * Math.min(1, dt * 6);
-    C.alpha.facade += (tf - C.alpha.facade) * Math.min(1, dt * 6);
+    const rB = inside || occl ? 0 : 1, fB = inside || occl ? 0.14 : 1;
+    C.alpha.roof += (rB - C.alpha.roof) * Math.min(1, dt * 6);
+    C.alpha.facade += (fB - C.alpha.facade) * Math.min(1, dt * 6);
     for (const m of C.roof) m.uniforms.uAlpha.value = C.alpha.roof;
     for (const m of C.facade) m.uniforms.uAlpha.value = C.alpha.facade;
     void I;
+    {
+      const TC = tr.cut, gx = tr.group.position.x;
+      const box = new THREE.Box3(new THREE.Vector3(gx - 0.5, -0.6, TZ - 1.6), new THREE.Vector3(gx + tr.length + 0.5, 3.6, TZ + 1.6));
+      const hT = ray.ray.intersectBox(box, hit2);
+      const occT = hT && camera.position.distanceTo(hT) < dist - 0.2;
+      const rT = game.aboard ? 0 : occT ? 0.15 : 1, nT = game.aboard ? 0.12 : occT ? 0.35 : 1;
+      TC.alpha.roof += (rT - TC.alpha.roof) * Math.min(1, dt * 6);
+      TC.alpha.near += (nT - TC.alpha.near) * Math.min(1, dt * 6);
+      for (const m of TC.roof) m.uniforms.uAlpha.value = TC.alpha.roof;
+      for (const m of TC.near) m.uniforms.uAlpha.value = TC.alpha.near;
+      for (const m of trv.tunnelNear) m.uniforms.uAlpha.value = game.aboard ? 0.15 : 1;
+    }
 
     // som: ouvinte no Nuno, reverb por zona, vento mais baixo dentro
     A.setListener(player.x, 1.6, player.z);
-    A.setZone(inside ? 'interior' : 'aberto');
-    if (amb.wind) amb.wind.set({ vol: inside ? 0.22 : 0.55 });
+    const inWC = game.aboard && pLocal.x > TRAIN.cars[1].wc[0] && pLocal.x < TRAIN.cars[1].wc[1] && pLocal.z < 0.5;
+    A.setZone(game.aboard ? (ts.inTunnel ? 'tunel' : inWC ? 'wc' : 'carruagem') : inside ? 'interior' : 'aberto');
+    if (amb.wind) amb.wind.set({ vol: game.aboard ? 0.1 : inside ? 0.22 : 0.55 });
+    if (game.state === 'play' || game.state === 'dying') music.setStage(musicFor(ts));
 
     updateFog(fog, game.camTarget.x, game.camTarget.z, t);
 

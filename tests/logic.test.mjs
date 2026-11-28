@@ -202,3 +202,49 @@ test('morte: nova tentativa repõe tudo menos o caderno', () => {
   assert.equal(r.loop, 1); assert.equal(r.inv.length, 0); assert.equal(r.matches, 4); assert.ok(!r.flags.cofre_aberto);
   assert.ok(m.phrases.cofre);
 });
+
+// ---------- fase 3: comboio ----------
+import { trainState, doorAt, doorUsable, trainNavDef } from '../src/logic/train.js';
+import { TRAIN } from '../src/data/train.js';
+
+test('comboio: longe na espera, chega e pára na Ermida, abre as portas, parte e viaja', () => {
+  const r = newRun();
+  assert.equal(trainState(r, TRAIN).visibleAtStation, false);
+  step(r, LOOP.wait + 1);
+  assert.equal(r.stage, 'chegada');
+  assert.ok(trainState(r, TRAIN).x < TRAIN.dockX);
+  step(r, LOOP.arrive + 3);
+  const s = trainState(r, TRAIN);
+  assert.equal(r.stage, 'portas'); assert.equal(s.x, TRAIN.dockX); assert.ok(s.doorsOpen); assert.ok(s.stopped);
+  step(r, LOOP.doors);
+  assert.ok(!trainState(r, TRAIN).doorsOpen);
+  step(r, LOOP.depart + 1);
+  const v = trainState(r, TRAIN);
+  assert.ok(v.travel); assert.ok(v.speed > 0); assert.ok(v.lightsOn);
+});
+
+test('túnel: na V3 o comboio pára 60 s com as luzes apagadas; nas outras voltas não pára', () => {
+  const r = newRun();
+  const tu = TRAIN.tunnel;
+  r.stage = 'viagem'; r.loop = 3; r.t = tu.stopAt + 10;
+  let s = trainState(r, TRAIN);
+  assert.ok(s.inTunnel); assert.ok(s.stopped); assert.equal(s.speed, 0); assert.equal(s.lightsOn, false);
+  r.t = tu.stopAt + tu.stopFor + 10;
+  assert.ok(trainState(r, TRAIN).speed > 0);
+  r.loop = 2; r.t = tu.stopAt + 10;
+  s = trainState(r, TRAIN);
+  assert.ok(s.speed > 0); assert.ok(s.lightsOn);
+});
+
+test('portas: só servem as que ficam ao lado da plataforma; a cabine começa trancada', () => {
+  const usable = TRAIN.doors.filter((d) => doorUsable(TRAIN, d, STATION.platform.x0, STATION.platform.x1));
+  assert.ok(usable.length >= 3);
+  assert.ok(!doorUsable(TRAIN, TRAIN.doors[0], STATION.platform.x0, STATION.platform.x1));
+  assert.equal(doorAt(TRAIN, usable[0], -TRAIN.width / 2 + 0.3), usable[0]);
+  const locked = buildNav(trainNavDef(TRAIN, true), 0.22), open = buildNav(trainNavDef(TRAIN, false), 0.22);
+  const cab = TRAIN.cars.find((c) => c.cab);
+  const pl = findPath(locked, 40, 0, cab.x0 + 2, 0);
+  assert.ok(!pl || pl[pl.length - 1].x < cab.x0, 'trancada: não se chega à cabine');
+  const p = findPath(open, 40, 0, cab.x0 + 2, 0);
+  assert.ok(p && Math.abs(p[p.length - 1].x - (cab.x0 + 2)) < 0.3);
+});

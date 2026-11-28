@@ -483,6 +483,42 @@ export function makeTextures() {
     return [v * 0.85, v, v * 0.95];
   });
 
+  // comboio: pintura exterior gasta, painéis interiores, tecido dos bancos anos 80, chão de borracha
+  T.trainPaint = gen(64, 64, (x, y) => {
+    const n = fbm(x, y, 64, 321, 4, 4), streak = fbm(x * 0.2, y, 64, 322, 3, 4);
+    const k = 0.78 + n * 0.3 - (streak > 0.55 && y > 20 ? (streak - 0.55) * 0.9 : 0);
+    if (y > 40 && y < 47) return [200 * k, 186 * k, 150 * k]; // faixa creme
+    if (H(x, y, 23) > 0.985) return [90, 60, 40];
+    return y >= 47 ? [150 * k, 52 * k, 34 * k] : [168 * k, 70 * k, 42 * k];
+  });
+  T.trainWall = gen(32, 32, (x, y) => {
+    const n = fbm(x, y, 32, 331, 3, 4);
+    const seam = x === 0 || y === 0;
+    const v = (seam ? 120 : 176) + n * 30;
+    return (x % 8 === 4 && y % 16 === 4) ? [90, 90, 84] : [v, v * 0.96, v * 0.86];
+  });
+  T.trainSeat = gen(32, 32, (x, y) => {
+    const n = fbm(x, y, 32, 341, 3, 4) * 30;
+    const d = ((x + y) >> 2) % 4, e = ((x - y + 64) >> 2) % 4;
+    const c = d === 0 || e === 0 ? [150, 96, 46] : d === 2 ? [70, 44, 30] : [104, 64, 38];
+    return [c[0] - n, c[1] - n * 0.6, c[2] - n * 0.4];
+  });
+  T.trainFloor = gen(32, 32, (x, y) => {
+    const v = 46 + fbm(x, y, 32, 351, 3, 4) * 20 + ((x % 4 === 0 && y % 4 === 0) ? 14 : 0);
+    return [v, v, v * 1.04];
+  });
+  T.trainGlass = gen(32, 32, (x, y) => {
+    const fr = x < 2 || x > 29 || y < 2 || y > 29;
+    if (fr) return [60, 62, 60];
+    const refl = Math.abs(x - y) < 3 ? 22 : 0;
+    const v = 18 + fbm(x, y, 32, 361, 2, 2) * 14 + refl;
+    return [v * 0.85, v, v * 1.05];
+  });
+  T.lineMap = gen(128, 32, (x, y) => (x < 2 || x > 125 || y < 2 || y > 29 ? [180, 180, 170] : [26, 36, 48]), (g) => {
+    g.fillStyle = '#d8d6cc'; g.fillRect(10, 18, 108, 2);
+    for (const [px, n] of [[10, 'ERMIDA'], [42, '▒▒▒▒'], [80, 'C. SENHORA'], [118, 'V. FRIA']]) { g.beginPath(); g.arc(px, 19, 2.5, 0, 7); g.fill(); text(g, n, px, 10, 8, '#e6e4da'); }
+  });
+
   // texturas claras para as personagens (tingidas pela paleta): tecido gasto, pele, cabelo
   T.fabric = gen(64, 64, (x, y) => {
     const n = fbm(x, y, 64, 261, 4, 4), d = fbm(x, y, 64, 262, 3, 2);

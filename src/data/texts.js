@@ -2,7 +2,7 @@
 export const TXT = {
   warning: 'Contém violência gráfica e sustos.',
   title: 'ÚLTIMO COMBOIO',
-  phase: 'Versão de teste · fase 2',
+  phase: 'Versão de teste · fase 3',
   enter: 'Entrar',
   skip: 'Saltar',
   intro: ['23:56.', 'Perdeste o último autocarro.', 'O último comboio sai da Ermida às 23:59.'],
@@ -17,6 +17,7 @@ export const TXT = {
   lighterBtn: 'Isqueiro',
   noMatches: 'As mãos já não me obedecem.',
   notHere: 'Não serve aqui.',
+  doorsClosed: 'As portas estão fechadas.',
   costMatch: 'gasta um fósforo',
   up: 'Mais um', down: 'Menos um', confirm: 'Confirmar', cancel: 'Cancelar', back: 'Voltar',
   using: 'Usar: {x}. Clica onde.',

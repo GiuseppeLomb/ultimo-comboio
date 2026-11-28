@@ -13,7 +13,7 @@ Depois de pôr imagens em `assets/imagens/<id>.png`: `node tools/listar-imagens.
 | 1c Correções pós-1b (retrato, abertura, áudio iOS) | feita |
 | Montagens do IMAGENS.md (33 imagens CC0/PDM) | feita |
 | 2 Motor (interação completa, inventário, caderno, fósforos, voltas, morte, gravação, pausa/definições, áudio) | **feita** |
-| 3 Comboio | por fazer |
+| 3 Comboio | **feita** |
 | 4 Conteúdo V1–V6 | por fazer |
 | 5 Finais, título, créditos (incluir `assets/CREDITOS_AUDIO.md` no ecrã de créditos) | por fazer |
 | 6 Polimento, telemóvel, desempenho, acessibilidade | por fazer |
@@ -59,6 +59,15 @@ Depois de pôr imagens em `assets/imagens/<id>.png`: `node tools/listar-imagens.
 - `?debug=1` (recolhível): volta 1–6, +30 s, dar itens, +4 fósforos, ligar factos, forçar final, mais o que já havia.
 - Limitação: no telemóvel usar um item é "escolher no inventário e tocar no objeto" (sem arrastar).
 
+## Fase 3 — comboio
+- **Composição** (`src/data/train.js`, `src/render/train.js`): 3 carruagens + cabine em corte (o tejadilho e a parede do lado da câmara desaparecem quando estás dentro; de fora ficam em dithering se taparem o Nuno). Exterior pintado (vermelho gasto, faixa creme, sujidade), janelas, rodados, foles entre carruagens, farolins; interior com bancos 2+2 de tecido dos anos 80, bagageiros, tubos de luz, chão de borracha. Carruagem 2: WC (espelho, lavatório, sanita), alavanca de emergência, mala no bagageiro. Carruagem 1: mapa da linha. Cabine: consola com mostradores, lugar vazio, manípulo, rádio, suporte do horário, cordão do apito, suporte da lanterna, rolo de destino e gancho do farol na frente. Âncoras desses objetos já guardadas para a fase 4.
+- **Linha encostada à plataforma**: eixo da via a 2,85 m (era 4,2); o comboio fica a 0,2 m da borda. Via e terreno prolongados para ±200 m para a chegada e a partida.
+- **Movimento ligado à volta** (`src/logic/train.js`, puro): chega e trava (7 s), portas abertas 45 s (só abrem as que ficam ao lado da plataforma), parte a acelerar, viagem de 175 s numa zona à parte (x = 420, para lá do nevoeiro) com a paisagem a passar (via em ciclo, postes), faixas de luz a varrer o interior pelas janelas, abanão ligeiro (desliga com "reduzir movimento"). Túnel a meio da viagem; na V3 pára 60 s no túnel com as luzes apagadas (`travagem_interior`).
+- **Entrar e sair**: andar contra o comboio numa porta aberta (ou clicar/tocar no comboio → o Nuno vai à porta e entra); para sair, andar para a plataforma na porta, ou clicar na plataforma. Portas fechadas: "As portas estão fechadas." Dentro há uma grelha própria (corredor, vestíbulos, passagens, WC); a porta da cabine está trancada (abre-se na fase 4 com a chave triangular, flag `cabine_aberta`).
+- **Transições**: estação ↔ viagem acontecem fora de vista (o comboio está a 140 m), com um escurecer curto se estiveres dentro.
+- **Som e música**: `interior_em_andamento_loop` com a velocidade, `rangido_metal` ao acaso, `porta_entre_carruagens_bate` ao mudar de carruagem, passos em metal, reverb de carruagem / WC / túnel; música `comboio_em_viagem` a bordo nas voltas 1–2, graus nas 3–4, drone+clarinete nas 5–6 e no túnel.
+- 21 testes de lógica (3 novos: chegada/portas/partida, paragem no túnel da V3, portas utilizáveis e cabine trancada).
+
 ## Pós-fase 2
 - Passo 0: imagens do Higgsfield `face_abilio_novo`, `face_nuno`, `vitimas_1983` (só fontes para montagens) e `img_morte` (usada tal como está, substitui a montagem) em `assets/imagens/`, registadas em `referencias.json` e `CREDITOS_IMAGENS.md`.
 
@@ -82,6 +91,6 @@ Depois de pôr imagens em `assets/imagens/<id>.png`: `node tools/listar-imagens.
 
 ## Bugs / limitações conhecidas
 - Som no iPhone: a confirmar num aparelho real (ver 1c).
-- O comboio ainda não aparece (fase 3): as voltas por agora ouvem-se.
+- Ainda não há almas, Inês nem objetos dentro do comboio (fase 4); a cabine está trancada.
 - A alma de teste continua na ponta nascente da plataforma (só para testar o escuro).
 - Antivírus local (proxy AVG) corta o servidor local em browsers automáticos; as capturas usam rotas do Playwright.

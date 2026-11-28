@@ -30,12 +30,12 @@ export function buildStation(scene, M, S) {
   const out = { lamps: [], dyn: {} };
 
   // ---------- terreno ----------
-  b.plane(M.grass, -70, -85, 50, P.z1, -0.02, { tile: 3, seg: 2.5, col: colVar(0.35, 0.9) });
-  b.plane(M.gravel, -70, P.z1, 70, 7.4, TR.bed, { tile: 1.5, seg: 1.5, col: (p) => k3(vary(p, 0.25) * (Math.abs(p.z - TR.z) < 1.4 ? 0.95 : 0.8)) });
-  b.quad(M.gravel, V(70, TR.bed, 7.4), V(-140, 0, 0), V(0, 0.35, 0.8), { tile: 1.5, segU: 56, col: colVar(0.3, 0.7) });
-  b.plane(M.grass, -70, 8.2, 70, 45, -0.6, { tile: 3, seg: 2.5, col: colVar(0.35, 0.8) });
+  b.plane(M.grass, -210, -85, 210, P.z1, -0.02, { tile: 3, seg: 2.5, col: colVar(0.35, 0.9) });
+  b.plane(M.gravel, -210, P.z1, 210, 7.4, TR.bed, { tile: 1.5, seg: 1.5, col: (p) => k3(vary(p, 0.25) * (Math.abs(p.z - TR.z) < 1.4 ? 0.95 : 0.8)) });
+  b.quad(M.gravel, V(210, TR.bed, 7.4), V(-420, 0, 0), V(0, 0.35, 0.8), { tile: 1.5, segU: 120, col: colVar(0.3, 0.7) });
+  b.plane(M.grass, -210, 8.2, 210, 45, -0.6, { tile: 3, seg: 2.5, col: colVar(0.35, 0.8) });
   // taludes nos topos da plataforma
-  for (const [xa, xb] of [[-70, P.x0], [P.x1, 70]]) {
+  for (const [xa, xb] of [[-210, P.x0], [P.x1, 210]]) {
     b.quad(M.grass, V(xa, TR.bed, 2.2), V(xb - xa, 0, 0), V(0, -0.02 - TR.bed, -1.0), { tile: 2, segU: Math.ceil((xb - xa) / 2), col: colAO(TR.bed, 0.9, 0.4) });
   }
   b.tri(M.grass, V(P.x0, TR.bed, P.z1), V(P.x0, -0.02, P.z1), V(P.x0, TR.bed, 2.2), { col: k3(0.5) });
@@ -53,9 +53,9 @@ export function buildStation(scene, M, S) {
   const RT = TR.bed + 0.18; // topo das travessas = base do carril
   // balastro com volume: banqueta elevada + taludes
   const BZ0 = TR.z - 1.75, BZ1 = TR.z + 1.75;
-  b.quad(M.gravel, V(TR.x0, TR.bed + 0.1, BZ1), V(TR.x1 - TR.x0, 0, 0), V(0, 0, BZ0 - BZ1), { tile: 1.2, segU: 80, segV: 3, col: colVar(0.3, 1.0) });
-  b.quad(M.gravel, V(TR.x0, TR.bed - 0.02, BZ1 + 0.45), V(TR.x1 - TR.x0, 0, 0), V(0, 0.12, -0.45), { tile: 1.2, segU: 80, col: colVar(0.3, 0.8) });
-  b.quad(M.gravel, V(TR.x1, TR.bed - 0.02, BZ0 - 0.45), V(TR.x0 - TR.x1, 0, 0), V(0, 0.12, 0.45), { tile: 1.2, segU: 80, col: colVar(0.3, 0.75) });
+  b.quad(M.gravel, V(TR.x0, TR.bed + 0.1, BZ1), V(TR.x1 - TR.x0, 0, 0), V(0, 0, BZ0 - BZ1), { tile: 1.2, segU: 200, segV: 3, col: colVar(0.3, 1.0) });
+  b.quad(M.gravel, V(TR.x0, TR.bed - 0.02, BZ1 + 0.45), V(TR.x1 - TR.x0, 0, 0), V(0, 0.12, -0.45), { tile: 1.2, segU: 200, col: colVar(0.3, 0.8) });
+  b.quad(M.gravel, V(TR.x1, TR.bed - 0.02, BZ0 - 0.45), V(TR.x0 - TR.x1, 0, 0), V(0, 0.12, 0.45), { tile: 1.2, segU: 200, col: colVar(0.3, 0.75) });
   // travessas: betão (a maioria) e madeira velha misturadas, com fixações
   for (let x = TR.x0; x <= TR.x1; x += 0.6) {
     const h = hash2(Math.round(x * 10), 3), j = (h - 0.5) * 0.05;

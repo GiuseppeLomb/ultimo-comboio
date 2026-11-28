@@ -31,7 +31,7 @@ export const STATION = {
   },
   spawn: { x: -14.5, z: -2.0, facing: Math.PI / 2 },
   platform: { x0: -16, x1: 16, z0: -4, z1: 1.2, coping: 0.45 },
-  track: { z: 4.2, gauge: 1.668, bed: -0.95, x0: -60, x1: 60 },
+  track: { z: 2.85, gauge: 1.668, bed: -0.95, x0: -200, x1: 200 }, // eixo a 1,65 m da borda: o comboio encosta à plataforma
   building: { x0: 3, x1: 9.5, z0: -8.5, z1: -4.0, h: 3.0, ridge: 4.25, t: 0.2, door: [3.75, 4.85], win: [6.2, 7.6] },
   wall: { x0: -7, x1: 2.6, h: 2.0 },
   bench: { x0: -3.3, x1: -0.7, z: -3.65 },
@@ -49,7 +49,7 @@ export const STATION = {
   ],
   lampLight: { range: 8.5, intensity: 2.0, color: [0.8, 0.95, 0.78] },
   interior: { id: 10, x: 6.3, y: 2.7, z: -6.3, range: 5.2, intensity: 1.0, color: [1.0, 0.74, 0.42], fault: 0.03 },
-  signal: { id: 11, x: 18.6, y: 3.6, z: 2.0, range: 6.5, intensity: 1.0, color: [1.0, 0.1, 0.06] },
+  signal: { id: 11, x: 18.6, y: 3.6, z: 4.9, range: 6.5, intensity: 1.0, color: [1.0, 0.1, 0.06] },
   road: [[-15.6, -1.4], [-19, -2.8], [-22.5, -5.6], [-25.2, -10], [-27, -15.5], [-28.4, -21.5], [-29.3, -28], [-30, -36], [-29.2, -46], [-26.3, -56], [-21.5, -65], [-15, -74]],
   entrance: { x: -14.4, z: -1.9 }, // fim da abertura: entrada da plataforma
   roadEndZ: -23, // mais longe que isto: 'Não há caminho para trás.'
