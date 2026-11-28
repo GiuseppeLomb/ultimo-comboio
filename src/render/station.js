@@ -307,6 +307,13 @@ export function buildStation(scene, M, S) {
       { uv: [0, vAcc / 3, 1, (vAcc + L) / 3], segU: 3, col: colVar(0.25, 0.9) });
     vAcc += L;
   }
+  // placa de estrada no início da corrida (vista no primeiro plano da abertura)
+  {
+    const sx = -18.6, sz = -65.6, ry = -2.2;
+    b.cyl(M.metalDark, 0.04, 2.1, { m: T(sx, -0.02, sz), seg: 5 });
+    b.box(M.metalDark, 1.3, 0.62, 0.03, { m: T(sx, 1.45, sz, ry), faceMat: { f: M.roadSign }, faceUv: { f: [0, 0, 1, 1] } });
+    b.box(M.wallLow, 0.2, 0.45, 0.14, { m: T(-17.3, -0.02, -68.2, 0.4), tile: 0.5 }); // marco da estrada
+  }
   b.decal(M.puddle, -21.6, 0.01, -4.9, 1.2, 0.6, 0.7);
   b.decal(M.puddle, -26.2, 0.01, -12.8, 0.9, 0.5, 1.2);
   // marco à beira da estrada

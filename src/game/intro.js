@@ -39,29 +39,42 @@ export function createIntro(S) {
       const dir = new THREE.Vector3(p.dx, 0, p.dz);
       const N = new THREE.Vector3(p.x, 0, p.z);
       const t = I.t;
-      let cam, look, shot, blend = 0;
+      let cam, look, shot, blend = 0, light;
+      const up = (v, y) => v.setY(y);
       if (t < 7) {
+        // 1: lateral baixo, com luz de luar do lado da câmara; a placa da estrada passa atrás
         shot = 0;
-        cam = N.clone().addScaledVector(side, 3.0).addScaledVector(dir, 0.6 + t * 0.05).setY(1.25);
-        look = N.clone().addScaledVector(dir, 1.2).setY(1.05);
+        cam = up(N.clone().addScaledVector(side, 3.4).addScaledVector(dir, 0.8 + t * 0.08), 1.35);
+        look = up(N.clone().addScaledVector(dir, 1.0), 1.0);
+        const L = N.clone().addScaledVector(side, 2.4).addScaledVector(dir, 1.6);
+        light = [L.x, 3.2, L.z, 1.7];
       } else if (t < 13.5) {
+        // 2: de frente e afastado, em contraluz (a cara fica na sombra)
         shot = 1;
-        cam = N.clone().addScaledVector(dir, 5.2 - (t - 7) * 0.12).addScaledVector(side, -0.9).setY(0.9);
-        look = N.clone().setY(1.15);
+        cam = up(N.clone().addScaledVector(dir, 8.6 - (t - 7) * 0.1).addScaledVector(side, -1.1), 1.25);
+        look = up(N.clone(), 1.0);
+        const L = N.clone().addScaledVector(dir, -2.8);
+        light = [L.x, 3.0, L.z, 1.8];
       } else if (t < 19.5 && left > 6) {
+        // 3: grua baixa por trás; o Nuno no terço de baixo, a estrada e as luzes da estação à frente
         shot = 2;
         const k = (t - 13.5) / 6;
-        cam = N.clone().addScaledVector(dir, -3.6 - k * 1.5).addScaledVector(side, 1.2).setY(1.8 + k * 4.2);
-        look = N.clone().addScaledVector(dir, 10).setY(0.8);
+        cam = up(N.clone().addScaledVector(dir, -3.0 - k * 0.6).addScaledVector(side, 0.7), 1.7 + k * 1.6);
+        look = up(N.clone().addScaledVector(dir, 6 + k * 2), 1.2 - k * 0.2);
+        const L = N.clone().addScaledVector(side, 1.5);
+        light = [L.x, 3.0, L.z, 1.4];
       } else {
+        // 4: passa para a câmara de jogo à entrada da plataforma
         shot = 3;
         blend = Math.min(1, Math.max(0, 1 - (left - 0.5) / 6));
-        cam = N.clone().addScaledVector(dir, -3.6).addScaledVector(side, 1.2).setY(6);
-        look = N.clone().addScaledVector(dir, 6).setY(0.8);
+        cam = up(N.clone().addScaledVector(dir, -3.6).addScaledVector(side, 0.7), 3.3);
+        look = up(N.clone().addScaledVector(dir, 8), 1.0);
+        const L = N.clone().addScaledVector(side, 1.5);
+        light = [L.x, 3.0, L.z, 1.2];
       }
       // nevoeiro: abre no plano da grua para as luzes da estação aparecerem
       const fogOpen = shot === 2 ? Math.min(1, (t - 13.5) / 3) : shot === 3 ? 1 - blend : 0;
-      return { x: p.x, z: p.z, facing: Math.atan2(p.dx, p.dz), speed: v, cam, look, shot, blend, fogOpen };
+      return { x: p.x, z: p.z, facing: Math.atan2(p.dx, p.dz), speed: v, cam, look, shot, blend, fogOpen, light };
     },
   };
   return I;

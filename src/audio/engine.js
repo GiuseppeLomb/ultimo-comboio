@@ -28,8 +28,14 @@ function makeIR(ctx, z) {
   return buf;
 }
 
+function preferredExt() {
+  try {
+    const forced = new URLSearchParams(location.search).get('audio'); // ?audio=m4a para testar o formato do iPhone
+    if (forced === 'm4a' || forced === 'ogg') return '.' + forced; return document.createElement('audio').canPlayType('audio/ogg; codecs="vorbis"') ? '.ogg' : '.m4a'; } catch (e) { return '.ogg'; }
+}
+
 export function createAudio() {
-  let ctx = null, master, comp, send, musicDuck;
+  let ctx = null, master, comp, send, musicDuck, ext = preferredExt();
   const buses = {}, wet = {}, groups = new Map(), loops = new Set(), last = new Map(), bufs = new Map();
   let occl = null, zone = 'aberto', vol = 1, muted = false;
 
@@ -84,15 +90,23 @@ export function createAudio() {
       musicDuck.gain.setTargetAtTime(level, t, 0.05);
       musicDuck.gain.setTargetAtTime(1, t + secs, 0.6);
     },
+    // Formato: .ogg onde o browser o descodifica; senão .m4a (Safari/iOS). Se o .ogg falhar, passa a .m4a.
     load(path) {
+      if (!ctx) return Promise.resolve(null); // sem Web Audio: sem som, sem erros
       if (!bufs.has(path)) {
-        bufs.set(path, fetch(BASE + path).then((r) => r.arrayBuffer()).then((ab) => new Promise((res, rej) => ctx.decodeAudioData(ab, res, rej)))
-          .catch((e) => { console.warn('som em falta', path, e); return null; }));
+        const get = (ext) => fetch(BASE + path.replace(/\.ogg$/, ext)).then((r) => { if (!r.ok) throw new Error(r.status); return r.arrayBuffer(); })
+          .then((ab) => new Promise((res, rej) => ctx.decodeAudioData(ab, res, rej)));
+        bufs.set(path, get(ext).catch(() => {
+          if (ext === '.m4a') throw new Error('sem formato');
+          ext = '.m4a';
+          return get('.m4a');
+        }).catch((e) => { console.warn('som em falta', path, e); return null; }));
       }
       return bufs.get(path);
     },
+    get format() { return ext; },
     loaded(path) { return bufs.get(path); },
-    preload(keys) { for (const k of keys) for (const p of groups.get(k) || [k]) A.load(p); },
+    preload(keys) { for (const k of keys) for (const p of groups.get(k) || (k.endsWith('.ogg') ? [k] : [])) A.load(p); },
     // escolhe uma variação sem repetir a anterior
     pick(key) {
       const g = groups.get(key);

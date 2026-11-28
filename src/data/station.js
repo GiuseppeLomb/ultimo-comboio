@@ -17,7 +17,7 @@ export const STATION = {
       { rect: [9.5, -4.3, 16, -3.95] }, // grade nascente
       { rect: [-3.35, -4.0, -0.65, -3.3] }, // banco
       { circle: [0.35, -3.62, 0.28] }, // caixote
-      { circle: [-11, -1.5, 0.14] }, { circle: [-3.5, -1.5, 0.14] }, { circle: [4, -1.5, 0.14] }, { circle: [10.8, -1.5, 0.14] },
+      { circle: [-12.2, -1.6, 0.14] }, { circle: [-3.5, -1.5, 0.14] }, { circle: [4, -1.5, 0.14] }, { circle: [10.8, -1.5, 0.14] },
       { circle: [-11.1, -3.7, 0.1] }, { circle: [-8.9, -3.7, 0.1] }, // letreiro
       { rect: [12.0, -3.65, 13.7, -2.45] }, // carrinho de bagagem
       { rect: [5.6, -5.0, 9.3, -4.2] }, // balcão
@@ -42,7 +42,7 @@ export const STATION = {
   trolley: { x: 12.85, z: -3.05 },
   lampHeight: 3.4,
   lamps: [
-    { id: 0, x: -11, z: -1.5, fault: 0.06 },
+    { id: 0, x: -12.2, z: -1.6, fault: 0.06 },
     { id: 1, x: -3.5, z: -1.5, fault: 0.04, tag: 'candeeiro' },
     { id: 2, x: 4.0, z: -1.5, fault: 0.0 },
     { id: 3, x: 10.8, z: -1.5, fault: 0.33 },

@@ -133,6 +133,8 @@ async function boot() {
     matches: 4, loop: 1, pending: null, tutorial: null, wayBack: 0,
     grid, scene,
     camTarget: new THREE.Vector3(E.x, 0.8, E.z),
+    aim: new THREE.Vector3(E.x, 0.8, E.z),
+    portraitK: 0,
     camDist: CONFIG.cam.dist,
     reset() {
       player.x = E.x; player.z = E.z; player.facing = Math.PI / 2; setPath(player, null);
@@ -148,7 +150,7 @@ async function boot() {
   if (DEBUG) {
     const { createDebug } = await import('./ui/debug.js');
     dbg = createDebug(game);
-    window.__uc = { game, player, soul, lighter, toggleLighter, intro, A, music, overlay };
+    window.__uc = { game, player, soul, lighter, toggleLighter, intro, A, music, overlay, CONFIG };
   }
 
   function placeSoul() {
@@ -161,9 +163,15 @@ async function boot() {
   function fitCamera() {
     R.resize(camera);
     const need = CONFIG.cam.minWidth / (2 * Math.tan((CONFIG.cam.fov * deg) / 2) * camera.aspect);
-    game.camDist = Math.min(CONFIG.cam.maxDist, Math.max(CONFIG.cam.dist, need));
+    const pk = Math.min(1, Math.max(0, (1.15 - camera.aspect) / 0.55)); // 0 paisagem … 1 retrato
+    const PC = CONFIG.cam.portrait;
+    game.portraitK = pk;
+    game.camDist = Math.min(CONFIG.cam.maxDist + (PC.maxDist - CONFIG.cam.maxDist) * pk, Math.max(CONFIG.cam.dist, need));
+    const amb = 1 + (PC.ambient - 1) * pk;
+    U.uAmbient.value.set(W.ambient[0] * amb, W.ambient[1] * amb, W.ambient[2] * amb);
+    R.post.uVig.value = 0.55 - 0.25 * pk;
     U.uFogNear.value = game.camDist - 1.5;
-    U.uFogFar.value = game.camDist + 14;
+    U.uFogFar.value = game.camDist + 14 + PC.fog * pk;
   }
   fitCamera();
   window.addEventListener('resize', fitCamera);
@@ -325,7 +333,7 @@ async function boot() {
       const s = intro.update(dt);
       player.x = s.x; player.z = s.z; player.facing = s.facing;
       introLight.k = 1 - s.blend;
-      introLight.x = s.x + 1.6; introLight.y = 3.2; introLight.z = s.z + 2.2;
+      introLight.x = s.light[0]; introLight.y = s.light[1]; introLight.z = s.light[2]; introLight.intensity = s.light[3];
       walkSpeed = s.speed; run = s.speed > 2.6;
       // legendas
       while (capIdx < intro.captions.length && intro.t >= intro.captions[capIdx][0]) {
@@ -339,9 +347,9 @@ async function boot() {
       // câmara de cinema, a passar para a câmara de jogo no fim
       gameplayCamera(dt, true);
       camera.position.lerpVectors(s.cam, camera.position, s.blend);
-      camLook.lerpVectors(s.look, game.camTarget, s.blend);
+      camLook.lerpVectors(s.look, game.aim, s.blend);
       camera.lookAt(camLook);
-      const base = { near: game.camDist - 1.5, far: game.camDist + 14 };
+      const base = { near: game.camDist - 1.5, far: game.camDist + 14 + CONFIG.cam.portrait.fog * game.portraitK };
       U.uFogNear.value = base.near + s.fogOpen * 14;
       U.uFogFar.value = base.far + s.fogOpen * 32;
       if (intro.done) endIntro();
@@ -374,7 +382,7 @@ async function boot() {
       }
       const ax = input.axis();
       if (Math.hypot(ax.x, ax.y) > 0.15) game.pending = null;
-      const yaw = CONFIG.cam.yaw * deg;
+      const yaw = game.yaw || 0;
       const wx = ax.x * Math.cos(yaw) + ax.y * Math.sin(yaw);
       const wz = -ax.x * Math.sin(yaw) + ax.y * Math.cos(yaw);
       const ox = player.x, oz = player.z;
@@ -496,7 +504,7 @@ async function boot() {
     // câmara de jogo
     if (game.state !== 'intro') {
       gameplayCamera(dt, false);
-      camera.lookAt(game.camTarget);
+      camera.lookAt(game.aim);
     }
 
     // clicáveis: brilho ao aproximar ou com o cursor por cima; cursor diferente
@@ -565,9 +573,16 @@ async function boot() {
     const k = instant ? 1 : 1 - Math.exp(-CONFIG.cam.follow * dt);
     game.camTarget.x += (player.x - game.camTarget.x) * k;
     game.camTarget.z += (player.z - game.camTarget.z) * k;
-    const pitch = CONFIG.cam.pitch * deg, yaw = CONFIG.cam.yaw * deg, d = game.camDist;
+    const pk = game.portraitK || 0, PC = CONFIG.cam.portrait;
+    const pitch = (CONFIG.cam.pitch + (PC.pitch - CONFIG.cam.pitch) * pk) * deg, d = game.camDist;
+    const yaw = (CONFIG.cam.yaw + ((CONFIG.camYawPortrait ?? PC.yaw) - CONFIG.cam.yaw) * pk) * deg;
+    game.yaw = yaw;
+    // em retrato a câmara roda e olha um pouco à frente: o Nuno fica mais abaixo e a plataforma ocupa a altura do ecrã
+    game.aim.copy(game.camTarget);
+    game.aim.x -= Math.sin(yaw) * PC.lookAhead * pk;
+    game.aim.z -= Math.cos(yaw) * PC.lookAhead * pk;
     camOff.set(Math.sin(yaw) * Math.cos(pitch) * d, Math.sin(pitch) * d, Math.cos(yaw) * Math.cos(pitch) * d);
-    camera.position.copy(game.camTarget).add(camOff);
+    camera.position.copy(game.aim).add(camOff);
   }
 
   requestAnimationFrame(frame);

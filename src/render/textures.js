@@ -465,6 +465,16 @@ export function makeTextures() {
   T.kmPost = gen(16, 32, (x, y) => { const v = 176 + fbm(x, y, 16, 301, 2, 2) * 40; return [v, v, v * 0.96]; }, (g) => {
     text(g, '48', 8, 10, 10, '#1a1a1a'); text(g, '3', 8, 20, 10, '#1a1a1a');
   });
+  T.roadSign = gen(64, 32, (x, y) => {
+    const b = x < 2 || x > 61 || y < 2 || y > 29;
+    const n = fbm(x, y, 64, 311, 3, 4);
+    if (n > 0.7) return [120, 90, 60]; // ferrugem
+    return b ? [30, 30, 30] : [196 - n * 30, 196 - n * 30, 188 - n * 30];
+  }, (g) => {
+    text(g, 'ERMIDA', 30, 12, 15, '#1a1a1a');
+    text(g, 'APEADEIRO  1 km', 30, 24, 8, '#1a1a1a');
+    g.fillStyle = '#1a1a1a'; g.fillRect(52, 10, 7, 3); g.beginPath(); g.moveTo(58, 7); g.lineTo(62, 11.5); g.lineTo(58, 16); g.fill();
+  });
   T.tvScreen = gen(32, 32, (x, y) => {
     const r = Math.hypot((x - 16) / 16, (y - 16) / 16);
     if (r > 0.98 || x < 1 || x > 30 || y < 1 || y > 30) return [24, 22, 20];

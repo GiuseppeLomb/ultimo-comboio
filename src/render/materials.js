@@ -37,7 +37,8 @@ export function makeMaterials(T) {
     graf5: ps1Mat({ map: T.graf5 }),
     tags: ps1Mat({ map: T.tags }),
     sigil: ps1Mat({ map: T.sigil }),
-    signErmida: ps1Mat({ map: T.signErmida }),
+    signErmida: ps1Mat({ map: T.signErmida, emissive: 0x262c38 }), // tinta refletora
+    roadSign: ps1Mat({ map: T.roadSign, emissive: 0x30302a }),
     clock: ps1Mat({ map: T.clock }),
     horario: ps1Mat({ map: T.horario }),
     calendar: ps1Mat({ map: T.calendar }),
