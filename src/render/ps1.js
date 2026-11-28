@@ -24,6 +24,18 @@ float bayer2(vec2 a){ a = floor(a); return fract(dot(a, vec2(0.5, a.y * 0.75)));
 float bayer4(vec2 a){ return bayer2(0.5 * a) * 0.25 + bayer2(a); }
 `;
 
+// Gradação comum ao 3D e às imagens (verde-azulado, pretos esmagados). Igual a gradeRGB() em src/ui/imagefx.js.
+export const GRADE_K = { crush: 0.035, tint: [0.84, 0.99, 0.96], shadow: [-0.012, 0.018, 0.024], contrast: 1.1 };
+const GRADE = /* glsl */ `
+vec3 grade(vec3 c) {
+  c = max(c - ${GRADE_K.crush}, 0.0) / ${(1 - GRADE_K.crush).toFixed(3)};
+  c *= vec3(${GRADE_K.tint.join(', ')});
+  float l = dot(c, vec3(0.299, 0.587, 0.114));
+  c += (1.0 - l) * (1.0 - l) * vec3(${GRADE_K.shadow.join(', ')});
+  c = (c - 0.5) * ${GRADE_K.contrast} + 0.5;
+  return clamp(c, 0.0, 1.0);
+}`;
+
 const VERT = /* glsl */ `
 uniform vec3 uLightPos[${MAXL}];
 uniform vec3 uLightCol[${MAXL}];
@@ -36,9 +48,15 @@ varying vec3 vLight;
 varying vec2 vUvA;
 varying float vW;
 varying float vFog;
+#include <skinning_pars_vertex>
 void main() {
-  vec4 wp = modelMatrix * vec4(position, 1.0);
-  vec3 n = normalize(mat3(modelMatrix) * normal);
+  vec3 objectNormal = normal;
+  #include <skinbase_vertex>
+  #include <skinnormal_vertex>
+  vec3 transformed = position;
+  #include <skinning_vertex>
+  vec4 wp = modelMatrix * vec4(transformed, 1.0);
+  vec3 n = normalize(mat3(modelMatrix) * objectNormal);
   vec3 L = vec3(1.0);
   if (uUnlit < 0.5) {
     L = uAmbient + uMoonCol * max(dot(n, uMoonDir), 0.0);
@@ -131,11 +149,12 @@ export function cloneMat(m) {
 // ---------- Renderizador com resolução interna baixa ----------
 const POST_FRAG = /* glsl */ `
 uniform sampler2D tScene;
-uniform float uTime, uTear, uFade, uDither, uVig, uNoise;
+uniform float uTime, uTear, uFade, uDither, uVig, uNoise, uGrade;
 uniform vec3 uFadeColor;
 varying vec2 vUv;
 ${BAYER}
 float hash(float n){ return fract(sin(n) * 43758.5453); }
+${GRADE}
 void main() {
   vec2 uv = vUv;
   if (uTear > 0.0) {
@@ -150,6 +169,7 @@ void main() {
   }
   vec2 q = vUv - 0.5;
   c *= 1.0 - uVig * dot(q, q) * 1.8;
+  if (uGrade > 0.5) c = grade(c);
   if (uNoise > 0.0) c += (hash(gl_FragCoord.x * 0.71 + gl_FragCoord.y * 113.3 + fract(uTime) * 917.0) - 0.5) * uNoise;
   c = mix(c, uFadeColor, uFade);
   if (uDither > 0.5) {
@@ -168,7 +188,7 @@ export function createRenderer(canvas, cfg) {
     uniforms: {
       tScene: { value: rt.texture },
       uTime: { value: 0 }, uTear: { value: 0 }, uFade: { value: 0 }, uDither: { value: 1 },
-      uVig: { value: 0.55 }, uNoise: { value: 0.016 }, uFadeColor: { value: new THREE.Color(0, 0, 0) },
+      uVig: { value: 0.55 }, uNoise: { value: 0.016 }, uGrade: { value: 1 }, uFadeColor: { value: new THREE.Color(0, 0, 0) },
     },
   };
   const postMat = new THREE.ShaderMaterial({

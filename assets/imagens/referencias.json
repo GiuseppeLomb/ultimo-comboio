@@ -1,0 +1,20 @@
+{
+ "estado": "aprovadas como referência de estilo; descarregar e guardar nesta pasta com estes nomes",
+ "imagens": [
+  {
+   "nome": "ref_sem_abrigo_banco.png",
+   "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3FepwBz9rNTYb5pSxSUT3pLdzGc/hf_20261128_071836_0648a318-ad7b-4e57-9b54-9222a6e48a22.png"
+  },
+  {
+   "nome": "ref_cabine_vazia.png",
+   "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3FepwBz9rNTYb5pSxSUT3pLdzGc/hf_20261128_071836_4f724bb1-94f3-4b4b-a898-95ffa5418050.png"
+  },
+  {
+   "nome": "ref_alma_jornal.png",
+   "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3FepwBz9rNTYb5pSxSUT3pLdzGc/hf_20261128_071836_dcc8ce27-3d4e-4d72-92d1-0b2de60aa284.png"
+  }
+ ],
+ "estilo": "Fotografia real transformada por um filtro macabro: quase monocromático verde-azulado, pretos esmagados, tons posterizados, grão de película e dithering, pintura digital por cima das caras, ar analógico dos anos 90, uma única luz quente âmbar. Caras de frente, imóveis, naturais mas 'erradas'. Sem texto nem logótipos.",
+ "texto_base_do_pedido": "<CENA>. Style: a real photograph transformed by a heavy macabre filter - near-monochrome teal-cyan and deep green palette, crushed blacks, posterized tones, coarse film grain and ordered dithering, smeared digital paint-over, lo-fi 1990s analog feel, uncanny stillness. No text, no logos.",
+ "modelo": "Higgsfield gpt_image_2_6, qualidade high, 1k; 16:9 para cenas, 4:5 para retratos"
+}

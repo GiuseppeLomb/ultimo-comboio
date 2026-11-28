@@ -2,11 +2,13 @@ import * as THREE from 'three';
 import { CONFIG } from './data/config.js';
 import { STATION } from './data/station.js';
 import { TXT } from './data/texts.js';
-import { createRenderer, U, MAXL } from './render/ps1.js';
+import { OBJECTS } from './data/objects.js';
+import { createRenderer, U, MAXL, cloneMat } from './render/ps1.js';
 import { makeTextures } from './render/textures.js';
 import { makeMaterials } from './render/materials.js';
-import { buildStation } from './render/station.js';
-import { makePlayer, makeSoul, makeHomeless, makeShadow, poseWalk, poseSoul } from './render/characters.js';
+import { buildStation, quadMesh } from './render/station.js';
+import { loadActorLib } from './render/actors.js';
+import { makeNuno, makeSoul, makeHomeless, makeShadow } from './render/characters.js';
 import { makeFogLayers, updateFog } from './render/fx.js';
 import { Builder } from './render/builder.js';
 import { buildNav, findPath } from './logic/nav.js';
@@ -17,17 +19,28 @@ import { createSoul, updateSoul, resetSoul } from './logic/souls.js';
 import { rng } from './logic/rng.js';
 import { createInput } from './ui/input.js';
 import { createHud } from './ui/hud.js';
-import { createSound } from './audio/sound.js';
+import { createOverlay } from './ui/overlay.js';
+import { loadImageManifest } from './ui/imagefx.js';
+import { typewriter } from './ui/typewriter.js';
+import { createAudio } from './audio/engine.js';
+import { createMusic } from './audio/music.js';
+import { createIntro } from './game/intro.js';
 
 const DEBUG = new URLSearchParams(location.search).get('debug') === '1';
 const deg = Math.PI / 180;
+const store = {
+  get(k, d) { try { const v = localStorage.getItem('uc_' + k); return v === null ? d : JSON.parse(v); } catch (e) { return d; } },
+  set(k, v) { try { localStorage.setItem('uc_' + k, JSON.stringify(v)); } catch (e) { /* sem gravação */ } },
+};
 
 async function boot() {
   try {
     const f = new FontFace('VT323', 'url(fonts/VT323-Regular.ttf)');
     document.fonts.add(f);
     await f.load();
-  } catch (e) { /* segue com a fonte de recurso */ }
+  } catch (e) { /* fonte de recurso */ }
+  const touch = matchMedia('(pointer: coarse)').matches;
+  const settings = Object.assign({ goreReduced: false, reduceMotion: matchMedia('(prefers-reduced-motion: reduce)').matches, volume: 0.9 }, store.get('def', {}));
 
   const canvas = document.getElementById('view');
   const R = createRenderer(canvas, CONFIG);
@@ -40,134 +53,257 @@ async function boot() {
 
   const scene = new THREE.Scene();
   scene.background = new THREE.Color(...W.fog);
-  const camera = new THREE.PerspectiveCamera(CONFIG.cam.fov, 16 / 9, 0.5, 90);
+  const camera = new THREE.PerspectiveCamera(CONFIG.cam.fov, 16 / 9, 0.3, 120);
 
   const T = makeTextures();
   const M = makeMaterials(T);
   const st = buildStation(scene, M, STATION);
   const fog = makeFogLayers(scene, M);
+  const [lib] = await Promise.all([loadActorLib(T), loadImageManifest()]);
 
-  const P = makePlayer(M);
-  scene.add(P.root);
+  const nuno = makeNuno(lib, M);
+  scene.add(nuno.root);
   const pShadow = makeShadow(M, 0.75);
   scene.add(pShadow);
-  const SL = makeSoul(M);
-  scene.add(SL.root);
+  const soulA = makeSoul(lib, M, 'business');
+  scene.add(soulA.root);
   const sShadow = makeShadow(M, 0.7);
   scene.add(sShadow);
-  const HL = makeHomeless(M, STATION);
-  scene.add(HL.h.root);
-  scene.add(HL.papers);
+  const HL = makeHomeless(lib, M, STATION);
+  scene.add(HL.a.root, HL.papers);
 
+  // marcador do destino
   const mb = new Builder();
-  const markMat = M.glow;
-  mb.decal(markMat, 0, 0.02, 0, 0.5, 0.5);
+  mb.decal(M.glow, 0, 0.02, 0, 0.45, 0.45);
   const marker = mb.mesh();
   marker.visible = false;
   scene.add(marker);
 
+  // ---------- objetos clicáveis: caixa invisível para o raio + brilho leve ----------
+  const hitMat = new THREE.MeshBasicMaterial();
+  const clickables = OBJECTS.map((o) => {
+    const [x, y, z, w, h, d] = o.hit;
+    const box = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), hitMat);
+    box.position.set(x, y, z);
+    box.visible = false;
+    box.userData.obj = o;
+    scene.add(box);
+    const gm = cloneMat(M.hiGlow);
+    const glow = quadMesh(gm, Math.min(1.4, Math.max(w, h) + 0.5), Math.min(1.4, Math.max(w, h) + 0.5));
+    glow.position.set(x, y + 0.05, z + 0.2);
+    glow.renderOrder = 5;
+    scene.add(glow);
+    return { o, box, glow, gm, k: 0 };
+  });
+  const hitBoxes = clickables.map((c) => c.box);
+
   // ---------- estado lógico ----------
   const grid = buildNav(STATION.nav, CONFIG.player.radius);
   const soulGrid = buildNav(STATION.nav, 0.2);
-  const sp = STATION.spawn;
-  const player = createPlayer(sp.x, sp.z, sp.facing);
+  const E = STATION.entrance;
+  const player = createPlayer(E.x, E.z, Math.PI / 2);
   const lighter = createLighter(CONFIG.lighter.gas);
   const soul = createSoul(0, STATION.soulTest.x, STATION.soulTest.z);
   const rnd = rng(4413);
   const LL = STATION.lampLight;
-  const lampLights = STATION.lamps.map((l) => ({ id: l.id, x: l.x, y: STATION.lampHeight - 0.1, z: l.z, range: LL.range, intensity: LL.intensity, color: LL.color, fault: l.fault, k: 1 }));
+  const lampLights = STATION.lamps.map((l) => ({ id: l.id, x: l.x, y: STATION.lampHeight - 0.1, z: l.z, range: LL.range, intensity: LL.intensity, color: LL.color, fault: l.fault, k: 1, prevK: 1 }));
   const interior = { ...STATION.interior, k: 1 };
   const signal = { ...STATION.signal, k: 1 };
   const roadLight = { ...STATION.roadLamp, k: 1 };
   const CL = CONFIG.lighter;
   const lighterLight = { x: 0, y: 0, z: 0, range: CL.range, intensity: CL.intensity, color: CL.color, k: 0 };
-  const lights = [...lampLights, interior, signal, roadLight, lighterLight];
+  // luz de cinema (luar) que acompanha o Nuno só durante a abertura
+  const introLight = { x: 0, y: 0, z: 0, range: 9, intensity: 1.1, color: [0.55, 0.66, 0.78], k: 0 };
+  const lights = [...lampLights, interior, signal, roadLight, lighterLight, introLight];
 
-  const hud = createHud(TXT);
+  const hud = createHud(TXT, touch);
   const input = createInput(canvas, hud.els);
-  const sound = createSound();
+  const overlay = createOverlay(TXT, settings);
+  const A = createAudio();
+  const music = createMusic(A);
+  const intro = createIntro(STATION);
   let dbg = null;
 
+  const BD = STATION.building;
+  const inBuilding = (x, z) => x > BD.x0 && x < BD.x1 && z > BD.z0 && z < BD.z1;
+  A.occlusion((p) => inBuilding(p[0], p[2]) !== inBuilding(player.x, player.z));
+
   const game = {
-    running: false, t: 0, dying: 0, fadeIn: 0, walkPhase: 0, walkAmt: 0, twitch: 0,
+    state: 'start', t: 0, dying: 0, fadeIn: 0, twitch: 0, scaredCd: 0, approachCd: 0, dogT: 12, stepT: 0,
+    matches: 4, loop: 1, pending: null, tutorial: null, wayBack: 0,
     grid, scene,
-    camTarget: new THREE.Vector3(sp.x, 0.8, sp.z),
+    camTarget: new THREE.Vector3(E.x, 0.8, E.z),
     camDist: CONFIG.cam.dist,
     reset() {
-      player.x = sp.x; player.z = sp.z; player.facing = sp.facing; setPath(player, null);
+      player.x = E.x; player.z = E.z; player.facing = Math.PI / 2; setPath(player, null);
       lighter.gas = lighter.max; lighter.on = false;
-      resetSoul(soul);
-      placeSoul();
+      resetSoul(soul); placeSoul();
+      game.matches = 4; game.pending = null;
       game.dying = 0; game.fadeIn = 1;
-      game.camTarget.set(sp.x, 0.8, sp.z);
+      game.camTarget.set(E.x, 0.8, E.z);
     },
-    setPs1(on) {
-      R.post.uDither.value = on ? 1 : 0;
-      CONFIG.snap = on ? 0.5 : 100;
-      R.resize(camera);
-    },
-    debugSoulNear() {
-      soul.x = player.x + 4; soul.z = player.z; soul.path = null;
-      placeSoul();
-    },
+    setPs1(on) { R.post.uDither.value = on ? 1 : 0; R.post.uGrade.value = on ? 1 : 0; CONFIG.snap = on ? 0.5 : 100; fitCamera(); },
+    debugSoulNear() { soul.x = player.x + 4; soul.z = player.z; soul.path = null; placeSoul(); },
   };
   if (DEBUG) {
     const { createDebug } = await import('./ui/debug.js');
     dbg = createDebug(game);
-    window.__uc = { game, player, soul, lighter, toggleLighter };
+    window.__uc = { game, player, soul, lighter, toggleLighter, intro, A, music, overlay };
   }
 
   function placeSoul() {
-    SL.root.position.set(soul.x, 0, soul.z);
-    SL.root.rotation.y = soul.facing;
-    poseSoul(SL, soul.pose, game.t);
+    soulA.root.position.set(soul.x, 0, soul.z);
+    soulA.root.rotation.y = soul.facing;
     sShadow.position.set(soul.x, 0.012, soul.z);
   }
   placeSoul();
 
   function fitCamera() {
     R.resize(camera);
-    const aspect = camera.aspect;
-    const need = CONFIG.cam.minWidth / (2 * Math.tan((CONFIG.cam.fov * deg) / 2) * aspect);
-    game.camDist = Math.min(18.5, Math.max(CONFIG.cam.dist, need));
+    const need = CONFIG.cam.minWidth / (2 * Math.tan((CONFIG.cam.fov * deg) / 2) * camera.aspect);
+    game.camDist = Math.min(CONFIG.cam.maxDist, Math.max(CONFIG.cam.dist, need));
     U.uFogNear.value = game.camDist - 1.5;
-    U.uFogFar.value = game.camDist + 13;
+    U.uFogFar.value = game.camDist + 14;
   }
   fitCamera();
   window.addEventListener('resize', fitCamera);
   window.addEventListener('orientationchange', () => setTimeout(fitCamera, 200));
 
-  // ---------- ecrã inicial ----------
+  // ---------- som ambiente ----------
+  const amb = {};
+  function startAmbience() {
+    amb.wind = A.loop('ambiente/vento_loop', { bus: 'amb', vol: 0.55, fadeIn: 2 });
+    amb.lamps = lampLights.map((l) => A.loop('ambiente/candeeiro_zumbido_loop', { bus: 'amb', pos: [l.x, l.y, l.z], vol: 0.5, ref: 1.4, roll: 1.4 }));
+    amb.clock = A.loop('ambiente/relogio_estacao_tique_loop', { bus: 'amb', pos: [5.5, 2.45, -3.95], vol: 0.55, ref: 1.2, roll: 1.6 });
+    amb.whisper = A.loop('sobrenatural/sussurros_almas_loop', { bus: 'sfx', vol: 0 });
+    amb.heartSlow = A.loop('sobrenatural/coracao_lento_loop', { bus: 'sfx', vol: 0 });
+    amb.heartFast = A.loop('sobrenatural/coracao_rapido_loop', { bus: 'sfx', vol: 0 });
+  }
+  function stopAmbience() { for (const k in amb) { const v = amb[k]; if (Array.isArray(v)) v.forEach((h) => h && h.stop(0.5)); else if (v) v.stop(0.5); delete amb[k]; } }
+
+  // ---------- estados ----------
   const start = document.getElementById('start');
+  const letter = document.getElementById('letterbox');
+  const cap = document.getElementById('caption');
+  const skipBtn = document.getElementById('btnSkip');
   document.getElementById('stWarn').textContent = TXT.warning;
   document.getElementById('stTitle').textContent = TXT.title;
   document.getElementById('stPhase').textContent = TXT.phase;
-  document.getElementById('stHint').textContent = matchMedia('(pointer: coarse)').matches ? TXT.hintTouch : TXT.hintDesk;
-  const btn = document.getElementById('stEnter');
-  btn.textContent = TXT.enter;
-  btn.addEventListener('click', () => {
-    sound.start();
-    start.classList.add('off');
-    game.running = true;
+  const enter = document.getElementById('stEnter');
+  enter.textContent = TXT.enter;
+  skipBtn.textContent = TXT.skip;
+  hud.setVisible(false);
+
+  let runLoop = null, breath = null, capTw = null, capIdx = 0;
+  function beginIntro() {
+    game.state = 'intro';
+    intro.reset();
+    capIdx = 0;
+    hud.setVisible(false);
+    letter.classList.add('on');
+    cap.classList.remove('on');
+    skipBtn.hidden = !(store.get('intro', false) || DEBUG);
+    lighter.on = false;
+    setPath(player, null);
+    music.setStage('abertura_corrida');
+    runLoop = A.loop('passos/corrida_terra_loop', { bus: 'sfx', vol: 0.75, fadeIn: 0.5 });
+    breath = A.loop('corpo/respiracao_corrida_loop', { bus: 'sfx', vol: 0.5, fadeIn: 1 });
     game.fadeIn = 1;
-    hud.say(TXT.arrive, 2.6);
+  }
+  function endIntro() {
+    store.set('intro', true);
+    game.state = 'play';
+    letter.classList.remove('on');
+    cap.classList.remove('on');
+    if (capTw) capTw.cancel();
+    skipBtn.hidden = true;
+    if (runLoop) runLoop.stop(0.8);
+    if (breath) breath.stop(3);
+    player.x = E.x; player.z = E.z; player.facing = Math.PI / 2;
+    game.camTarget.set(E.x, 0.8, E.z);
+    fitCamera();
+    hud.setVisible(true);
+    music.setStage('estacao_voltas_1_2');
+    if (!store.get('tut', false)) setTimeout(() => startTutorial(), 900);
+  }
+  enter.addEventListener('click', async () => {
+    await A.start();
+    A.setVolume(settings.volume);
+    A.resume();
+    await music.init().catch(() => {});
+    A.preload(['passos/terra', 'passos/betao', 'objetos/isqueiro_acender', 'ambiente/caes_ao_longe', 'sobrenatural/alma_aproxima']);
+    startAmbience();
+    start.classList.add('off');
+    beginIntro();
+  });
+  skipBtn.addEventListener('click', () => { if (game.state === 'intro') { intro.done = true; } });
+  window.addEventListener('keydown', (e) => {
+    if (game.state === 'intro' && !skipBtn.hidden && ['Escape', 'Enter', 'Space'].includes(e.code)) intro.done = true;
   });
   hud.els.btn.addEventListener('pointerdown', (e) => { e.preventDefault(); input.toggleLighter = true; });
-  document.addEventListener('visibilitychange', () => sound.resume());
+  document.addEventListener('visibilitychange', () => A.resume());
 
-  // ---------- ciclo ----------
+  // ---------- tutorial: 3 dicas, uma de cada vez ----------
+  const tips = touch ? TXT.tutorialTouch : TXT.tutorialDesk;
+  function startTutorial() { game.tutorial = { step: 0, from: { x: player.x, z: player.z }, tip: hud.tip(tips[0]), wait: 0 }; }
+  function tutorialDone(step) {
+    const tu = game.tutorial;
+    if (!tu || tu.step !== step || tu.wait > 0) return;
+    tu.tip.close();
+    if (step >= 2) { game.tutorial = null; store.set('tut', true); return; }
+    tu.wait = 1.4;
+  }
+  hud.els.tip.addEventListener('pointerdown', () => { if (game.tutorial) tutorialDone(game.tutorial.step); });
+
+  // ---------- interação ----------
   const ray = new THREE.Raycaster();
   const ground = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0);
-  const tmpV = new THREE.Vector3(), tmpQ = new THREE.Quaternion(), hit = new THREE.Vector3();
-  const camOff = new THREE.Vector3();
-  let last = performance.now(), markT = 0;
-
-  function screenToGround(cx, cy) {
+  const hit = new THREE.Vector3();
+  function ndc(cx, cy) {
     const r = canvas.getBoundingClientRect();
-    const ndc = new THREE.Vector2(((cx - r.left) / r.width) * 2 - 1, -((cy - r.top) / r.height) * 2 + 1);
-    ray.setFromCamera(ndc, camera);
-    return ray.ray.intersectPlane(ground, hit) ? hit : null;
+    return new THREE.Vector2(((cx - r.left) / r.width) * 2 - 1, -((cy - r.top) / r.height) * 2 + 1);
   }
+  function pickObject(cx, cy) {
+    ray.setFromCamera(ndc(cx, cy), camera);
+    const h = ray.intersectObjects(hitBoxes, false)[0];
+    return h ? h.object.userData.obj : null;
+  }
+  function screenToGround(cx, cy) {
+    ray.setFromCamera(ndc(cx, cy), camera);
+    return ray.ray.intersectPlane(ground, hit) ? hit.clone() : null;
+  }
+  async function openObject(o) {
+    game.pending = null;
+    setPath(player, null);
+    player.facing = Math.atan2(o.hit[0] - player.x, o.hit[2] - player.z);
+    if (/jornal|abilio|caixote|horario|calendario/.test(o.id)) A.play('objetos/jornal', { pos: [o.hit[0], o.hit[1], o.hit[2]], vol: 0.6 });
+    if (o.id === 'gaveta') A.play('objetos/gaveta_abrir', { pos: [o.hit[0], o.hit[1], o.hit[2]] });
+    if (o.id === 'tv') A.play('objetos/tv_ligar', { pos: [o.hit[0], o.hit[1], o.hit[2]] });
+    tutorialDone(2);
+    await overlay.show({ img: o.img, text: o.text, more: o.more });
+    if (o.id === 'gaveta') A.play('objetos/gaveta_fechar', { pos: [o.hit[0], o.hit[1], o.hit[2]] });
+    if (o.id === 'tv') A.play('objetos/tv_desligar', { pos: [o.hit[0], o.hit[1], o.hit[2]] });
+  }
+  function surface(x, z) { return x < STATION.platform.x0 - 0.2 || z < -4.25 && !inBuilding(x, z) ? 'terra' : 'betao'; }
+
+  // ---------- morte ----------
+  async function die() {
+    game.state = 'dying';
+    game.dying = 1.3;
+    lighter.on = false;
+    A.play('sobrenatural/toque_da_alma_morte', { vary: false });
+    setTimeout(async () => {
+      music.shock();
+      await overlay.show({ img: 'img_morte', text: TXT.touched, shock: true, minTime: 2 });
+      game.reset();
+      beginIntro();
+    }, 1300);
+  }
+
+  // ---------- ciclo ----------
+  const tmpV = new THREE.Vector3(), tmpQ = new THREE.Quaternion();
+  const camOff = new THREE.Vector3(), camLook = new THREE.Vector3();
+  let last = performance.now(), markT = 0, hoverObj = null;
 
   function frame(now) {
     const dt = Math.min(0.05, (now - last) / 1000);
@@ -175,127 +311,211 @@ async function boot() {
     game.t += dt;
     const t = game.t;
     const flags = dbg ? dbg.flags : {};
+    const paused = overlay.open || hud.helpOpen;
 
-    // luzes (lógica)
-    for (const l of lampLights) l.k = flags.lampsOff ? 0 : lampFlicker(l.id, l.fault, t);
+    for (const l of lampLights) {
+      l.prevK = l.k;
+      l.k = flags.lampsOff ? 0 : lampFlicker(l.id, l.fault, t);
+    }
     interior.k = lampFlicker(interior.id, interior.fault, t);
     roadLight.k = lampFlicker(roadLight.id, roadLight.fault, t);
 
-    if (game.running && game.dying <= 0) {
-      // entrada
+    let walkSpeed = 0, run = false;
+    if (game.state === 'intro') {
+      const s = intro.update(dt);
+      player.x = s.x; player.z = s.z; player.facing = s.facing;
+      introLight.k = 1 - s.blend;
+      introLight.x = s.x + 1.6; introLight.y = 3.2; introLight.z = s.z + 2.2;
+      walkSpeed = s.speed; run = s.speed > 2.6;
+      // legendas
+      while (capIdx < intro.captions.length && intro.t >= intro.captions[capIdx][0]) {
+        cap.classList.add('on');
+        if (capTw) capTw.cancel();
+        capTw = typewriter(cap, TXT.intro[intro.captions[capIdx][1]], 40);
+        capIdx++;
+      }
+      if (intro.t > 15.5) cap.classList.remove('on');
+      if (Math.abs(intro.t - 3) < dt || Math.abs(intro.t - 12) < dt) A.play('ambiente/caes_ao_longe', { bus: 'amb', pos: [s.x - 30, 1, s.z - 25], vol: 0.8, ref: 6 });
+      // câmara de cinema, a passar para a câmara de jogo no fim
+      gameplayCamera(dt, true);
+      camera.position.lerpVectors(s.cam, camera.position, s.blend);
+      camLook.lerpVectors(s.look, game.camTarget, s.blend);
+      camera.lookAt(camLook);
+      const base = { near: game.camDist - 1.5, far: game.camDist + 14 };
+      U.uFogNear.value = base.near + s.fogOpen * 14;
+      U.uFogFar.value = base.far + s.fogOpen * 32;
+      if (intro.done) endIntro();
+    } else if (game.state === 'play' && !paused) {
+      introLight.k = 0;
+      // isqueiro
       if (input.toggleLighter) {
         input.toggleLighter = false;
         const was = lighter.on;
         toggleLighter(lighter);
-        sound.click();
         if (!was && !lighter.on) hud.say(TXT.noGas, 2);
+        if (lighter.on) { A.play('objetos/isqueiro_acender', { pos: [player.x, 1.1, player.z] }); tutorialDone(1); }
       }
+      // cliques: objeto primeiro, depois chão
       while (input.clicks.length) {
         const c = input.clicks.shift();
-        const g = screenToGround(c.x, c.y);
-        if (g) {
-          const path = findPath(grid, player.x, player.z, g.x, g.z);
-          setPath(player, path);
-          if (path) { marker.position.set(path[path.length - 1].x, 0, path[path.length - 1].z); marker.visible = true; markT = 0.6; }
+        const o = pickObject(c.x, c.y);
+        let tx, tz;
+        if (o) { game.pending = o; [tx, tz] = o.stand; }
+        else {
+          game.pending = null;
+          const g = screenToGround(c.x, c.y);
+          if (!g) continue;
+          tx = g.x; tz = g.z;
         }
+        const path = findPath(grid, player.x, player.z, tx, tz);
+        setPath(player, path);
+        if (path) { const e = path[path.length - 1]; marker.position.set(e.x, 0, e.z); marker.visible = !o; markT = 0.6; }
+        else if (o && Math.hypot(player.x - tx, player.z - tz) < 1.6) openObject(o);
       }
       const ax = input.axis();
+      if (Math.hypot(ax.x, ax.y) > 0.15) game.pending = null;
       const yaw = CONFIG.cam.yaw * deg;
       const wx = ax.x * Math.cos(yaw) + ax.y * Math.sin(yaw);
       const wz = -ax.x * Math.sin(yaw) + ax.y * Math.cos(yaw);
+      const ox = player.x, oz = player.z;
       updatePlayer(player, { x: wx, z: wz, run: input.run() }, grid, CONFIG.player, dt);
+      walkSpeed = player.speed; run = input.run() && player.moving;
       updateLighter(lighter, dt, flags.infiniteGas);
+      if (game.pending && !player.path) {
+        const o = game.pending;
+        if (Math.hypot(player.x - o.stand[0], player.z - o.stand[1]) < 1.6) openObject(o);
+        else game.pending = null;
+      }
+      // tutorial
+      const tu = game.tutorial;
+      if (tu) {
+        if (tu.wait > 0) { tu.wait -= dt; if (tu.wait <= 0) { tu.step++; tu.tip = hud.tip(tips[tu.step]); } }
+        else if (tu.step === 0 && Math.hypot(player.x - tu.from.x, player.z - tu.from.z) > 2.5) tutorialDone(0);
+      }
+      // estrada: não há caminho para trás
+      if (player.z < STATION.roadEndZ) {
+        game.wayBack = 1.2;
+        hud.say(TXT.noWay, 2.2);
+        player.x = -2.0; player.z = -2.6; setPath(player, null);
+        game.camTarget.set(player.x, 0.8, player.z);
+        game.fadeIn = 1;
+      }
+      // passos por superfície
+      if (player.moving) {
+        game.stepT -= dt;
+        if (game.stepT <= 0) {
+          game.stepT = run ? 0.33 : 0.5;
+          A.play('passos/' + surface(player.x, player.z), { pos: [player.x, 0.1, player.z], vol: 0.55 });
+        }
+      } else game.stepT = 0.15;
 
       // alma de teste
       const res = updateSoul(soul, { grid: soulGrid, player, lights, cfg: CONFIG.soul, rng: rnd, active: !flags.soulsOff }, dt);
       const sd = Math.hypot(soul.x - player.x, soul.z - player.z);
+      game.scaredCd -= dt; game.approachCd -= dt;
       if (soul.stepped) {
         placeSoul();
-        sound.step(Math.pow(Math.max(0, 1 - sd / 14), 2));
+        soulA.mixer.update(0.22 + rnd() * 0.12);
+        if (sd < 4.5 && game.approachCd <= 0) { A.play('sobrenatural/alma_aproxima', { pos: [soul.x, 1.2, soul.z] }); game.approachCd = 5; }
+        if (sd < 3 && game.scaredCd <= 0) { nuno.play('HitRecieve', 0.1, { once: true }); A.play('corpo/respiracao_assustada', { pos: [player.x, 1.5, player.z], vol: 0.7 }); game.scaredCd = 7; }
       }
-      if (res === 'touch') {
-        game.dying = 1.6;
-        lighter.on = false;
-        sound.tear();
-        hud.say(TXT.touched, 2.2);
+      if (res === 'touch') die();
+      const near = flags.soulsOff ? 99 : sd;
+      if (amb.whisper) {
+        amb.whisper.set({ vol: Math.max(0, 1 - near / 10) * 0.8 });
+        amb.heartSlow.set({ vol: near < 6 && near >= 2.5 ? 0.7 : 0 });
+        amb.heartFast.set({ vol: near < 2.5 ? 0.85 : 0 });
       }
-      sound.heartbeat(dt, flags.soulsOff ? 0 : Math.max(0, 1 - sd / 7));
+      // cães ao longe, ao acaso a cada 20–60 s
+      game.dogT -= dt;
+      if (game.dogT <= 0) {
+        game.dogT = 20 + rnd() * 40;
+        const a = rnd() * 6.28;
+        A.play('ambiente/caes_ao_longe', { bus: 'amb', pos: [player.x + Math.cos(a) * 40, 1, player.z + Math.sin(a) * 40], vol: 0.8, ref: 6 });
+      }
     } else {
       input.clicks.length = 0;
       input.toggleLighter = false;
     }
-    if (game.dying > 0) {
-      game.dying -= dt;
-      if (game.dying <= 0) game.reset();
-    }
+    if (game.state === 'dying') game.dying -= dt;
     if (markT > 0) { markT -= dt; marker.visible = markT > 0 && Math.floor(markT * 10) % 2 === 0; }
 
     // ---------- desenho ----------
-    // jogador
-    P.root.position.set(player.x, 0, player.z);
-    P.root.rotation.y = player.facing;
-    const moving = player.moving ? 1 : 0;
-    game.walkAmt += (moving - game.walkAmt) * Math.min(1, dt * 10);
-    game.walkPhase += player.speed * dt * 4.4;
-    const run = player.speed > CONFIG.player.speed + 0.3 ? 1 : 0;
-    poseWalk(P, game.walkPhase, game.walkAmt, run, t);
-    P.lighter.visible = P.flame.visible = lighter.on;
+    nuno.root.position.set(player.x, 0, player.z);
+    nuno.root.rotation.y = player.facing;
+    if (!paused) {
+      nuno.locomote(walkSpeed, run);
+      nuno.update(dt);
+    }
+    nuno.lighter.visible = nuno.flame.visible = lighter.on;
     if (lighter.on) {
-      P.armR.sh.rotation.x = -1.15; P.armR.sh.rotation.z = -0.2; P.armR.el.rotation.x = -0.55;
       const f = 0.85 + 0.15 * Math.sin(t * 31) * Math.sin(t * 17.3);
-      P.flame.scale.set(1, f * (1 + 0.1 * Math.sin(t * 43)), 1);
-      P.armR.hand.getWorldQuaternion(tmpQ);
-      P.flame.quaternion.copy(tmpQ.invert().multiply(camera.quaternion));
-      P.flame.getWorldPosition(tmpV);
+      nuno.flame.scale.set(nuno.flame.scale.x, nuno.flame.scale.x * f * (1 + 0.1 * Math.sin(t * 43)), nuno.flame.scale.z);
+      nuno.flame.parent.getWorldQuaternion(tmpQ);
+      nuno.flame.quaternion.copy(tmpQ.invert().multiply(camera.quaternion));
+      nuno.flame.getWorldPosition(tmpV);
       lighterLight.x = tmpV.x; lighterLight.y = tmpV.y + 0.05; lighterLight.z = tmpV.z;
-      lighterLight.k = 1;
-      lighterLight.flick = f;
-    } else lighterLight.k = 0;
-    sound.flame(lighter.on);
+      lighterLight.k = 1; lighterLight.flick = f;
+      if (!amb.flame && A.ready) amb.flame = A.loop('objetos/isqueiro_chama_loop', { pos: [player.x, 1.1, player.z], vol: 0.5, ref: 1 });
+      if (amb.flame) amb.flame.set({ pos: [player.x, 1.1, player.z] });
+    } else {
+      lighterLight.k = 0;
+      if (amb.flame) { amb.flame.stop(0.2); amb.flame = null; }
+    }
     pShadow.position.set(player.x, 0.012, player.z);
 
-    // alma: imóvel na luz; no escuro, pequenos espasmos entre passos
-    if (!soul.lit && game.running) {
+    // alma: imóvel na luz; no escuro, espasmos da cabeça entre passos
+    if (!soul.lit && game.state === 'play' && !paused) {
       game.twitch -= dt;
-      if (game.twitch <= 0) { game.twitch = 0.3 + rnd() * 0.9; SL.head.rotation.y = (rnd() - 0.5) * 0.8; }
+      if (game.twitch <= 0 && soulA.bones.Head) {
+        game.twitch = 0.3 + rnd() * 0.9;
+        soulA.bones.Head.rotation.z += (rnd() - 0.5) * 0.5;
+        soulA.bones.Head.rotation.z = Math.max(-0.5, Math.min(0.5, soulA.bones.Head.rotation.z));
+      }
     }
-    SL.root.visible = !(dbg && dbg.flags.soulsOff);
-    sShadow.visible = SL.root.visible;
+    soulA.root.visible = sShadow.visible = !flags.soulsOff && game.state !== 'intro';
 
-    // candeeiros
+    // candeeiros: emissão, brilho, zumbido e falhas
     for (let i = 0; i < st.lamps.length; i++) {
-      const L = st.lamps[i], k = lampLights[i].k;
+      const L = st.lamps[i], l = lampLights[i], k = l.k;
       L.mat.uniforms.uEmissive.value.setRGB(0.87 * k, 0.94 * k, 0.82 * k);
-      L.mat.uniforms.uColor.value.setScalar(k > 0.5 ? 1 : 0.2);
       L.glowMat.uniforms.uColor.value.setRGB(0.6 * k, 0.68 * k, 0.56 * k);
       L.glow.quaternion.copy(camera.quaternion);
+      if (amb.lamps && amb.lamps[i]) amb.lamps[i].set({ vol: 0.5 * k });
+      if (l.prevK > 0.6 && k < 0.2 && A.ready && (l.cd || 0) < t) { A.play('ambiente/candeeiro_falha', { bus: 'amb', pos: [l.x, l.y, l.z], vol: 0.7 }); l.cd = t + 1.5; }
     }
-    st.interiorBulb.uniforms.uEmissive.value.setRGB(1.0 * interior.k, 0.75 * interior.k, 0.42 * interior.k);
+    st.interiorBulb.uniforms.uEmissive.value.setRGB(interior.k, 0.75 * interior.k, 0.42 * interior.k);
     st.signalGlow.quaternion.copy(camera.quaternion);
     const rk = roadLight.k;
-    st.roadLamp.mat.uniforms.uEmissive.value.setRGB(1.0 * rk, 0.62 * rk, 0.3 * rk);
+    st.roadLamp.mat.uniforms.uEmissive.value.setRGB(rk, 0.62 * rk, 0.3 * rk);
     st.roadLamp.glowMat.uniforms.uColor.value.setRGB(0.7 * rk, 0.42 * rk, 0.18 * rk);
     st.roadLamp.glow.quaternion.copy(camera.quaternion);
-    let hum = 0;
-    for (const l of lampLights) hum += l.k * Math.max(0, 1 - Math.hypot(l.x - player.x, l.z - player.z) / 9);
-    sound.hum(Math.min(1, hum));
-
-    // relógio: sempre 23:59
     st.clock.hour.rotation.z = -((11 + 59 / 60) / 12) * Math.PI * 2;
     st.clock.minute.rotation.z = -(59 / 60) * Math.PI * 2;
 
-    // câmara
-    const k = 1 - Math.exp(-CONFIG.cam.follow * dt);
-    game.camTarget.x += (player.x - game.camTarget.x) * k;
-    game.camTarget.z += (player.z - game.camTarget.z) * k;
-    const pitch = CONFIG.cam.pitch * deg, yaw = CONFIG.cam.yaw * deg, d = game.camDist;
-    camOff.set(Math.sin(yaw) * Math.cos(pitch) * d, Math.sin(pitch) * d, Math.cos(yaw) * Math.cos(pitch) * d);
-    camera.position.copy(game.camTarget).add(camOff);
-    camera.lookAt(game.camTarget);
+    // câmara de jogo
+    if (game.state !== 'intro') {
+      gameplayCamera(dt, false);
+      camera.lookAt(game.camTarget);
+    }
 
-    // corte do edifício (telhado some quando estás dentro ou atrás)
+    // clicáveis: brilho ao aproximar ou com o cursor por cima; cursor diferente
+    hoverObj = null;
+    if (game.state === 'play' && !paused && input.hover && !touch) hoverObj = pickObject(input.hover.x, input.hover.y);
+    canvas.classList.toggle('over-obj', !!hoverObj);
+    for (const c of clickables) {
+      const d = Math.hypot(player.x - c.o.hit[0], player.z - c.o.hit[2]);
+      const want = game.state !== 'play' ? 0 : c.o === hoverObj ? 1 : d < 2.8 ? 0.55 * (1 - d / 2.8) + 0.2 : 0;
+      c.k += (want - c.k) * Math.min(1, dt * 6);
+      const pulse = 0.85 + 0.15 * Math.sin(t * 3 + c.o.hit[0]);
+      c.gm.uniforms.uColor.value.setRGB(0.32 * c.k * pulse, 0.3 * c.k * pulse, 0.24 * c.k * pulse);
+      c.glow.visible = c.k > 0.01;
+      c.glow.quaternion.copy(camera.quaternion);
+    }
+
+    // corte do edifício
     const C = st.cut, I = C.interior;
-    const inside = player.x > I[0] && player.x < I[2] && player.z > I[1] && player.z < I[3];
+    const inside = inBuilding(player.x, player.z);
     tmpV.set(player.x, 1.2, player.z);
     const dir = tmpV.clone().sub(camera.position);
     const dist = dir.length();
@@ -307,6 +527,12 @@ async function boot() {
     C.alpha.facade += (tf - C.alpha.facade) * Math.min(1, dt * 6);
     for (const m of C.roof) m.uniforms.uAlpha.value = C.alpha.roof;
     for (const m of C.facade) m.uniforms.uAlpha.value = C.alpha.facade;
+    void I;
+
+    // som: ouvinte no Nuno, reverb por zona, vento mais baixo dentro
+    A.setListener(player.x, 1.6, player.z);
+    A.setZone(inside ? 'interior' : 'aberto');
+    if (amb.wind) amb.wind.set({ vol: inside ? 0.22 : 0.55 });
 
     updateFog(fog, game.camTarget.x, game.camTarget.z, t);
 
@@ -324,22 +550,32 @@ async function boot() {
 
     // pós
     R.post.uTime.value = t;
-    R.post.uTear.value = game.dying > 0 ? Math.min(1, (1.6 - game.dying) * 2.5) : 0;
-    if (game.fadeIn > 0) game.fadeIn = Math.max(0, game.fadeIn - dt * 0.8);
-    R.post.uFade.value = game.dying > 0 ? Math.max(0, (0.6 - game.dying) / 0.6) : game.fadeIn;
-    hud.update(dt, lighter);
+    R.post.uTear.value = game.state === 'dying' && game.dying > 0 ? Math.min(1, (1.3 - game.dying) * 2.5) : 0;
+    if (game.fadeIn > 0) game.fadeIn = Math.max(0, game.fadeIn - dt * 0.7);
+    R.post.uFade.value = game.state === 'dying' ? Math.min(1, Math.max(0, (0.5 - game.dying) / 0.5)) : game.fadeIn;
+    hud.update(dt, { lighter, matches: game.matches, loop: game.loop, clock: '23:59', t });
 
     R.renderer.info.reset();
     R.render(scene, camera);
     if (dbg) dbg.frame(dt, { calls: R.renderer.info.render.calls, tris: R.renderer.info.render.triangles, soul: soul.lit ? 'parada (luz)' : 'escuro' });
     requestAnimationFrame(frame);
   }
+
+  function gameplayCamera(dt, instant) {
+    const k = instant ? 1 : 1 - Math.exp(-CONFIG.cam.follow * dt);
+    game.camTarget.x += (player.x - game.camTarget.x) * k;
+    game.camTarget.z += (player.z - game.camTarget.z) * k;
+    const pitch = CONFIG.cam.pitch * deg, yaw = CONFIG.cam.yaw * deg, d = game.camDist;
+    camOff.set(Math.sin(yaw) * Math.cos(pitch) * d, Math.sin(pitch) * d, Math.cos(yaw) * Math.cos(pitch) * d);
+    camera.position.copy(game.camTarget).add(camOff);
+  }
+
   requestAnimationFrame(frame);
   document.body.classList.add('ready');
 }
 
 boot().catch((e) => {
   console.error(e);
-  const s = document.getElementById('stHint');
+  const s = document.getElementById('stPhase');
   if (s) s.textContent = 'Erro ao arrancar: ' + e.message;
 });

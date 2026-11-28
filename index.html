@@ -7,26 +7,37 @@
   <title>Último Comboio</title>
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="style.css">
-  <script type="importmap">{ "imports": { "three": "./vendor/three/three.module.js" } }</script>
+  <script type="importmap">{ "imports": { "three": "./vendor/three/three.module.js", "three/addons/": "./vendor/three/addons/" } }</script>
 </head>
 <body>
   <div id="stage"><canvas id="view"></canvas></div>
 
-  <div id="hud">
-    <div id="gas" aria-hidden="true"><span>GÁS</span><i><b id="gasFill"></b></i></div>
+  <div id="letterbox" aria-hidden="true"><i></i><i></i></div>
+  <p id="caption" aria-live="polite"></p>
+  <button id="btnSkip" type="button" hidden></button>
+
+  <div id="hud" class="hidden">
+    <div id="hudTop">
+      <div id="hudClock" aria-label="Hora"></div>
+      <div id="hudLoop"></div>
+      <div id="hudMatches" role="img"></div>
+      <div id="gas" aria-hidden="true"><span>GÁS</span><i><b id="gasFill"></b></i></div>
+    </div>
     <div id="msg" role="status" aria-live="polite"></div>
+    <div id="tip" aria-live="polite"><p></p></div>
     <button id="btnLighter" type="button">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2c1 4 5 6 5 11a5 5 0 0 1-10 0c0-3 2-4 2-7 1 1 2 2 2 4 1-2 1-5 1-8z"/></svg>
     </button>
     <div id="joy"><div id="joyKnob"></div></div>
   </div>
+  <button id="btnHelp" type="button" aria-expanded="false" aria-controls="help">?</button>
+  <div id="help" role="dialog" aria-modal="false"><h2></h2><dl></dl><button type="button" class="big"></button></div>
 
   <div id="start" class="screen">
     <p id="stWarn" class="warn"></p>
     <h1 id="stTitle"></h1>
     <p id="stPhase" class="sub"></p>
     <button id="stEnter" type="button" class="big"></button>
-    <p id="stHint" class="hint"></p>
   </div>
 
   <noscript>Este jogo precisa de JavaScript.</noscript>

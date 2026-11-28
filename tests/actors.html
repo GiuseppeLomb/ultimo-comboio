@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="pt-PT"><head><meta charset="utf-8"><title>Calibração de personagens</title>
+<style>html,body{margin:0;background:#111;overflow:hidden}canvas{width:100vw;height:100vh;image-rendering:pixelated}</style>
+<script type="importmap">{ "imports": { "three": "../vendor/three/three.module.js", "three/addons/": "../vendor/three/addons/" } }</script>
+</head><body><canvas id="c"></canvas>
+<script type="module">
+// Página de desenvolvimento: ?pose=Death&t=9&cam=side
+import * as THREE from 'three';
+import { createRenderer, U } from '../src/render/ps1.js';
+import { makeTextures } from '../src/render/textures.js';
+import { loadActorLib, Actor, PALETTES } from '../src/render/actors.js';
+const q = new URLSearchParams(location.search);
+const R = createRenderer(document.getElementById('c'), { internalPixels: 640 * 360, snap: 0.5 });
+U.uAmbient.value.set(0.5, 0.5, 0.5); U.uMoonCol.value.set(0.4, 0.4, 0.4); U.uMoonDir.value.set(0.3, 0.8, 0.5).normalize();
+U.uFogNear.value = 50; U.uFogFar.value = 90; U.uLightCount.value = 0;
+const scene = new THREE.Scene(); scene.background = new THREE.Color(0.2, 0.22, 0.2);
+const cam = new THREE.PerspectiveCamera(35, 16 / 9, 0.1, 100);
+const lib = await loadActorLib(makeTextures(), '../assets/modelos/');
+const a = new Actor(lib, 'casual', PALETTES.nuno, 1.75); a.root.position.x = -1.2; scene.add(a.root);
+const b = new Actor(lib, 'business', PALETTES.abilio, 1.7); scene.add(b.root);
+const c = new Actor(lib, 'woman', PALETTES.alma, 1.65); c.root.position.x = 1.2; scene.add(c.root);
+const pose = q.get('pose');
+if (pose) b.pose(pose, +q.get('t') || 99);
+a.play(q.get('anim') || 'Walk', 0);
+const grid = new THREE.GridHelper(6, 12); scene.add(grid);
+const side = q.get('cam') === 'side';
+cam.position.set(side ? 0 : 0, side ? 1 : 5, side ? 6 : 5); cam.lookAt(0, side ? 0.9 : 0.6, 0);
+R.resize(cam);
+let last = performance.now();
+(function f(now) { const dt = (now - last) / 1000; last = now; a.update(dt); c.update(dt); R.render(scene, cam); requestAnimationFrame(f); })(last);
+window.__ok = true;
+</script></body></html>

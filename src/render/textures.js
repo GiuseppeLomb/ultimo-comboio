@@ -450,6 +450,45 @@ export function makeTextures() {
     return c;
   });
 
+  // via: travessa de betão, braço do semáforo, marco quilométrico; televisor
+  T.sleeperC = gen(32, 32, (x, y) => {
+    const n = fbm(x, y, 32, 281, 3, 4);
+    let v = 104 + n * 40 - (H(x, y, 21) > 0.94 ? 26 : 0) - (y < 3 || y > 28 ? 18 : 0);
+    if (fbm(x, y, 32, 282, 2, 2) > 0.62) return [v * 0.85, v * 0.7, v * 0.55]; // ferrugem escorrida
+    return [v, v * 0.99, v * 0.95];
+  });
+  T.semArm = gen(32, 8, (x, y) => {
+    const n = fbm(x, y, 32, 291, 2, 4) * 40;
+    if (y === 0 || y === 7) return [40, 40, 40];
+    return x > 20 && x < 26 ? [190 - n, 186 - n, 176 - n] : [140 - n, 28, 24];
+  });
+  T.kmPost = gen(16, 32, (x, y) => { const v = 176 + fbm(x, y, 16, 301, 2, 2) * 40; return [v, v, v * 0.96]; }, (g) => {
+    text(g, '48', 8, 10, 10, '#1a1a1a'); text(g, '3', 8, 20, 10, '#1a1a1a');
+  });
+  T.tvScreen = gen(32, 32, (x, y) => {
+    const r = Math.hypot((x - 16) / 16, (y - 16) / 16);
+    if (r > 0.98 || x < 1 || x > 30 || y < 1 || y > 30) return [24, 22, 20];
+    const refl = Math.abs(x + y - 18) < 3 ? 26 : 0;
+    const v = 30 + (1 - r) * 22 + refl;
+    return [v * 0.85, v, v * 0.95];
+  });
+
+  // texturas claras para as personagens (tingidas pela paleta): tecido gasto, pele, cabelo
+  T.fabric = gen(64, 64, (x, y) => {
+    const n = fbm(x, y, 64, 261, 4, 4), d = fbm(x, y, 64, 262, 3, 2);
+    let v = 196 + n * 50 + ((x + y) % 3 === 0 ? -10 : 0) + (x % 16 === 0 ? -26 : 0);
+    if (d > 0.6) v -= (d - 0.6) * 260; // sujidade
+    if (H(x, y, 17) > 0.992) v += 30;
+    return [v, v * 0.98, v * 0.95];
+  });
+  T.skinHi = gen(32, 32, (x, y) => {
+    const n = fbm(x, y, 32, 271, 3, 4);
+    let v = 228 + n * 26 - (H(x, y, 18) > 0.96 ? 22 : 0);
+    if (fbm(x, y, 32, 272, 2, 2) > 0.66) v -= 30; // manchas
+    return [v, v * 0.97, v * 0.95];
+  });
+  T.hairHi = gen(16, 16, (x, y) => { const v = 170 + H(x, y >> 2, 19) * 80 - (x % 3 === 0 ? 30 : 0); return [v, v, v]; });
+
   // ----- efeitos -----
   T.fog = gen(64, 64, (x, y) => {
     const n = fbm(x, y, 64, 251, 4, 2);

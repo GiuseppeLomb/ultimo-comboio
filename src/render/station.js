@@ -30,7 +30,7 @@ export function buildStation(scene, M, S) {
   const out = { lamps: [], dyn: {} };
 
   // ---------- terreno ----------
-  b.plane(M.grass, -70, -45, 50, P.z1, -0.02, { tile: 3, seg: 2.5, col: colVar(0.35, 0.9) });
+  b.plane(M.grass, -70, -85, 50, P.z1, -0.02, { tile: 3, seg: 2.5, col: colVar(0.35, 0.9) });
   b.plane(M.gravel, -70, P.z1, 70, 7.4, TR.bed, { tile: 1.5, seg: 1.5, col: (p) => k3(vary(p, 0.25) * (Math.abs(p.z - TR.z) < 1.4 ? 0.95 : 0.8)) });
   b.quad(M.gravel, V(70, TR.bed, 7.4), V(-140, 0, 0), V(0, 0.35, 0.8), { tile: 1.5, segU: 56, col: colVar(0.3, 0.7) });
   b.plane(M.grass, -70, 8.2, 70, 45, -0.6, { tile: 3, seg: 2.5, col: colVar(0.35, 0.8) });
@@ -49,15 +49,56 @@ export function buildStation(scene, M, S) {
   b.quad(M.coping, V(P.x0, 0, P.z1), V(P.x1 - P.x0, 0, 0), V(0, 0, -P.coping), { uv: [0, 0, P.x1 - P.x0, 1], segU: 32, col: colVar(0.25) });
   b.quad(M.platFace, V(P.x0, TR.bed, P.z1), V(P.x1 - P.x0, 0, 0), V(0, -TR.bed, 0), { tile: [2, 0.95], segU: 16, col: colAO(TR.bed, 0.95, 0.4) });
 
-  // ---------- via (bitola ibérica) ----------
+  // ---------- via (bitola ibérica, 1668 mm) ----------
+  const RT = TR.bed + 0.18; // topo das travessas = base do carril
+  // balastro com volume: banqueta elevada + taludes
+  const BZ0 = TR.z - 1.75, BZ1 = TR.z + 1.75;
+  b.quad(M.gravel, V(TR.x0, TR.bed + 0.1, BZ1), V(TR.x1 - TR.x0, 0, 0), V(0, 0, BZ0 - BZ1), { tile: 1.2, segU: 80, segV: 3, col: colVar(0.3, 1.0) });
+  b.quad(M.gravel, V(TR.x0, TR.bed - 0.02, BZ1 + 0.45), V(TR.x1 - TR.x0, 0, 0), V(0, 0.12, -0.45), { tile: 1.2, segU: 80, col: colVar(0.3, 0.8) });
+  b.quad(M.gravel, V(TR.x1, TR.bed - 0.02, BZ0 - 0.45), V(TR.x0 - TR.x1, 0, 0), V(0, 0.12, 0.45), { tile: 1.2, segU: 80, col: colVar(0.3, 0.75) });
+  // travessas: betão (a maioria) e madeira velha misturadas, com fixações
   for (let x = TR.x0; x <= TR.x1; x += 0.6) {
-    const j = (hash2(Math.round(x * 10), 3) - 0.5) * 0.06;
-    b.box(M.sleeper, 2.6, 0.14, 0.24, { m: T(x, TR.bed, TR.z + j, Math.PI / 2 + j * 0.5), uvBox: true, skip: 'b', col: colVar(0.3, 0.9) });
+    const h = hash2(Math.round(x * 10), 3), j = (h - 0.5) * 0.05;
+    const wood = h > 0.72 || Math.abs(x) > 40;
+    if (wood) {
+      b.box(M.sleeper, 2.6, 0.08, 0.24, { m: T(x, TR.bed + 0.1, TR.z + j, Math.PI / 2 + j * 0.4), uvBox: true, skip: 'b', col: colVar(0.3, 0.85) });
+      for (const rz of [-1, 1]) b.box(M.metalDark, 0.2, 0.015, 0.34, { m: T(x, RT - 0.01, TR.z + (rz * TR.gauge) / 2), col: k3(0.7) });
+    } else {
+      b.tbox(M.sleeperC, 0.26, 2.6, 0.22, 2.56, 0.08, { m: T(x, TR.bed + 0.1, TR.z + j, j * 0.4), skip: 'b', col: colVar(0.2, 1) });
+      if (Math.abs(x) < 34) for (const rz of [-1, 1]) for (const sd of [-1, 1]) b.box(M.metalDark, 0.05, 0.04, 0.07, { m: T(x, RT - 0.01, TR.z + (rz * TR.gauge) / 2 + sd * 0.09), col: [0.75, 0.6, 0.45] });
+    }
   }
-  for (const s of [-1, 1]) {
-    const z = TR.z + (s * TR.gauge) / 2;
-    b.box(M.rail, TR.x1 - TR.x0, 0.15, 0.07, { m: T(0, TR.bed + 0.14, z), tile: [1, 0.15], seg: 2, skip: 'blr', faceMat: { t: M.railTop } });
+  // pedras soltas por cima do balastro
+  const RR = rng(4413);
+  for (let i = 0; i < 900; i++) {
+    const x = -34 + RR() * 68, z = BZ0 - 0.2 + RR() * (BZ1 - BZ0 + 0.4), s = 0.04 + RR() * 0.07, k = 0.55 + RR() * 0.6;
+    b.box(M.plain, s, s * 0.7, s * (0.8 + RR() * 0.5), { m: T(x, TR.bed + 0.1 - s * 0.2, z, RR() * 3, (RR() - 0.5) * 0.8, (RR() - 0.5) * 0.8), skip: 'b', col: RR() < 0.15 ? [k * 0.42, k * 0.3, k * 0.22] : [k * 0.33, k * 0.32, k * 0.3] });
   }
+  // carris com perfil (patim, alma, boleto), juntas a cada 18 m com talas e parafusos
+  for (const sgn of [-1, 1]) {
+    const z = TR.z + (sgn * TR.gauge) / 2;
+    for (let x0 = TR.x0; x0 < TR.x1; x0 += 18) {
+      const L = 17.99, cx = x0 + L / 2;
+      b.box(M.rail, L, 0.015, 0.14, { m: T(cx, RT, z), tile: [1, 0.15], seg: 2, skip: 'b' });
+      b.box(M.rail, L, 0.1, 0.018, { m: T(cx, RT + 0.015, z), tile: [1, 0.1], seg: 2, skip: 'tb' });
+      b.box(M.rail, L, 0.045, 0.072, { m: T(cx, RT + 0.115, z), tile: [1, 0.15], seg: 2, skip: 'b', faceMat: { t: M.railTop } });
+      if (Math.abs(x0) < 45) {
+        for (const sd of [-1, 1]) {
+          b.box(M.metalDark, 0.6, 0.075, 0.014, { m: T(x0, RT + 0.025, z + sd * 0.016), col: [0.8, 0.55, 0.4] });
+          for (const bx of [-0.22, -0.08, 0.08, 0.22]) b.cyl(M.metalDark, 0.014, 0.025, { m: T(x0 + bx, RT + 0.062, z + sd * 0.023, 0, (Math.PI / 2) * sd), seg: 6, col: k3(0.6) });
+        }
+        for (let r = 0; r < 3; r++) b.decal(M.stain, x0 + (RR() - 0.5) * 6, TR.bed + 0.105 + r * 0.0005, z + (RR() - 0.5) * 0.5, 1.2 + RR() * 2, 0.3 + RR() * 0.3, RR() * 0.2, { col: [0.7, 0.36, 0.18] });
+      }
+    }
+  }
+  // caixa de agulha e alavanca de manobra (poente)
+  b.box(M.metal, 0.62, 0.34, 0.42, { m: T(-24, TR.bed + 0.1, TR.z + 1.75), tile: 0.5, col: k3(0.9) });
+  b.box(M.metalDark, 0.04, 0.04, 0.9, { m: T(-24, TR.bed + 0.24, TR.z + 1.15) });
+  b.box(M.wood, 0.5, 0.25, 0.35, { m: T(-25.4, TR.bed + 0.1, TR.z + 2.3), tile: 0.5 });
+  b.cyl(M.metalDark, 0.025, 1.1, { m: T(-25.4, TR.bed + 0.35, TR.z + 2.3, 0, 0.5, 0), seg: 5 });
+  b.box(M.plain, 0.18, 0.16, 0.16, { m: T(-25.4, TR.bed + 0.35, TR.z + 2.0), col: [0.85, 0.85, 0.82] });
+  // marco quilométrico
+  b.box(M.kmPost, 0.18, 0.65, 0.14, { m: T(13.6, TR.bed + 0.05, TR.z + 2.55, -0.05), faceUv: { f: [0, 0, 1, 1] }, col: k3(0.95) });
 
   // ---------- muro do fundo e grades ----------
   const W = S.wall;
@@ -65,7 +106,7 @@ export function buildStation(scene, M, S) {
   wbox(b, M.concrete, W.x0 - 0.04, W.x1 + 0.04, W.h, W.h + 0.08, -4.34, -3.96, { tile: 2, col: k3(0.8) });
   const wz = -3.993;
   b.vdecal(M.graf4, -5.3, 0.95, wz, 1.7, 0.42);
-  b.vdecal(M.graf5, -2.05, 0.46, wz, 1.5, 0.38);
+  b.vdecal(M.graf5, -2.05, 0.97, wz, 1.5, 0.38);
   b.vdecal(M.tags, 1.4, 0.3, wz, 0.9, 0.45);
   b.vdecal(M.tags, -6.4, 1.1, wz, 0.7, 0.35);
   b.vdecal(M.posterB, 0.6, 0.85, wz + 0.002, 0.62, 0.62);
@@ -143,6 +184,11 @@ export function buildStation(scene, M, S) {
   wbox(b, M.woodRaw, 5.3, 7.1, 0.72, 0.78, -8.3, -7.45, { tile: 1 }); // secretária
   for (const [x, z] of [[5.35, -8.25], [7.05, -8.25], [5.35, -7.5], [7.05, -7.5]]) wbox(b, M.woodRaw, x - 0.03, x + 0.03, 0, 0.72, z - 0.03, z + 0.03);
   wbox(b, M.metalDark, 5.6, 6.0, 0.78, 0.9, -8.2, -7.9, { col: k3(0.6) });
+  // televisor de tubo em cima da secretária
+  b.box(M.tvBody, 0.5, 0.42, 0.42, { m: T(6.62, 0.78, -7.92), tile: 0.5, col: k3(0.8) });
+  b.box(M.tvBody, 0.34, 0.3, 0.12, { m: T(6.62, 0.84, -8.18), tile: 0.5, col: k3(0.6) });
+  b.vdecal(M.tvScreen, 6.6, 0.84, -7.705, 0.36, 0.28);
+  wbox(b, M.metalDark, 6.78, 6.82, 0.86, 0.88, -7.71, -7.7, { col: [0.8, 0.2, 0.15] });
   b.decal(M.paper, 6.5, 0.785, -7.8, 0.3, 0.22, 0.3);
   b.decal(M.paper, 6.7, 0.79, -7.7, 0.25, 0.2, -0.5);
   wbox(b, M.woodRaw, 6.0, 6.4, 0.44, 0.48, -7.15, -6.75); // cadeira
@@ -174,7 +220,7 @@ export function buildStation(scene, M, S) {
   }
   for (let i = 0; i < 4; i++) wbox(b, M.wood, BN.x0, BN.x1, 0.42, 0.46, -3.9 + i * 0.13, -3.8 + i * 0.13, { tile: [1, 0.1], col: colVar(0.2) });
   for (let i = 0; i < 3; i++) wbox(b, M.wood, BN.x0, BN.x1, 0.55 + i * 0.14, 0.65 + i * 0.14, -3.93, -3.89, { tile: [1, 0.1], col: colVar(0.2) });
-  b.vdecal(M.sigil, -1.25, 0.555, -3.887, 0.24, 0.24);
+  b.vdecal(M.sigil, -0.95, 0.555, -3.887, 0.24, 0.24);
 
   // ---------- caixote do lixo ----------
   const BI = S.bin;
@@ -203,10 +249,16 @@ export function buildStation(scene, M, S) {
   b.box(M.woodRaw, 0.6, 0.4, 0.45, { m: tm(-0.25, 0.48, -0.2), tile: 0.5 });
   b.box(M.woodRaw, 0.45, 0.3, 0.4, { m: tm(0.35, 0.48, 0.15, 0.3), tile: 0.5 });
 
-  // ---------- sinal vermelho ao fundo ----------
+  // ---------- sinal mecânico (semáforo) ao fundo ----------
   const SN = S.signal;
-  b.cyl(M.metalDark, 0.07, SN.y + 0.15 - TR.bed, { m: T(SN.x, TR.bed, SN.z), seg: 5 });
-  b.box(M.metalDark, 0.3, 0.55, 0.2, { m: T(SN.x, SN.y - 0.3, SN.z) });
+  b.box(M.metalDark, 0.14, SN.y + 0.9 - TR.bed, 0.14, { m: T(SN.x, TR.bed, SN.z), tile: 0.5 });
+  for (let y = TR.bed + 0.4; y < SN.y - 0.2; y += 0.35) b.box(M.metalDark, 0.3, 0.025, 0.025, { m: T(SN.x, y, SN.z + 0.12) });
+  b.box(M.metalDark, 0.05, SN.y - TR.bed, 0.05, { m: T(SN.x - 0.15, TR.bed, SN.z + 0.12) });
+  b.box(M.metalDark, 0.05, SN.y - TR.bed, 0.05, { m: T(SN.x + 0.15, TR.bed, SN.z + 0.12) });
+  b.box(M.semArm, 1.15, 0.16, 0.035, { m: T(SN.x - 0.62, SN.y + 0.45, SN.z + 0.1), faceUv: { f: [0, 0, 1, 1], k: [0, 0, 1, 1] } });
+  b.box(M.metalDark, 0.34, 0.26, 0.04, { m: T(SN.x + 0.05, SN.y - 0.12, SN.z + 0.1) });
+  b.box(M.metalDark, 0.22, 0.22, 0.2, { m: T(SN.x + 0.05, SN.y - 0.1, SN.z - 0.1) });
+  b.cyl(M.metalDark, 0.08, 0.12, { m: T(SN.x, SN.y + 0.9, SN.z), seg: 6, r1: 0.02 });
 
   // ---------- postes telegráficos, vedação, árvores ----------
   for (let x = -60; x <= 60; x += 15) {
