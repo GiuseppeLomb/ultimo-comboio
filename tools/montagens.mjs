@@ -1,0 +1,453 @@
+// Monta as 33 imagens do IMAGENS.md a partir de fotografias CC0/PDM (Openverse) + texto e desenho por script,
+// e aplica o filtro do jogo. Uso: node tools/montagens.mjs [id ...]   (sem ids: todas)
+// As fontes escolhidas estão em ESCOLHA (etiqueta da busca → índice do resultado). Créditos: CREDITOS_IMAGENS.md.
+import { createCanvas, loadImage, GlobalFonts } from '@napi-rs/canvas';
+import { readFileSync, writeFileSync, existsSync, readdirSync } from 'node:fs';
+import { execFileSync } from 'node:child_process';
+import { fileURLToPath } from 'node:url';
+import { filtro, cover } from './filtro_imagens.mjs';
+
+const R = fileURLToPath(new URL('../', import.meta.url)).split('\\').join('/');
+const OUT = R + 'assets/imagens/';
+const FON = OUT + '_fontes/';
+GlobalFonts.registerFromPath(R + 'fonts/SpecialElite-Regular.ttf', 'Elite');
+GlobalFonts.registerFromPath(R + 'fonts/PermanentMarker-Regular.ttf', 'Marker');
+GlobalFonts.registerFromPath(R + 'fonts/NothingYouCouldDo.ttf', 'Mao');
+GlobalFonts.registerFromPath(R + 'fonts/VT323-Regular.ttf', 'VT');
+
+// etiqueta → índice escolhido (ver tools/folhas.mjs)
+export const ESCOLHA = JSON.parse(readFileSync(R + 'tools/escolha.json', 'utf8'));
+const usadas = new Map(); // id → [etiquetas]
+let atual = '';
+
+async function foto(nome) {
+  const e = ESCOLHA[nome];
+  if (e === undefined) throw new Error('sem escolha para ' + nome);
+  const tag = typeof e === 'object' ? e.tag : nome, n = typeof e === 'object' ? e.n : e;
+  const pre = `${tag}_${n}.`;
+  let f = readdirSync(FON).find((x) => x.startsWith(pre));
+  if (!f) { execFileSync('node', [R + 'tools/openverse.mjs', 'obter', tag, String(n)], { stdio: 'ignore' }); f = readdirSync(FON).find((x) => x.startsWith(pre)); }
+  if (!usadas.has(atual)) usadas.set(atual, new Set());
+  usadas.get(atual).add(`${tag}_${n}`);
+  return loadImage(FON + f);
+}
+
+// desfoque barato: reduz e volta a ampliar (o filtro 'blur' do canvas não existe nesta biblioteca)
+async function fotoBorrada(nome, k = 8) {
+  const im = await foto(nome);
+  const w = Math.max(8, Math.round(im.width / k)), h = Math.max(8, Math.round(im.height / k));
+  const a = createCanvas(w, h); a.getContext('2d').drawImage(im, 0, 0, w, h);
+  const b = createCanvas(im.width, im.height); const bg = b.getContext('2d'); bg.imageSmoothingEnabled = true; bg.drawImage(a, 0, 0, im.width, im.height);
+  return b;
+}
+
+// ---------- ajudantes ----------
+let seed = 7;
+const rnd = () => ((seed = (seed * 1664525 + 1013904223) >>> 0) / 4294967296);
+function txt(g, s, x, y, { font = 'Elite', size = 40, color = '#111', align = 'center', rot = 0, alpha = 1, stroke = 0, shadow = null, maxW = 0, lh = 1.2 } = {}) {
+  g.save();
+  g.translate(x, y); g.rotate(rot); g.globalAlpha = alpha;
+  g.font = `${size}px ${font}`; g.textAlign = align; g.textBaseline = 'middle';
+  const lines = [];
+  if (maxW) {
+    for (const para of s.split('\n')) {
+      let line = '';
+      for (const w of para.split(' ')) {
+        const t = line ? line + ' ' + w : w;
+        if (g.measureText(t).width > maxW && line) { lines.push(line); line = w; } else line = t;
+      }
+      lines.push(line);
+    }
+  } else lines.push(...s.split('\n'));
+  lines.forEach((l, i) => {
+    const yy = (i - (lines.length - 1) / 2) * size * lh;
+    if (shadow) { g.fillStyle = shadow; g.fillText(l, 2, yy + 2); }
+    if (stroke) { g.lineWidth = stroke; g.strokeStyle = color; g.strokeText(l, 0, yy); }
+    g.fillStyle = color; g.fillText(l, 0, yy);
+  });
+  g.restore();
+}
+// papel envelhecido procedimental
+function papel(g, x, y, w, h, { tone = [214, 202, 172], rot = 0, dirt = 0.5 } = {}) {
+  g.save(); g.translate(x + w / 2, y + h / 2); g.rotate(rot); g.translate(-w / 2, -h / 2);
+  g.fillStyle = `rgb(${tone.join(',')})`; g.fillRect(0, 0, w, h);
+  for (let i = 0; i < 260 * dirt; i++) {
+    const k = rnd();
+    g.fillStyle = `rgba(${k < 0.5 ? '90,70,40' : '255,250,235'},${0.025 + rnd() * 0.05})`;
+    const s = 4 + rnd() * 40;
+    g.beginPath(); g.ellipse(rnd() * w, rnd() * h, s, s * (0.4 + rnd()), rnd() * 3, 0, 7); g.fill();
+  }
+  const gr = g.createRadialGradient(w / 2, h / 2, Math.min(w, h) * 0.2, w / 2, h / 2, Math.max(w, h) * 0.7);
+  gr.addColorStop(0, 'rgba(0,0,0,0)'); gr.addColorStop(1, 'rgba(70,45,15,0.45)');
+  g.fillStyle = gr; g.fillRect(0, 0, w, h);
+  g.restore();
+}
+function linhasTexto(g, x, y, w, h, { gap = 14, color = 'rgba(30,25,20,0.55)', size = 10 } = {}) {
+  g.fillStyle = color;
+  for (let yy = y; yy < y + h; yy += gap) {
+    let xx = x;
+    while (xx < x + w) { const l = 8 + rnd() * 40; g.fillRect(xx, yy, Math.min(l, x + w - xx), size * 0.35); xx += l + 5 + rnd() * 4; }
+  }
+}
+// fotografia de jornal em meio-tom
+function meioTom(g, im, x, y, w, h, cell = 6) {
+  const c = createCanvas(Math.ceil(w / cell), Math.ceil(h / cell));
+  const cg = c.getContext('2d');
+  cover(cg, im, c.width, c.height);
+  const d = cg.getImageData(0, 0, c.width, c.height).data;
+  g.save(); g.beginPath(); g.rect(x, y, w, h); g.clip();
+  g.fillStyle = '#d8ccb0'; g.fillRect(x, y, w, h);
+  g.fillStyle = '#1c1812';
+  for (let j = 0; j < c.height; j++)
+    for (let i = 0; i < c.width; i++) {
+      const k = (j * c.width + i) * 4;
+      const L = (d[k] * 0.3 + d[k + 1] * 0.59 + d[k + 2] * 0.11) / 255;
+      const r = (1 - L) * cell * 0.62;
+      if (r > 0.3) { g.beginPath(); g.arc(x + i * cell + cell / 2, y + j * cell + cell / 2, r, 0, 7); g.fill(); }
+    }
+  g.restore();
+}
+// riscos à faca: linha clara com sombra
+function risco(g, pts, { w = 3, cor = 'rgba(235,220,190,0.9)', sombra = 'rgba(20,12,5,0.8)' } = {}) {
+  for (const [c, off, lw] of [[sombra, 2, w + 1], [cor, 0, w]]) {
+    g.strokeStyle = c; g.lineWidth = lw; g.lineCap = 'round'; g.lineJoin = 'round';
+    g.beginPath();
+    pts.forEach(([x, y], i) => { const jx = x + off + (rnd() - 0.5) * 2, jy = y + off + (rnd() - 0.5) * 2; i ? g.lineTo(jx, jy) : g.moveTo(jx, jy); });
+    g.stroke();
+  }
+}
+function circulo(cx, cy, r, n = 64) { return Array.from({ length: n + 1 }, (_, i) => [cx + Math.cos((i / n) * 6.283) * r * (1 + (rnd() - 0.5) * 0.03), cy + Math.sin((i / n) * 6.283) * r * (1 + (rnd() - 0.5) * 0.03)]); }
+function estrela(cx, cy, r) { return Array.from({ length: 6 }, (_, i) => { const a = -Math.PI / 2 + i * (Math.PI * 4) / 5; return [cx + Math.cos(a) * r, cy + Math.sin(a) * r]; }); }
+// rosto/vulto em silhueta (enquanto não há caras do Higgsfield)
+function silhueta(g, x, y, w, h, cor = '#16130f') {
+  g.fillStyle = cor;
+  g.beginPath(); g.ellipse(x + w / 2, y + h * 0.36, w * 0.22, h * 0.26, 0, 0, 7); g.fill();
+  g.beginPath(); g.moveTo(x + w * 0.06, y + h); g.quadraticCurveTo(x + w * 0.12, y + h * 0.62, x + w / 2, y + h * 0.6); g.quadraticCurveTo(x + w * 0.88, y + h * 0.62, x + w * 0.94, y + h); g.fill();
+}
+function vulto(g, x, y, h, cor = 'rgba(5,8,7,0.9)') { // figura de pé, sem cara
+  g.fillStyle = cor;
+  g.beginPath(); g.ellipse(x, y - h * 0.9, h * 0.07, h * 0.09, 0, 0, 7); g.fill();
+  g.beginPath(); g.moveTo(x - h * 0.13, y); g.lineTo(x - h * 0.15, y - h * 0.55); g.quadraticCurveTo(x, y - h * 0.86, x + h * 0.15, y - h * 0.55); g.lineTo(x + h * 0.13, y); g.fill();
+}
+function giz(g, pts, { w = 7, cor = [232, 232, 222] } = {}) {
+  for (let k = 0; k < 3; k++) {
+    g.strokeStyle = `rgba(${cor.join(',')},${0.35 + rnd() * 0.3})`; g.lineWidth = w * (0.6 + rnd() * 0.6); g.lineCap = 'round';
+    g.beginPath();
+    pts.forEach(([x, y], i) => { const jx = x + (rnd() - 0.5) * 4, jy = y + (rnd() - 0.5) * 4; i ? g.lineTo(jx, jy) : g.moveTo(jx, jy); });
+    g.stroke();
+  }
+  // poeira
+  for (const [x, y] of pts) for (let i = 0; i < 6; i++) { g.fillStyle = `rgba(${cor.join(',')},${rnd() * 0.4})`; g.fillRect(x + (rnd() - 0.5) * 18, y + (rnd() - 0.5) * 18, 2, 2); }
+}
+function linhasVarrimento(g, x, y, w, h, a = 0.35) { g.fillStyle = `rgba(0,0,0,${a})`; for (let yy = y; yy < y + h; yy += 4) g.fillRect(x, yy, w, 2); }
+function estatica(g, x, y, w, h, a = 0.6) { for (let i = 0; i < w * h / 30; i++) { const v = rnd() * 255; g.fillStyle = `rgba(${v},${v},${v},${a})`; g.fillRect(x + rnd() * w, y + rnd() * h, 3, 2); } }
+function sangue(g, x, y, s) { g.fillStyle = 'rgba(80,10,8,0.85)'; for (let i = 0; i < 7; i++) { g.beginPath(); g.ellipse(x + (rnd() - 0.5) * s, y + (rnd() - 0.5) * s * 0.6, s * (0.08 + rnd() * 0.12), s * (0.05 + rnd() * 0.1), rnd() * 3, 0, 7); g.fill(); } }
+function dedada(g, x, y, s) { g.strokeStyle = 'rgba(90,12,8,0.8)'; g.lineWidth = 2; for (let r = s * 0.15; r < s; r += 4) { g.beginPath(); g.ellipse(x, y, r * 0.7, r, 0.3, 0, 7); g.stroke(); } }
+
+function colar(g, im, x, y, w, h, rot = 0, feather = 0.25) {
+  const c = createCanvas(Math.ceil(w), Math.ceil(h));
+  const cg = c.getContext('2d');
+  cover(cg, im, w, h);
+  cg.globalCompositeOperation = 'destination-in';
+  const gr = cg.createRadialGradient(w / 2, h / 2, Math.min(w, h) * (0.5 - feather), w / 2, h / 2, Math.min(w, h) * 0.5);
+  gr.addColorStop(0, 'rgba(0,0,0,1)'); gr.addColorStop(1, 'rgba(0,0,0,0)');
+  cg.fillStyle = gr; cg.fillRect(0, 0, w, h);
+  g.save(); g.translate(x + w / 2, y + h / 2); g.rotate(rot); g.drawImage(c, -w / 2, -h / 2); g.restore();
+}
+function caixaFosforos(g, x, y, rot) {
+  g.save(); g.translate(x, y); g.rotate(rot);
+  g.fillStyle = '#1c1a16'; g.fillRect(-92, -58, 184, 116);
+  g.fillStyle = '#c8b37a'; g.fillRect(-88, -54, 176, 108);
+  g.fillStyle = '#8a2a20'; g.fillRect(-88, -54, 176, 30);
+  txt(g, 'FÓSFOROS', 0, -39, { size: 22, color: '#f0e6cc' });
+  txt(g, 'de segurança', 0, 0, { size: 18, color: '#2a2218' });
+  g.fillStyle = '#4a3a2a'; g.fillRect(-88, 36, 176, 14);
+  g.restore();
+}
+
+// ---------- as montagens ----------
+const W = 1600, H = 900;
+const M = {
+  async img_jornal_1983(g) {
+    g.save(); cover(g, await fotoBorrada('jornal', 10), W, H); g.restore();
+    g.fillStyle = 'rgba(0,0,0,0.35)'; g.fillRect(0, 0, W, H);
+    papel(g, 230, 40, 1140, 860, { rot: -0.03 });
+    g.save(); g.translate(800, 470); g.rotate(-0.03); g.translate(-800, -470);
+    txt(g, 'O ECO DA SERRA', 800, 115, { size: 88, color: '#1a1712' });
+    g.fillStyle = '#1a1712'; g.fillRect(280, 160, 1040, 4); g.fillRect(280, 205, 1040, 2);
+    txt(g, '15 de novembro de 1983 · Ano XLI · N.º 9 412 · 5$00', 800, 184, { size: 24 });
+    txt(g, 'DESCARRILAMENTO NA ERMIDA:\nSEIS MORTOS', 800, 300, { size: 70, color: '#120f0b', lh: 1.1, shadow: 'rgba(0,0,0,0.25)' });
+    meioTom(g, await foto('acidente'), 300, 400, 620, 400, 7);
+    txt(g, 'O Regional 4413 fora da linha na Curva da Senhora.', 610, 828, { size: 20 });
+    linhasTexto(g, 950, 410, 360, 420);
+    g.restore();
+  },
+  async img_banco_sinal_saimao(g) {
+    cover(g, await foto('banco'), W, H, 0.5, 0.45, 2.2);
+    const cx = 760, cy = 420, r = 230;
+    risco(g, circulo(cx, cy, r), { w: 4 });
+    risco(g, estrela(cx, cy, r * 0.96), { w: 4 });
+    txt(g, 'A.Q.', 1150, 640, { font: 'Marker', size: 120, color: 'rgba(235,220,190,0.85)', rot: -0.08, shadow: 'rgba(20,12,5,0.7)' });
+  },
+  async img_grafito_signo(g) {
+    cover(g, await foto('parede'), W, H, 0.3, 0.5);
+    g.fillStyle = 'rgba(0,0,0,0.25)'; g.fillRect(0, 0, W, H);
+    txt(g, 'DENTRO DO SIGNO\nNINGUÉM TE TOCA', 760, 360, { font: 'Marker', size: 120, color: 'rgba(18,16,14,0.9)', rot: -0.04, lh: 1.05 });
+    g.strokeStyle = 'rgba(18,16,14,0.85)'; g.lineWidth = 9; g.lineJoin = 'round';
+    g.beginPath(); estrela(1280, 690, 120).forEach(([x, y], i) => (i ? g.lineTo(x + (rnd() - 0.5) * 12, y + (rnd() - 0.5) * 12) : g.moveTo(x, y))); g.stroke();
+  },
+  async img_grafito_cara(g) {
+    cover(g, await foto('parede'), W, H, 0.8, 0.4, 1.25);
+    g.fillStyle = 'rgba(0,0,0,0.25)'; g.fillRect(0, 0, W, H);
+    txt(g, 'NÃO OLHES PARA A CARA\nDE QUEM DORME', 640, 250, { font: 'Marker', size: 84, color: 'rgba(20,18,16,0.9)', rot: 0.03 });
+    risco(g, circulo(1180, 560, 170, 48).map(([x, y]) => [x, 560 + (y - 560) * 1.3]), { w: 5, cor: 'rgba(230,226,214,0.85)' });
+  },
+  async img_relogio_2359(g) {
+    const rel = await foto('relogio');
+    g.fillStyle = '#2a2620'; g.fillRect(0, 0, W, H);
+    const s = H / rel.height, cx = 800, cy = 450, r = 300;
+    g.drawImage(rel, cx - (rel.width * s) / 2, 0, rel.width * s, H);
+    g.fillStyle = 'rgba(232,224,200,0.96)'; g.beginPath(); g.arc(cx, cy, r * 0.62, 0, 7); g.fill();
+    g.strokeStyle = '#141210';
+    const hand = (a, l, w) => { g.lineWidth = w; g.beginPath(); g.moveTo(cx - Math.sin(a) * r * 0.1, cy + Math.cos(a) * r * 0.1); g.lineTo(cx + Math.sin(a) * r * l, cy - Math.cos(a) * r * l); g.stroke(); };
+    hand(((11 + 59 / 60) / 12) * 6.283, 0.5, 18); hand((59 / 60) * 6.283, 0.78, 10);
+    g.fillStyle = '#141210'; g.beginPath(); g.arc(cx, cy, 16, 0, 7); g.fill();
+    g.strokeStyle = 'rgba(255,255,255,0.55)'; g.lineWidth = 2; // vidro rachado
+    for (let k = 0; k < 9; k++) { let x = cx + 90, y = cy - 120, a = rnd() * 6.283; g.beginPath(); g.moveTo(x, y); for (let s = 0; s < 6; s++) { a += (rnd() - 0.5) * 0.8; x += Math.cos(a) * 45; y += Math.sin(a) * 45; g.lineTo(x, y); } g.stroke(); }
+  },
+  async img_horario(g) {
+    cover(g, await foto('papel'), W, H);
+    g.fillStyle = 'rgba(0,0,0,0.4)'; g.fillRect(0, 0, W, H);
+    papel(g, 300, 60, 1000, 780, { tone: [222, 220, 206], dirt: 0.7 });
+    g.fillStyle = '#1d2c55'; g.fillRect(300, 60, 1000, 110);
+    txt(g, 'HORÁRIO', 800, 117, { size: 72, color: '#e8e6dc' });
+    txt(g, 'Regional 4413', 800, 300, { size: 80 });
+    txt(g, '23:59', 800, 430, { size: 150 });
+    txt(g, 'Destino:', 620, 600, { size: 64 });
+    g.fillStyle = '#111'; g.fillRect(780, 630, 380, 5);
+    for (const [x, y] of [[330, 90], [1270, 820], [1260, 100], [340, 810]]) { g.fillStyle = 'rgba(30,60,40,0.55)'; for (let i = 0; i < 40; i++) { g.beginPath(); g.arc(x + (rnd() - 0.5) * 120, y + (rnd() - 0.5) * 100, 4 + rnd() * 22, 0, 7); g.fill(); } }
+  },
+  async img_pagina_caixote(g) {
+    cover(g, await foto('caixote'), W, H);
+    g.fillStyle = 'rgba(0,0,0,0.3)'; g.fillRect(0, 0, W, H);
+    papel(g, 420, 190, 820, 560, { tone: [220, 214, 196], rot: 0.07 });
+    g.save(); g.translate(830, 470); g.rotate(0.07);
+    g.strokeStyle = 'rgba(70,90,140,0.5)'; g.lineWidth = 2; for (let y = -230; y < 260; y += 38) { g.beginPath(); g.moveTo(-390, y); g.lineTo(390, y); g.stroke(); }
+    g.restore();
+    txt(g, 'A luz vai à frente,\nnão na mão.', 830, 470, { font: 'Mao', size: 92, color: '#1b1a24', rot: 0.07, lh: 1.25 });
+  },
+  async img_poca_reflexo(g) {
+    cover(g, await foto('poca'), W, H);
+    const gr = g.createLinearGradient(0, 0, 420, 0);
+    gr.addColorStop(0, 'rgba(0,0,0,0.85)'); gr.addColorStop(1, 'rgba(0,0,0,0)');
+    g.fillStyle = gr; g.fillRect(0, 430, 420, 300); // a cabine: escura e vazia
+  },
+  async img_gaveta(g) {
+    cover(g, await foto('gaveta'), W, H);
+    g.fillStyle = 'rgba(0,0,0,0.25)'; g.fillRect(0, 0, W, H);
+    colar(g, await foto('chave'), 820, 380, 520, 330, -0.35, 0.3);
+    g.save(); g.translate(560, 560); g.rotate(0.2); g.fillStyle = '#ecebe3'; g.fillRect(-150, -18, 300, 36); g.fillStyle = 'rgba(0,0,0,0.25)'; g.fillRect(-150, 10, 300, 8); g.restore();
+    for (let i = 0; i < 3; i++) { g.save(); g.translate(700 + i * 120, 330 + i * 30); g.rotate(-0.2 + i * 0.15); papel(g, -90, -45, 180, 90, { tone: [200, 190, 160], dirt: 0.2 }); txt(g, 'CP 4413', 0, 0, { size: 22 }); g.restore(); }
+  },
+  async img_calendario_1983(g) {
+    cover(g, await foto('parede_ferrugem'), W, H, 0.5, 0.5, 1.2);
+    g.fillStyle = 'rgba(0,0,0,0.35)'; g.fillRect(0, 0, W, H);
+    papel(g, 430, 50, 740, 820, { tone: [222, 214, 192] });
+    g.fillStyle = '#8a2a20'; g.fillRect(430, 50, 740, 130);
+    txt(g, '1983', 800, 115, { size: 84, color: '#f0e8d8' });
+    txt(g, 'NOVEMBRO', 800, 225, { size: 56 });
+    const dias = ['S', 'T', 'Q', 'Q', 'S', 'S', 'D'];
+    dias.forEach((d, i) => txt(g, d, 500 + i * 100, 300, { size: 36, color: i === 6 ? '#8a2a20' : '#222' }));
+    for (let n = 1; n <= 30; n++) { const c = (n + 0) % 7, r = Math.floor((n + 0) / 7); txt(g, String(n), 500 + c * 100, 380 + r * 95, { size: 46, color: c === 6 ? '#8a2a20' : '#222' }); }
+    const n = 14, c = n % 7, r = Math.floor(n / 7), x = 500 + c * 100, y = 380 + r * 95;
+    g.strokeStyle = 'rgba(170,20,15,0.9)'; g.lineWidth = 7;
+    for (let k = 0; k < 9; k++) { g.beginPath(); g.moveTo(x - 50 + rnd() * 10, y - 40 + rnd() * 10); g.lineTo(x + 45 - rnd() * 10, y + 40 - rnd() * 10); g.stroke(); g.beginPath(); g.moveTo(x + 45, y - 40); g.lineTo(x - 45, y + 40); g.stroke(); }
+    g.fillStyle = 'rgba(10,8,6,0.9)'; g.beginPath(); g.moveTo(x - 20, y - 15); g.lineTo(x + 25, y - 5); g.lineTo(x + 10, y + 25); g.lineTo(x - 25, y + 15); g.fill(); // rasgado
+  },
+  async img_cofre(g) {
+    cover(g, await foto('cofre'), W, H);
+    txt(g, 'ELA ABRE COM O DIA\nEM QUE EU MORRI', 800, 700, { font: 'Marker', size: 66, color: 'rgba(225,215,190,0.85)', rot: -0.03, shadow: 'rgba(10,6,2,0.8)' });
+  },
+  async img_livro_servico(g) {
+    cover(g, await foto('livro'), W, H);
+    g.fillStyle = 'rgba(0,0,0,0.3)'; g.fillRect(0, 0, W, H);
+    papel(g, 840, 90, 620, 740, { tone: [214, 204, 176] });
+    for (let i = 0; i < 2; i++) { g.fillStyle = '#c8bb98'; g.beginPath(); g.moveTo(800 + i * 18, 100); for (let y = 100; y < 830; y += 30) g.lineTo(800 + i * 18 + 10 + rnd() * 22, y); g.lineTo(800 + i * 18, 830); g.fill(); }
+    g.strokeStyle = 'rgba(70,90,140,0.45)'; g.lineWidth = 2; for (let y = 160; y < 820; y += 46) { g.beginPath(); g.moveTo(870, y); g.lineTo(1440, y); g.stroke(); }
+    txt(g, 'Perdoem-me.\nNão aguento mais\nconduzir.', 1150, 420, { font: 'Mao', size: 74, color: '#18161f', lh: 1.35 });
+  },
+  async img_fotografia_abilio(g) {
+    g.fillStyle = '#0c0b09'; g.fillRect(0, 0, W, H);
+    papel(g, 330, 70, 940, 760, { tone: [230, 224, 206], rot: -0.04, dirt: 0.3 });
+    g.save(); g.translate(800, 450); g.rotate(-0.04);
+    const loco = await foto('locomotiva');
+    g.save(); g.beginPath(); g.rect(-420, -330, 840, 600); g.clip(); cover(g, loco, 840, 600); g.restore();
+    g.save(); g.translate(-420, -330); cover(g, loco, 840, 600); g.restore();
+    g.fillStyle = 'rgba(160,120,60,0.25)'; g.fillRect(-420, -330, 840, 600);
+    silhueta(g, -120, -40, 240, 310, 'rgba(20,16,12,0.92)');
+    g.restore();
+  },
+  async img_cartao_maquinista(g) {
+    cover(g, await foto('papel'), W, H);
+    g.fillStyle = 'rgba(0,0,0,0.5)'; g.fillRect(0, 0, W, H);
+    papel(g, 250, 170, 1100, 600, { tone: [216, 212, 196], rot: 0.02, dirt: 0.6 });
+    g.save(); g.translate(800, 470); g.rotate(0.02);
+    g.fillStyle = '#26324a'; g.fillRect(-550, -300, 1100, 90);
+    txt(g, 'CARTÃO DE IDENTIFICAÇÃO · PESSOAL DE TRACÇÃO', 0, -255, { size: 34, color: '#e8e4d8' });
+    g.fillStyle = '#9a9888'; g.fillRect(-500, -170, 300, 380); silhueta(g, -500, -170, 300, 380, '#1c1a16');
+    txt(g, 'Abílio Queirós', 170, -90, { size: 62 });
+    txt(g, 'Maquinista de 1.ª', 170, 10, { size: 50 });
+    txt(g, 'Escala: Regional 4413', 170, 100, { size: 46 });
+    g.fillStyle = 'rgba(255,255,255,0.12)'; g.fillRect(-550, -300, 1100, 120); // plástico
+    g.restore();
+  },
+  async img_telefone(g) {
+    const t = await foto('telefone');
+    cover(g, t, W, H);
+    const tb = await fotoBorrada('telefone', 14); g.save(); g.globalAlpha = 0.4; g.translate(28, -14); cover(g, tb, W, H); g.restore();
+    for (let i = 0; i < 400; i++) { g.fillStyle = `rgba(230,230,220,${rnd() * 0.25})`; g.fillRect(rnd() * W, rnd() * H, 2, 2); }
+  },
+  async img_tv_1(g) { await tv(g, async (sg, w, h) => { cover(sg, await foto('acidente'), w, h); }, 'DESCARRILAMENTO NA ERMIDA'); },
+  async img_tv_2(g) { await tv(g, async (sg, w, h) => { cover(sg, await foto('plataforma'), w, h); const f = await foto('fita'); sg.globalAlpha = 0.85; sg.drawImage(f, 0, h * 0.55, w, h * 0.25); sg.globalAlpha = 1; }, 'HOMEM ENCONTRADO MORTO NA ERMIDA'); },
+  async img_tv_3(g) {
+    await tv(g, async (sg, w, h) => {
+      sg.fillStyle = '#222'; sg.fillRect(0, 0, w, h);
+      sg.fillStyle = '#8a8a80'; sg.fillRect(w * 0.33, h * 0.1, w * 0.34, h * 0.62); silhueta(sg, w * 0.33, h * 0.1, w * 0.34, h * 0.62, '#202020');
+      estatica(sg, 0, 0, w, h, 0.45);
+    }, 'DESAPARECIDO: NUNO FERREIRA, 24 ANOS');
+  },
+  async img_jornal_lista(g) {
+    g.save(); cover(g, await fotoBorrada('jornal', 10), W, H, 0.5, 0.5, 1.3); g.restore();
+    g.fillStyle = 'rgba(0,0,0,0.4)'; g.fillRect(0, 0, W, H);
+    papel(g, 150, 60, 1300, 790, { rot: 0.015 });
+    txt(g, 'AS VÍTIMAS DA CURVA DA SENHORA', 800, 140, { size: 60 });
+    const nomes = ['Maria do Céu Lopes', 'Joaquim Ventura', 'Rita Ventura', 'Padre Armindo Sá', 'Fernando Gil', 'Laura Pinto'];
+    nomes.forEach((n, i) => {
+      const x = 230 + (i % 3) * 400, y = 210 + Math.floor(i / 3) * 310;
+      g.fillStyle = '#9b958a'; g.fillRect(x, y, 200, 240); silhueta(g, x, y, 200, 240, '#26221c');
+      txt(g, n, x + 100 + 90, y + 270, { size: 30 });
+      txt(g, `lugar ${[4, 9, 10, 13, 15, 21][i]}`, x + 300, y + 120, { size: 26, color: '#444' });
+    });
+  },
+  async img_espelho_wc(g) {
+    cover(g, await foto('espelho'), W, H);
+    g.fillStyle = 'rgba(200,210,205,0.25)'; g.fillRect(0, 0, W, H); // vapor
+    g.fillStyle = 'rgba(20,20,20,0.6)'; g.beginPath(); g.ellipse(820, 470, 170, 230, 0, 0, 7); g.fill(); // o reflexo: só uma mancha
+    txt(g, 'QUEM RECUSA\nPERDE O ROSTO', 800, 400, { font: 'Mao', size: 120, color: 'rgba(10,14,12,0.75)', rot: -0.05, lh: 1.1 });
+    for (let i = 0; i < 14; i++) { g.fillStyle = 'rgba(10,14,12,0.5)'; g.fillRect(560 + rnd() * 520, 470, 4, 60 + rnd() * 160); }
+  },
+  async img_mala(g) {
+    cover(g, await foto('mala'), W, H);
+    for (let i = 0; i < 5; i++) caixaFosforos(g, 520 + i * 150, 560 + (i % 2) * 60, -0.35 + i * 0.2);
+  },
+  async img_mapa_linha(g) {
+    cover(g, await foto('placa'), W, H);
+    g.fillStyle = 'rgba(0,0,0,0.25)'; g.fillRect(0, 0, W, H);
+    g.fillStyle = 'rgba(30,40,50,0.85)'; g.fillRect(100, 330, 1400, 240);
+    g.strokeStyle = '#d8d6cc'; g.lineWidth = 8; g.beginPath(); g.moveTo(180, 470); g.lineTo(1420, 470); g.stroke();
+    [[180, 'ERMIDA'], [560, '▒▒▒▒▒▒▒▒'], [980, 'CURVA DA SENHORA'], [1420, 'VILA FRIA']].forEach(([x, n]) => { g.fillStyle = '#d8d6cc'; g.beginPath(); g.arc(x, 470, 18, 0, 7); g.fill(); txt(g, n, x, 400, { size: 40, color: '#e6e4da' }); });
+    g.strokeStyle = 'rgba(200,190,170,0.9)'; g.lineWidth = 3; for (let k = 0; k < 40; k++) { g.beginPath(); g.moveTo(450 + rnd() * 220, 380 + rnd() * 40); g.lineTo(450 + rnd() * 220, 380 + rnd() * 40); g.stroke(); } // nome raspado
+  },
+  async img_mapa_decalque(g) {
+    g.fillStyle = '#16181a'; g.fillRect(0, 0, W, H);
+    papel(g, 120, 160, 1360, 580, { tone: [196, 192, 180], dirt: 0.4 });
+    g.fillStyle = 'rgba(40,40,44,0.75)'; for (let i = 0; i < 2600; i++) g.fillRect(140 + rnd() * 1320, 180 + rnd() * 540, 6 + rnd() * 26, 2 + rnd() * 3);
+    txt(g, 'ALVORADA', 800, 450, { font: 'Marker', size: 210, color: 'rgba(225,224,215,0.95)' });
+  },
+  async img_lanterna(g) {
+    cover(g, await foto('lanterna'), W, H);
+    const j = await fotoBorrada('jornal', 10);
+    for (let i = 0; i < 5; i++) { g.save(); g.translate(700 + rnd() * 200, 330 + i * 70); g.rotate((rnd() - 0.5) * 0.6); g.globalAlpha = 0.85; g.drawImage(j, rnd() * j.width * 0.5, rnd() * j.height * 0.5, j.width * 0.3, j.height * 0.06, -140, -18, 280, 36); g.restore(); }
+    for (let i = 0; i < 4; i++) dedada(g, 650 + rnd() * 300, 380 + rnd() * 300, 30 + rnd() * 20);
+  },
+  async img_gancho_farol(g) {
+    cover(g, await foto('via_nevoeiro'), W, H);
+    g.strokeStyle = '#100e0c'; g.lineWidth = 38; g.lineCap = 'round';
+    g.beginPath(); g.moveTo(800, -40); g.lineTo(800, 230); g.arc(740, 230, 60, 0, Math.PI * 0.9); g.stroke();
+    g.strokeStyle = 'rgba(160,120,80,0.4)'; g.lineWidth = 6; g.beginPath(); g.moveTo(786, -40); g.lineTo(786, 230); g.stroke();
+  },
+  async img_rolo_destino(g) {
+    g.save(); cover(g, await fotoBorrada('destino', 24), W, H); g.restore();
+    g.fillStyle = 'rgba(6,8,8,0.82)'; g.fillRect(0, 0, W, H);
+    g.fillStyle = 'rgba(40,44,42,0.9)'; g.fillRect(140, 330, 1320, 240);
+    for (let i = 0; i < 8; i++) { g.fillStyle = '#d8d4c4'; g.fillRect(180 + i * 160, 365, 130, 170); g.fillStyle = 'rgba(0,0,0,0.25)'; g.fillRect(180 + i * 160, 450, 130, 6); }
+  },
+  async img_tunel_portas(g) {
+    cover(g, await foto('tunel'), W, H);
+    g.fillStyle = 'rgba(0,0,0,0.35)'; g.fillRect(0, 0, W, H);
+    for (let i = 0; i < 6; i++) vulto(g, 520 + i * 110 + rnd() * 30, 700 - rnd() * 40, 300 + rnd() * 60);
+    g.fillStyle = '#0a0c0b'; g.fillRect(0, 0, 330, H); g.fillRect(1270, 0, 330, H); g.fillRect(0, 0, W, 70);
+    g.fillStyle = 'rgba(120,130,120,0.35)'; g.fillRect(318, 70, 12, H); g.fillRect(1270, 70, 12, H);
+  },
+  async img_sinal_giz(g) {
+    cover(g, await foto('balastro'), W, H);
+    const cx = 800, cy = 450, r = 300;
+    giz(g, circulo(cx, cy, r, 90)); giz(g, estrela(cx, cy, r * 0.97));
+    // botas e pés descalços à volta (vultos)
+    for (let i = 0; i < 9; i++) { const a = (i / 9) * 6.283 + 0.3, x = cx + Math.cos(a) * (r + 140), y = cy + Math.sin(a) * (r + 120); g.save(); g.translate(x, y); g.rotate(a + Math.PI / 2); g.fillStyle = 'rgba(8,8,8,0.9)'; g.beginPath(); g.ellipse(-30, 0, 26, 60, 0, 0, 7); g.ellipse(30, 0, 26, 60, 0, 0, 7); g.fill(); g.restore(); }
+  },
+  async img_morte(g) {
+    cover(g, await foto('maos'), W, H);
+    const j = await fotoBorrada('jornal', 10);
+    for (let i = 0; i < 9; i++) { g.save(); g.translate(rnd() * W, rnd() * H); g.rotate(rnd() * 6); g.globalAlpha = 0.8; g.drawImage(j, rnd() * j.width * 0.6, rnd() * j.height * 0.6, j.width * 0.3, j.height * 0.08, -220, -30, 440, 60); g.restore(); }
+    g.save(); g.globalAlpha = 0.95; g.beginPath(); g.rect(420, 120, 760, 680); g.clip(); cover(g, j, W, H, 0.5, 0.5, 1.6); g.restore();
+    // a forma de uma cara a empurrar o papel por trás
+    const gr = g.createRadialGradient(780, 430, 40, 800, 450, 300);
+    gr.addColorStop(0, 'rgba(255,255,250,0.35)'); gr.addColorStop(0.6, 'rgba(0,0,0,0.0)'); gr.addColorStop(1, 'rgba(0,0,0,0.55)');
+    g.fillStyle = gr; g.fillRect(420, 120, 760, 680);
+    for (const [x, y, s] of [[720, 400, 40], [880, 400, 40], [800, 600, 70]]) { g.fillStyle = 'rgba(0,0,0,0.16)'; g.beginPath(); g.ellipse(x, y, s, s * 0.5, 0, 0, 7); g.fill(); }
+  },
+  async img_final_maquinista(g) {
+    cover(g, await foto('via_nevoeiro'), W, H, 0.5, 0.6);
+    vulto(g, 1020, 560, 62, 'rgba(10,10,10,0.9)');
+    g.fillStyle = '#080908'; g.fillRect(0, 0, W, 120); g.fillRect(0, 760, W, 140); g.fillRect(0, 0, 150, H); g.fillRect(1450, 0, 150, H); g.fillRect(770, 120, 60, 640); // moldura da cabine
+    g.fillStyle = 'rgba(160,170,160,0.25)'; g.fillRect(150, 118, 620, 6); g.fillRect(830, 118, 620, 6);
+    colar(g, await foto('lanterna'), 180, 380, 420, 520, 0.05, 0.22);
+  },
+  async img_final_fora(g) {
+    cover(g, await foto('tunel_figura'), W, H);
+  },
+  async img_final_alvorada_2(g) {
+    cover(g, await foto('amanhecer'), W, H);
+    colar(g, await foto('banco_alvorada'), 140, 470, 760, 420, 0, 0.18);
+    colar(g, await foto('lanterna'), 1120, 560, 220, 270, 0, 0.2);
+  },
+  async img_titulo(g) { cover(g, await foto('farois'), W, H); },
+};
+
+async function tv(g, ecra, rotulo) {
+  cover(g, await foto('tv'), W, H);
+  const s = ESCOLHA.tv_ecra || { x: 520, y: 260, w: 560, h: 400 };
+  const c = createCanvas(s.w, s.h);
+  const cg = c.getContext('2d');
+  const gg = g;
+  await ecra(cg, s.w, s.h);
+  cg.fillStyle = 'rgba(0,0,0,0.6)'; cg.fillRect(0, s.h * 0.78, s.w, s.h * 0.16);
+  txt(cg, rotulo, s.w / 2, s.h * 0.86, { font: 'VT', size: Math.round(s.h * 0.09), color: '#f2f0e0' });
+  linhasVarrimento(cg, 0, 0, s.w, s.h);
+  const vg = cg.createRadialGradient(s.w / 2, s.h / 2, s.w * 0.2, s.w / 2, s.h / 2, s.w * 0.7);
+  vg.addColorStop(0, 'rgba(255,255,255,0.08)'); vg.addColorStop(1, 'rgba(0,0,0,0.6)');
+  cg.fillStyle = vg; cg.fillRect(0, 0, s.w, s.h);
+  gg.save(); gg.beginPath(); gg.roundRect(s.x, s.y, s.w, s.h, 30); gg.clip(); gg.drawImage(c, s.x, s.y); gg.restore();
+}
+
+// ---------- executar ----------
+const pedidos = process.argv.slice(2);
+const ids = pedidos.length ? pedidos : Object.keys(M);
+for (const id of ids) {
+  if (!M[id]) { console.log('desconhecido:', id); continue; }
+  atual = id; seed = [...id].reduce((a, c) => a + c.charCodeAt(0) * 31, 7);
+  const c = createCanvas(W, H);
+  let g = c.getContext('2d');
+  g.fillStyle = '#000'; g.fillRect(0, 0, W, H);
+  try {
+    await M[id](g);
+    filtro(g, W, H, { seed });
+    writeFileSync(OUT + id + '.png', c.toBuffer('image/png'));
+    console.log('ok', id);
+  } catch (e) { console.log('ERRO', id, e.message); }
+}
+// créditos das fotografias usadas
+const cred = existsSync(OUT + 'usadas.json') ? JSON.parse(readFileSync(OUT + 'usadas.json', 'utf8')) : {};
+for (const [id, tags] of usadas) cred[id] = [...tags];
+writeFileSync(OUT + 'usadas.json', JSON.stringify(cred, null, 1));

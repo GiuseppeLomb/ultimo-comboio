@@ -38,13 +38,14 @@ function loadImg(src) {
 export async function filteredImage(id, opts = {}) {
   const key = id + '|' + (opts.gore || 0);
   if (cache.has(key)) return cache.get(key);
-  const portrait = id.startsWith('ret_');
-  const W = portrait ? 320 : 480, H = portrait ? 400 : 270;
+  if (!manifest) await loadImageManifest();
+  const im = manifest.has(id) ? await loadImg('assets/imagens/' + id + '.png') : null;
+  // proporção da imagem real (as referências podem vir em 16:9 mesmo sendo retratos); placeholder pelo id
+  const portrait = im ? im.height > im.width : id.startsWith('ret_');
+  const W = portrait ? 640 : 960, H = portrait ? 800 : 540;
   const c = document.createElement('canvas');
   c.width = W; c.height = H;
   const g = c.getContext('2d', { willReadFrequently: true });
-  if (!manifest) await loadImageManifest();
-  const im = manifest.has(id) ? await loadImg('assets/imagens/' + id + '.png') : null;
   if (im) {
     const s = Math.max(W / im.width, H / im.height);
     const dw = im.width * s, dh = im.height * s;
@@ -69,7 +70,9 @@ export async function filteredImage(id, opts = {}) {
   for (let y = 0; y < H; y++)
     for (let x = 0; x < W; x++) {
       const i = (y * W + x) * 4;
-      let [r, gg, b] = gradeRGB((px[i] / 255) * dark, (px[i + 1] / 255) * dark, (px[i + 2] / 255) * dark);
+      // as imagens reais já vêm filtradas (tools/filtro_imagens.mjs): só 15 bits + Bayer; o placeholder leva a gradação
+      let r = (px[i] / 255) * dark, gg = (px[i + 1] / 255) * dark, b = (px[i + 2] / 255) * dark;
+      if (!im) [r, gg, b] = gradeRGB(r, gg, b);
       const t = (BAYER[(y & 3) * 4 + (x & 3)] / 16 - 0.5) / 31;
       px[i] = Math.round(Math.min(1, Math.max(0, r + t)) * 31) * 8.226;
       px[i + 1] = Math.round(Math.min(1, Math.max(0, gg + t)) * 31) * 8.226;

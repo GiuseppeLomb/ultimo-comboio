@@ -1,0 +1,34 @@
+jornal|old newspaper page
+acidente|train wreck
+banco|weathered wooden bench planks
+parede|old plaster wall
+relogio|railway station clock
+papel|old paper texture
+caixote|rusty trash can
+amarrotado|crumpled paper
+poca|puddle reflection night
+gaveta|open wooden drawer
+chave|antique key
+cofre|antique safe
+livro|old ledger handwriting
+locomotiva|diesel locomotive
+telefone|black rotary telephone
+tv|crt television
+plataforma|empty railway platform bench
+fita|police tape
+espelho|fogged mirror
+mala|old suitcase
+fosforos|matchbox
+placa|metal plate rusty
+lanterna|railway lantern
+via_nevoeiro|railway track fog
+destino|train destination sign
+tunel|railway tunnel
+porta|train door
+balastro|railway sleepers ballast
+maos|hands dark
+cabine|train cab window
+tunel_saida|tunnel exit light
+amanhecer|railway platform fog morning
+farois|train headlights night
+estacao|small railway station night

@@ -11,7 +11,7 @@ Depois de pôr imagens em `assets/imagens/<id>.png`: `node tools/listar-imagens.
 | 1 Prova de estilo | feita e aprovada |
 | 1b Correções do GUIÃO §1 | feita e aprovada |
 | 1c Correções pós-1b (retrato, abertura, áudio iOS) | feita |
-| Montagens do IMAGENS.md (33 imagens CC0/PDM) | **a seguir** |
+| Montagens do IMAGENS.md (33 imagens CC0/PDM) | feita |
 | 2 Motor (interação completa, inventário, caderno, fósforos, voltas, morte, gravação, pausa/definições, áudio todo) | por fazer |
 | 3 Comboio | por fazer |
 | 4 Conteúdo V1–V6 | por fazer |
@@ -35,6 +35,16 @@ Depois de pôr imagens em `assets/imagens/<id>.png`: `node tools/listar-imagens.
 - **Abertura**: placa de estrada "ERMIDA → APEADEIRO 1 km" no primeiro plano (tinta refletora), luar do lado da câmara; plano de frente afastado (8,6 m) e em contraluz (cara na sombra); grua baixa por trás com o Nuno no terço de baixo; letreiro ERMIDA da plataforma refletor e candeeiro 1 mais perto da entrada.
 - **Áudio no iPhone**: comparados *oggmented* (MIT, mas parado desde 2022, descodifica Vorbis em WASM no fio principal — lento para 8 MB e mais código a carregar em todos os aparelhos) e cópias **.m4a (AAC)** geradas com ffmpeg (descodificação nativa do Safari). Escolhido **.m4a**: `tools/converter-audio.mjs` (ffmpeg via `ffmpeg-static`, só como ferramenta; os .ogg ficam). O motor escolhe com `canPlayType` e, se um .ogg falhar a descodificar, passa a .m4a. Testado: em Edge com `?audio=m4a` os 217 ficheiros descodificam, o loop `tema_fundo` mede 17,454 s (sem atraso do codificador, loops sem emenda). Emulação iPhone (WebKit do Playwright): o jogo corre sem erros e escolhe .m4a; esse WebKit para Windows não tem Web Audio, por isso **falta confirmar o som num iPhone real**. Lembrete iOS: o interruptor de silêncio do iPhone cala o Web Audio.
 - `?audio=m4a` ou `?audio=ogg` força o formato (testes).
+
+## Montagens do IMAGENS.md
+- **33 imagens montadas** (1600×900 PNG, ~400 KB cada) + as 3 referências aprovadas copiadas para os ids `ret_abilio_jornais`, `img_cabine_vazia`, `ret_alma_maria`. Faltam só as 12 do Higgsfield (placeholder até chegarem).
+- Fotografias só **CC0/PDM** do Openverse (API sem chave), nenhuma pessoa reconhecível (só mãos, vultos e silhuetas). Créditos em `assets/imagens/CREDITOS_IMAGENS.md`. Originais em `assets/imagens/_fontes/` (fora do git).
+- Ferramentas (Node + `@napi-rs/canvas`, MIT, só para desenvolvimento: `npm install`):
+  - `tools/openverse.mjs procurar "<termos>" <etiqueta>` / `obter <etiqueta> <n>`; `tools/folhas.mjs` faz folhas de contacto para escolher; escolhas em `tools/escolha.json`.
+  - `tools/filtro_imagens.mjs`: pretos esmagados (ponto preto 12%, gama 1,15), níveis automáticos, paleta verde-azulada do jogo, só luzes fortes ficam âmbar, 6 níveis com Bayer 4×4, grão, vinheta, mediana 3 px.
+  - `tools/montagens.mjs [ids]`: compõe cada imagem (texto com Special Elite, Permanent Marker, Nothing You Could Do e VT323 — Apache 2.0/OFL, em `fonts/`) e aplica o filtro; `tools/creditos-imagens.mjs` gera os créditos; `tools/listar-imagens.mjs` atualiza `existentes.json`.
+- Quando chegarem `face_abilio_novo.png`, `face_nuno.png` e `vitimas_1983.png`: trocar as silhuetas em `img_fotografia_abilio`, `img_cartao_maquinista`, `img_tv_3` e `img_jornal_lista` (função `silhueta` em `tools/montagens.mjs`) e correr de novo.
+- No jogo, as imagens reais já não levam a gradação outra vez (só 15 bits + Bayer); a proporção vem da própria imagem (as referências 16:9 aparecem inteiras).
 
 ## Decisões
 - **Personagens: Quaternius** (pacote "Ultimate Animated Characters", 2022, via Poly Pizza, cada página diz "Public Domain (CC0)"). Comparação: *KayKit* (CC0, mas cabeçudos de fantasia, tom errado); *Kenney Animated Characters* (CC0, peles UV fáceis de pintar, mas só idle/salto/corrida, sem andar, e só FBX). Quaternius: adultos com proporções normais, mesmo esqueleto (62 ossos) e 24 animações partilhadas entre todos os modelos (homem de fato, mulher, rapaz de capuz, aventureiro) → servem para Nuno, Abílio, as 6 almas e a Inês. Reduzidos de 13–20 mil para ~1 000 vértices com glTF-Transform + meshoptimizer (MIT), animações só no `base_anim.glb`. Licença registada em `assets/modelos/LICENCA.md` e no README.
