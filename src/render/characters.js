@@ -23,7 +23,7 @@ function newspaperFace(M) {
 }
 
 export function makeNuno(lib, M) {
-  const a = new Actor(lib, 'casual', PALETTES.nuno, 1.76);
+  const a = new Actor(lib, 'business', PALETTES.nuno, 1.76);
   // isqueiro prateado e chama na mão direita
   const lb = new Builder();
   lb.box(M.key, 0.035, 0.055, 0.016, { m: T(0, 0, 0) });

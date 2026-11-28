@@ -171,7 +171,7 @@ body:not(.ready) .screen button { visibility: hidden; }
 
 /* Debug */
 #debug {
-  position: fixed; left: 8px; bottom: 8px; z-index: 10; background: rgba(0, 0, 0, .75); padding: 8px 10px;
+  position: fixed; left: 8px; top: 52px; z-index: 10; max-width: min(60vw, 360px); background: rgba(0, 0, 0, .75); padding: 8px 10px;
   font-size: 16px; display: flex; flex-direction: column; gap: 4px; min-width: 210px; border: 1px solid #333;
 }
 #debug label { cursor: pointer; }

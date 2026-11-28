@@ -22,7 +22,8 @@ export function gradeRGB(r, g, b) {
   const l = 0.299 * r + 0.587 * g + 0.114 * b, s = (1 - l) * (1 - l);
   r += s * k.shadow[0]; g += s * k.shadow[1]; b += s * k.shadow[2];
   r = (r - 0.5) * k.contrast + 0.5; g = (g - 0.5) * k.contrast + 0.5; b = (b - 0.5) * k.contrast + 0.5;
-  return [Math.min(1, Math.max(0, r)), Math.min(1, Math.max(0, g)), Math.min(1, Math.max(0, b))];
+  const cl = (v, i) => { v = Math.min(1, Math.max(0, v)); return v * (1 - k.lift[i]) + k.lift[i]; };
+  return [cl(r, 0), cl(g, 1), cl(b, 2)];
 }
 
 function loadImg(src) {

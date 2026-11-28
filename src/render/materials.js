@@ -5,7 +5,7 @@ export function makeMaterials(T) {
   const D = THREE.DoubleSide;
   const M = {
     concrete: ps1Mat({ map: T.concrete }),
-    coping: ps1Mat({ map: T.coping }),
+    coping: ps1Mat({ map: T.coping, emissive: 0x161c16 }),
     platFace: ps1Mat({ map: T.platFace }),
     gravel: ps1Mat({ map: T.gravel }),
     sleeper: ps1Mat({ map: T.sleeper }),

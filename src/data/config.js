@@ -9,8 +9,8 @@ export const CONFIG = {
   soul: { stepMin: 0.18, stepMax: 0.45, stepLen: [0.22, 0.42], touch: 0.6, litThreshold: 0.45 },
   world: {
     fog: [0.1, 0.122, 0.11],
-    ambient: [0.13, 0.14, 0.145],
+    ambient: [0.15, 0.162, 0.168],
     moonDir: [-0.35, 0.85, 0.4],
-    moon: [0.09, 0.105, 0.115],
+    moon: [0.12, 0.142, 0.155],
   },
 };

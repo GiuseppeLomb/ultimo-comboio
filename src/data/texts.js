@@ -2,7 +2,7 @@
 export const TXT = {
   warning: 'Contém violência gráfica e sustos.',
   title: 'ÚLTIMO COMBOIO',
-  phase: 'Versão de teste · fase 1b',
+  phase: 'Versão de teste · fase 2',
   enter: 'Entrar',
   skip: 'Saltar',
   intro: ['23:56.', 'Perdeste o último autocarro.', 'O último comboio sai da Ermida às 23:59.'],

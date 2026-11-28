@@ -25,7 +25,7 @@ float bayer4(vec2 a){ return bayer2(0.5 * a) * 0.25 + bayer2(a); }
 `;
 
 // Gradação comum ao 3D e às imagens (verde-azulado, pretos esmagados). Igual a gradeRGB() em src/ui/imagefx.js.
-export const GRADE_K = { crush: 0.035, tint: [0.84, 0.99, 0.96], shadow: [-0.012, 0.018, 0.024], contrast: 1.1 };
+export const GRADE_K = { lift: [0.012, 0.02, 0.022], crush: 0.035, tint: [0.84, 0.99, 0.96], shadow: [-0.012, 0.018, 0.024], contrast: 1.1 };
 const GRADE = /* glsl */ `
 vec3 grade(vec3 c) {
   c = max(c - ${GRADE_K.crush}, 0.0) / ${(1 - GRADE_K.crush).toFixed(3)};
@@ -33,7 +33,8 @@ vec3 grade(vec3 c) {
   float l = dot(c, vec3(0.299, 0.587, 0.114));
   c += (1.0 - l) * (1.0 - l) * vec3(${GRADE_K.shadow.join(', ')});
   c = (c - 0.5) * ${GRADE_K.contrast} + 0.5;
-  return clamp(c, 0.0, 1.0);
+  c = clamp(c, 0.0, 1.0);
+  return c * (1.0 - vec3(${GRADE_K.lift.join(', ')})) + vec3(${GRADE_K.lift.join(', ')}); // escuro sim, preto não
 }`;
 
 const VERT = /* glsl */ `
@@ -44,6 +45,7 @@ uniform int uLightCount;
 uniform vec3 uAmbient, uMoonDir, uMoonCol;
 uniform float uFogNear, uFogFar, uUnlit, uWrap;
 uniform vec2 uSnap, uScroll;
+uniform vec3 uRim;
 varying vec3 vLight;
 varying vec2 vUvA;
 varying float vW;
@@ -72,6 +74,9 @@ void main() {
   #ifdef USE_COLOR
   L *= color;
   #endif
+  // contorno subtil (luar a recortar a figura): lê-se sempre, mesmo no escuro
+  float rim = 1.0 - max(dot(n, normalize(cameraPosition - wp.xyz)), 0.0);
+  L += uRim * rim * rim;
   vLight = L;
   vec4 mv = viewMatrix * wp;
   vec4 cp = projectionMatrix * mv;
@@ -126,6 +131,7 @@ export function ps1Mat(opts = {}) {
       uUnlit: { value: opts.unlit ? 1 : 0 },
       uWrap: { value: opts.wrap ?? 0.3 },
       uScroll: { value: new THREE.Vector2() },
+      uRim: { value: new THREE.Vector3(...(opts.rim || [0, 0, 0])) },
       uFogMode: { value: opts.fogMode ?? (opts.additive ? 1 : 0) },
       uBlend: { value: blend ? 1 : 0 },
     },

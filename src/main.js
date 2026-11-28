@@ -264,6 +264,9 @@ async function boot() {
     if (!meta.tutorialDone) setTimeout(() => startTutorial(), 900);
   }
   enter.addEventListener('click', async () => {
+    enter.blur();
+    if (game.state !== 'start') return;
+    game.state = 'loading';
     await A.start();
     applySettings();
     A.resume();
@@ -275,7 +278,7 @@ async function boot() {
   });
   skipBtn.addEventListener('click', () => { if (game.state === 'intro') { intro.done = true; } });
   window.addEventListener('keydown', (e) => {
-    if (game.state === 'intro' && !skipBtn.hidden && ['Escape', 'Enter', 'Space'].includes(e.code)) intro.done = true;
+    if (game.state === 'intro' && !skipBtn.hidden && ['Escape', 'Enter', 'Space', 'NumpadEnter'].includes(e.code)) { e.preventDefault(); intro.done = true; }
   });
   hud.els.btn.addEventListener('pointerdown', (e) => { e.preventDefault(); input.toggleLighter = true; });
   const busy = () => overlay.open || inventory.open || notebook.open || menu.open;
@@ -670,7 +673,7 @@ async function boot() {
     canvas.classList.toggle('over-obj', !!hoverObj);
     for (const c of clickables) {
       const d = Math.hypot(player.x - c.o.hit[0], player.z - c.o.hit[2]);
-      const want = game.state !== 'play' ? 0 : c.o === hoverObj ? 1 : d < 2.8 ? 0.55 * (1 - d / 2.8) + 0.2 : 0;
+      const want = game.state !== 'play' ? 0 : c.o === hoverObj ? 1 : d < 2.8 ? 0.55 * (1 - d / 2.8) + 0.2 : d < 9 ? 0.13 : 0;
       c.k += (want - c.k) * Math.min(1, dt * 6);
       const pulse = 0.85 + 0.15 * Math.sin(t * 3 + c.o.hit[0]);
       c.gm.uniforms.uColor.value.setRGB(0.32 * c.k * pulse, 0.3 * c.k * pulse, 0.24 * c.k * pulse);

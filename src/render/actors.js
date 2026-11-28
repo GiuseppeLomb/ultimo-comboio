@@ -65,7 +65,7 @@ function matFor(lib, palette, name, key, mesh = '') {
     : low.includes('eye') ? null
     : T.fabric;
   const c = new THREE.Color(s.color[0], s.color[1], s.color[2]);
-  const m = ps1Mat({ map, color: c.getHex(), emissive: s.emissive ?? 0 });
+  const m = ps1Mat({ map, color: c.getHex(), emissive: s.emissive ?? 0, rim: palette._rim });
   lib.mats.set(id, m);
   return m;
 }
@@ -169,14 +169,13 @@ export class Actor {
 // Paletas (cores no espaço do ecrã; o shader multiplica pela textura e pela luz)
 export const PALETTES = {
   nuno: {
-    _id: 'nuno',
-    Purple: [0.44, 0.45, 0.44], // casaco cinzento
-    White: [0.7, 0.68, 0.62],
-    LightBlue: [0.27, 0.33, 0.46], // calças de ganga
-    'Casual_Legs:Skin': { color: [0.27, 0.33, 0.46], fabric: true }, // o modelo tem calções: pernas de ganga
-    'Casual_Feet:Skin': { color: [0.27, 0.33, 0.46], fabric: true },
+    _id: 'nuno', _rim: [0.2, 0.26, 0.27], // como em face_nuno.png
+    Suit: [0.5, 0.5, 0.47], // gabardina cinzenta
+    'Suit_Legs:Suit': { color: [0.26, 0.31, 0.43], fabric: true }, // calças de ganga
+    White: [0.12, 0.12, 0.13], Tie: [0.1, 0.1, 0.11], // camisola escura por baixo
+    Black: [0.16, 0.15, 0.14],
     Skin: [0.96, 0.78, 0.66],
-    Hair: [0.2, 0.15, 0.11], Eyebrows: [0.15, 0.11, 0.08], Eye: [0.05, 0.05, 0.05],
+    Hair: [0.11, 0.085, 0.07], Eyebrows: [0.1, 0.08, 0.06], Eye: [0.05, 0.05, 0.05],
   },
   abilio: {
     _id: 'abilio',
