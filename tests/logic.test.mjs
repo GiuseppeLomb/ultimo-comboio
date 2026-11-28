@@ -206,6 +206,13 @@ test('morte: nova tentativa repõe tudo menos o caderno', () => {
 // ---------- fase 3: comboio ----------
 import { trainState, doorAt, doorUsable, trainNavDef, arrivalShot, frameSolve } from '../src/logic/train.js';
 import { TRAIN } from '../src/data/train.js';
+import { STORY, takeLantern, giveLantern, dropLantern, tickLantern, trainLightK, inOutage, morseOn, MORSE_TEXT, MORSE_CYCLE, hangLanternOk, alvoradaReady, NAMES } from '../src/logic/story.js';
+import { checkSaimao } from '../src/logic/saimao.js';
+import { viewObject as viewO, doAction as doA, useItemOn as useO } from '../src/logic/interact.js';
+import { OBJECTS as OBJS } from '../src/data/objects.js';
+import { TRAIN_OBJECTS, TRAIN_USES } from '../src/data/train_objects.js';
+import { SOULS, soulView } from '../src/data/souls.js';
+import { newRun as nr } from '../src/logic/run.js';
 
 test('comboio: longe na espera, chega e pára na Ermida, abre as portas, parte e viaja', () => {
   const r = newRun();
@@ -275,4 +282,116 @@ test('enquadramento: com o comboio longe recua até caberem os dois; perto não 
   const sA = 4 + far.shift;
   assert.ok(th(4 - sA, 1, far.d) >= base.p - base.f + 0.07 - 1e-6);
   assert.ok(th(-2.6 - sA, 2.4, far.d) <= base.p + base.f - 0.09 + 1e-6);
+});
+
+// ---------- fase 4 ----------
+
+test('lanterna: apitos aos 20, 40 e 60 s; ao terceiro, final 1 (ou 2 se a Inês a segura); pousar pára', () => {
+  const r = nr(); takeLantern(r);
+  let ev = tickLantern(r, 19); assert.equal(ev.length, 0);
+  ev = tickLantern(r, 2); assert.deepEqual(ev, [{ type: 'apito', n: 1 }]);
+  ev = tickLantern(r, 40); assert.equal(ev.filter((e) => e.type === 'apito').length, 2);
+  assert.deepEqual(ev[ev.length - 1], { type: 'final', ending: 1 });
+  const r2 = nr(); takeLantern(r2); tickLantern(r2, 30); giveLantern(r2);
+  ev = tickLantern(r2, 40); assert.equal(ev[ev.length - 1].ending, 2);
+  const r3 = nr(); takeLantern(r3); tickLantern(r3, 30); dropLantern(r3);
+  assert.equal(tickLantern(r3, 60).length, 0);
+});
+
+test('luzes do comboio: V1 estáveis, túnel da V3 às escuras, apagão de 20 s na V5', () => {
+  const ts = { lightsOn: true };
+  const r = nr();
+  for (let t = 0; t < 100; t += 0.7) assert.equal(trainLightK(r, ts, t), 1);
+  assert.equal(trainLightK(r, { lightsOn: false }, 3), 0);
+  const r5 = { ...nr(), loop: 5, stage: 'viagem', t: STORY.outage.at + 5 };
+  assert.ok(inOutage(r5)); assert.equal(trainLightK(r5, ts, 1), 0);
+  const r4 = { ...nr(), loop: 4 };
+  let dark = 0; for (let t = 0; t < 120; t += 0.1) if (trainLightK(r4, ts, t) === 0) dark++;
+  assert.ok(dark > 20 && dark < 300, 'V4: escuros curtos de vez em quando');
+});
+
+test('Morse do candeeiro: ALVORADA em pontos e traços, liga e desliga em ciclo', () => {
+  assert.equal(MORSE_TEXT.split('   ').length, 8);
+  assert.ok(MORSE_TEXT.startsWith('·−'));
+  let on = 0; for (let t = 0; t < MORSE_CYCLE; t += 0.05) if (morseOn(t)) on++;
+  assert.ok(on > 10 && on < MORSE_CYCLE / 0.05);
+  assert.equal(morseOn(0.01), morseOn(MORSE_CYCLE + 0.01));
+});
+
+test('Alvorada: pendurar a lanterna só com os 6 nomes e a fotografia (V5+); apito só com tudo', () => {
+  const r = { ...nr(), loop: 5 };
+  const facts = {}; for (const n of NAMES) facts['nome_' + n] = true;
+  assert.ok(!hangLanternOk(r, facts));
+  r.flags.foto_suporte = true;
+  assert.ok(hangLanternOk(r, facts));
+  assert.ok(!hangLanternOk({ ...r, loop: 4 }, facts));
+  assert.ok(!hangLanternOk(r, { ...facts, nome_rita: false }));
+  r.flags.lanterna_gancho = true; assert.ok(!alvoradaReady(r, facts));
+  r.flags.rolo_alvorada = true; assert.ok(alvoradaReady(r, facts));
+});
+
+test('sinal-saimão: círculo com estrela lá dentro passa; só círculo, ou rabisco, não', () => {
+  const circle = [];
+  for (let a = 0; a <= Math.PI * 2.05; a += 0.12) circle.push({ x: 120 + Math.cos(a) * 80 + Math.sin(a * 7) * 4, y: 120 + Math.sin(a) * 80 });
+  const star = [];
+  for (let i = 0; i <= 5; i++) {
+    const a = -Math.PI / 2 + (i * 4 * Math.PI) / 5;
+    const p = { x: 120 + Math.cos(a) * 60, y: 120 + Math.sin(a) * 60 };
+    if (star.length) { const q = star[star.length - 1]; for (let k = 1; k <= 6; k++) star.push({ x: q.x + ((p.x - q.x) * k) / 6, y: q.y + ((p.y - q.y) * k) / 6 }); } else star.push(p);
+  }
+  assert.ok(checkSaimao([circle, star]).ok);
+  assert.ok(checkSaimao([star, circle]).ok);
+  assert.ok(!checkSaimao([circle]).ok);
+  const scrib = [];
+  for (let i = 0; i < 60; i++) scrib.push({ x: 60 + (i * 37) % 120, y: 60 + (i * 53) % 120 });
+  assert.ok(!checkSaimao([scrib]).ok);
+});
+
+test('Abílio na V4: de costas sem luz; com luz vira-se (choque) e o texto lembra a chave roubada', () => {
+  const ab = OBJS.find((o) => o.id === 'abilio');
+  const r = { ...nr(), loop: 4 };
+  assert.equal(viewO(ab, r, { lit: false }).shock, undefined);
+  const v = viewO(ab, r, { lit: true });
+  assert.ok(v.shock && v.img === 'ret_abilio_rosto');
+  r.flags.roubou_chave = true;
+  assert.ok(viewO(ab, r, { lit: true }).text.includes('Eu sei o que me tiraste'));
+  assert.ok(!viewO(ab, r, { lit: true }).actions.some((a) => a.id === 'tapar'));
+  r.flags.viu_rosto = true;
+  const res = doA(ab, 'tapar', r, undefined, { lit: true });
+  assert.ok(res.ok && res.text === 'Alguém te agradece.' && r.nextBonus === 1);
+});
+
+test('comboio: mala dá fósforos, rolo aceita ALVORADA, alavanca só abre no túnel parado', () => {
+  const mala = TRAIN_OBJECTS.find((o) => o.id === 'mala');
+  const r = nr();
+  doA(mala, 'abrir', r); assert.equal(r.matches, 4 - 1 + 2);
+  const rolo = TRAIN_OBJECTS.find((o) => o.id === 'rolo');
+  r.flags.cabine_aberta = true;
+  assert.ok(doA(rolo, 'escrever', r, 'AURORAXX').failed);
+  assert.ok(!doA(rolo, 'escrever', r, 'alvorada').failed && r.flags.rolo_alvorada);
+  const alav = TRAIN_OBJECTS.find((o) => o.id === 'alavanca');
+  const r2 = nr(); r2.inv.push('chave_quadrada');
+  const no = useO('chave_quadrada', alav, r2, TRAIN_USES, { cond: () => false });
+  assert.ok(no.ok && no.free && r2.matches === 4);
+  const yes = useO('chave_quadrada', alav, r2, TRAIN_USES, { cond: (c) => c === 'tunelParado' });
+  assert.ok(yes.ok && yes.effect === 'abrir_tunel' && r2.matches === 3 && r2.flags.portas_tunel);
+});
+
+test('almas: bilhete legível só na V5 e com luz', () => {
+  const s = SOULS[0];
+  assert.ok(!soulView(s, 3, true).read);
+  assert.ok(!soulView(s, 5, false).read);
+  const v = soulView(s, 5, true);
+  assert.ok(v.read && v.facts[0] === 'nome_maria' && v.text.includes('lugar 4'));
+  assert.equal(SOULS.length, 6);
+});
+
+test('túnel: com as portas abertas sai-se do comboio para o passeio de cascalho', () => {
+  const g = buildNav(trainNavDef(TRAIN, true, true), 0.22);
+  const d = TRAIN.doors[2];
+  const p = findPath(g, d, 0, d + 3, -2.4);
+  assert.ok(p && Math.abs(p[p.length - 1].z + 2.4) < 0.3);
+  const closed = buildNav(trainNavDef(TRAIN, true, false), 0.22);
+  const pc = findPath(closed, d, 0, d + 3, -2.4);
+  assert.ok(!pc || pc[pc.length - 1].z > -1.5, 'fechado: não se sai');
 });

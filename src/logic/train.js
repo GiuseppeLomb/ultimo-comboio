@@ -63,8 +63,13 @@ export function doorUsable(T, dx, px0, px1) {
 }
 
 // Grelha do interior (coordenadas locais). locked: a porta da cabine fechada.
-export function trainNavDef(T, locked = true) {
+// tunnel: as portas da plataforma abertas para o túnel (paragem da V3) e o passeio de cascalho do lado de fora.
+export function trainNavDef(T, locked = true, tunnel = false) {
   const W2 = T.width / 2 - 0.12, walk = [], block = [];
+  if (tunnel) {
+    walk.push({ rect: [-8, -3.0, T.cars[T.cars.length - 1].x1 + 8, -T.width / 2 - 0.3] });
+    for (const dx of T.doors) walk.push({ rect: [dx - 0.5, -T.width / 2 - 0.45, dx + 0.5, -W2 + 0.05] });
+  }
   for (const c of T.cars) {
     if (c.cab) walk.push({ rect: [c.x0 + 0.1, -W2, c.x1 - 0.3, W2] });
     else {
@@ -76,7 +81,7 @@ export function trainNavDef(T, locked = true) {
   // passagens entre carruagens
   for (let i = 0; i < T.cars.length - 1; i++) walk.push({ rect: [T.cars[i].x1 - 0.2, -0.45, T.cars[i + 1].x0 + 0.2, 0.45] });
   if (locked) { const cab = T.cars.find((c) => c.cab); block.push({ rect: [cab.x0 - 0.5, -1, cab.x0 + 0.15, 1] }); }
-  return { bounds: [-1, -2, T.cars[T.cars.length - 1].x1 + 1, 2], cell: 0.2, walk, block };
+  return { bounds: tunnel ? [-9, -3.3, T.cars[T.cars.length - 1].x1 + 9, 2] : [-1, -2, T.cars[T.cars.length - 1].x1 + 1, 2], cell: 0.2, walk, block };
 }
 
 // Plano da chegada e da partida: peso 0..1 da câmara larga e o episódio (para se poder saltar).

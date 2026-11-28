@@ -32,6 +32,40 @@ export const TXT = {
   setTitle: 'Definições', setVolume: 'Volume', setMute: 'Sem som', setGore: 'Gore reduzido', setText: 'Tamanho do texto', setMotion: 'Reduzir movimento',
   sizeNormal: 'Normal', sizeBig: 'Grande', sizeHuge: 'Muito grande',
   endingMaquinista: 'Alguém tem de conduzir o último comboio.',
+  // fase 4: voltas, almas, Inês, lanterna, túnel
+  drawArea: 'Chão do túnel', drawClear: 'Apagar', drawTip: 'Desenha no chão: um círculo e, lá dentro, uma estrela de cinco pontas.',
+  drawFail: 'As linhas não fecham. O giz parte-se nos dedos.',
+  drawOk: 'O círculo fecha. A estrela fica lá dentro. O pó do giz brilha um pouco.',
+  morseNote: 'O candeeiro 1 pisca sempre a mesma coisa.',
+  morseClue: 'Candeeiro 1, a piscar sempre igual: {m}',
+  phoneRings: 'O telefone da bilheteira está a tocar.',
+  intercomOn: 'O intercomunicador acorda.',
+  whistle: ['Primeiro apito.', 'Segundo apito.', 'Terceiro apito.'],
+  lanternLight: 'A lanterna está quente. Não te deixa largá-la longe.',
+  lanternBack: 'Pousas a lanterna no suporte. A luz fica.',
+  lanternFails: 'A luz apaga-se. Volta a acender-se na tua mão.',
+  lanternHung: 'A lanterna fica pendurada à frente. A luz vai à frente.',
+  whistleNothing: 'O apito grita pela linha. Ninguém responde.',
+  inesTaken: 'Quando a luz volta, o lugar dela está vazio. Só o casaco ficou.',
+  inesGone: 'A Inês não está no lugar dela.',
+  inesHere: 'Uma rapariga entra a correr, sem fôlego.',
+  tunnelOpen: 'As portas estão abertas para o túnel.',
+  tunnelLeave: 'O comboio parte sem ti.',
+  soulsCircle: 'As almas param à volta do signo. Não entram.',
+  footstepsCar3: 'Passos na carruagem 3. Não está lá ninguém.',
+  thanks: 'Alguém te agradece.',
+  endings: {
+    1: { img: 'img_final_maquinista', text: 'Estás na cabine. Um jornal cola-se-te à cara. Pelo vidro vês um rapaz a correr pela estrada para apanhar o último comboio.
+
+Alguém tem de conduzir o último comboio.' },
+    2: { img: 'img_final_troca', text: 'Ao terceiro apito o comboio pára em Vila Fria, de dia. Sais. Pelo vidro da cabine, a Inês segura a lanterna. O jornal cola-se-lhe à cara.
+
+Alguém tinha de conduzir.' },
+    3: { img: 'img_final_fora', text: "O comboio parte sem ti. Andas pelo túnel até amanhecer. Um trabalhador da linha olha para ti: 'Ermida? Esse apeadeiro fechou em 1983.'
+
+'Todas as noites, às 23:59, ouço um apito.'", ines: 'Saímos dois. Às 23:59 ela ainda acorda a gritar.' },
+    4: { img: 'img_final_alvorada_1', text: "As almas tiram os jornais da cara. Têm rosto. O Abílio também. 'Obrigado. Sai na próxima.'", img2: 'img_final_alvorada_2', text2: 'Às 23:59, nenhum comboio voltou a parar na Ermida.' },
+  },
   endingOf: 'Final {n} de 4',
   helpBtn: 'Comandos',
   helpTitle: 'Comandos',

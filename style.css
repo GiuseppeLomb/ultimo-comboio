@@ -193,6 +193,16 @@ i.match::before { content: ''; position: absolute; left: -2px; top: -4px; width:
 .wheel { display: flex; flex-direction: column; align-items: center; border: 1px solid #3c423a; }
 .wheel.sel { border-color: #b8c0a8; }
 .wheel b { font-size: calc(44px * var(--ts)); font-weight: normal; width: 48px; text-align: center; line-height: 1.1; }
+.ov-input.letters { gap: 4px; }
+.ov-input.letters .wheel b { width: 34px; font-size: calc(34px * var(--ts)); }
+.ov-input.letters .wheel button { min-width: 34px; }
+/* desenho do sinal-saimão */
+#draw { position: fixed; inset: 0; z-index: 30; display: none; background: rgba(6, 8, 7, .92); touch-action: none; }
+#draw.on { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; }
+#draw canvas { width: min(86vw, 62vh); height: min(86vw, 62vh); background: #16191a; image-rendering: pixelated; border: 1px solid #3c423a; cursor: crosshair; }
+#draw p { margin: 0; color: var(--ink); font-size: calc(22px * var(--ts)); text-align: center; max-width: 86vw; }
+#draw .row { display: flex; gap: 10px; }
+#draw button { font: inherit; font-size: calc(22px * var(--ts)); color: var(--ink); background: #111; border: 1px solid #3c423a; min-height: 44px; min-width: 110px; cursor: pointer; }
 .wheel button, .ov-ok, .ov-cancel { font: inherit; color: var(--ink); background: #111; border: 0; min-width: 48px; min-height: 44px; cursor: pointer; }
 .ov-ok, .ov-cancel { border: 1px solid #5b6356; padding: 0 16px; font-size: calc(22px * var(--ts)); }
 

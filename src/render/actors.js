@@ -182,6 +182,18 @@ export const PALETTES = {
     Suit: { color: [0.3, 0.27, 0.22] }, White: [0.6, 0.56, 0.46], Tie: [0.2, 0.16, 0.13], Black: [0.16, 0.14, 0.12],
     Skin: [0.78, 0.68, 0.6], Hair: [0.55, 0.54, 0.52], Eyebrows: [0.5, 0.5, 0.48], Eye: [0.05, 0.05, 0.05],
   },
+  // mulheres (Maria, Rita, Laura): roupa de 1983 desbotada
+  almaW: {
+    _id: 'almaW',
+    White: [0.5, 0.5, 0.47], Grey: [0.24, 0.25, 0.27], Brown: [0.26, 0.22, 0.2], Orange: [0.34, 0.26, 0.24],
+    Skin: [0.66, 0.7, 0.64], Hair_Blond: [0.28, 0.27, 0.25], Hair_Brown: [0.22, 0.2, 0.18],
+  },
+  // Inês, 20 anos, 1998: casaco de ganga, camisola cor de vinho
+  ines: {
+    _id: 'ines', _rim: [0.16, 0.2, 0.21],
+    White: [0.42, 0.14, 0.18], Grey: [0.24, 0.3, 0.42], Brown: [0.2, 0.15, 0.12], Orange: [0.3, 0.36, 0.48],
+    Skin: [0.95, 0.78, 0.68], Hair_Blond: [0.16, 0.1, 0.07], Hair_Brown: [0.16, 0.1, 0.07],
+  },
   alma: {
     _id: 'alma',
     Suit: [0.26, 0.26, 0.27], White: [0.52, 0.52, 0.5], Tie: [0.16, 0.16, 0.18], Black: [0.12, 0.12, 0.12],

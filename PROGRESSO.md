@@ -100,3 +100,8 @@ Depois de pôr imagens em `assets/imagens/<id>.png`: `node tools/listar-imagens.
 - Ainda não há almas, Inês nem objetos dentro do comboio (fase 4); a cabine está trancada.
 - A alma de teste continua na ponta nascente da plataforma (só para testar o escuro).
 - Antivírus local (proxy AVG) corta o servidor local em browsers automáticos; as capturas usam rotas do Playwright.
+
+## Fase 4 — em curso (ainda não ligada ao jogo)
+- Feito: lógica pura e testada (`src/logic/story.js`: lanterna e apitos 20/40/60 s, luzes do comboio por volta, apagão da V5, Morse ALVORADA, condições do final Alvorada; `src/logic/saimao.js`: validação do círculo e da estrela; `interact.js`: variantes com luz, fósforos ganhos, bónus, condições), dados (`train_objects.js` com os objetos 17–33 e as falas da Inês, `souls.js` com as 6 almas e bilhetes, variantes por volta da estação: Abílio V2/V4, relógio V4, horário V5, telefone V3, TV 2 e 3), rodas de letras para o rolo, ecrã de desenho do signo, texturas de decadência, Inês, poses sentada/de pé e lanterna 3D. 32 testes a passar.
+- Falta: ligar tudo no `main.js` (objetos do comboio clicáveis, almas e Inês no comboio, lanterna na mão, apitos, intercomunicador, telefone, Morse, choques, saída para o túnel com o signo, finais 2–4), mudanças visuais por volta e testes no browser (computador e retrato).
+- Limitação: as variantes da estação já estão ativas, mas na V4 o Abílio ainda aparece deitado no banco.

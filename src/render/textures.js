@@ -375,6 +375,13 @@ export function makeTextures() {
     if (rust) return [110, 64, 40];
     return b ? [200, 200, 196] : [26, 44, 96];
   }, (g) => text(g, 'ERMIDA', 64, 16, 28, '#dcdcd4'));
+  // V4: letreiro a apodrecer, com letras caídas (ER  IDA)
+  T.signErmidaRot = gen(128, 32, (x, y) => {
+    const b = x < 2 || x > 125 || y < 2 || y > 29;
+    const rust = fbm(x, y, 128, 193, 4, 4) > 0.55 || (y > 18 && H(x, 0, 5) > 0.6);
+    if (rust) return [104, 58, 36];
+    return b ? [150, 140, 128] : [22, 36, 70];
+  }, (g) => { text(g, 'ER', 34, 16, 28, '#b8b4a6'); text(g, 'IDA', 84, 17, 28, '#b8b4a6'); g.fillStyle = 'rgba(70,40,26,0.9)'; g.fillRect(50, 6, 12, 20); });
 
   T.clock = gen(32, 32, null, (g) => {
     g.fillStyle = '#20201e'; g.beginPath(); g.arc(16, 16, 15, 0, 7); g.fill();
@@ -503,6 +510,15 @@ export function makeTextures() {
     const c = d === 0 || e === 0 ? [150, 96, 46] : d === 2 ? [70, 44, 30] : [104, 64, 38];
     return [c[0] - n, c[1] - n * 0.6, c[2] - n * 0.4];
   });
+  // V4+: bancos rasgados (espuma amarela à vista)
+  T.trainSeatTorn = gen(32, 32, (x, y) => {
+    const n = fbm(x, y, 32, 343, 3, 4) * 30;
+    const tear = fbm(x, y, 32, 347, 3, 3) > 0.62;
+    if (tear) return [168 - n, 150 - n, 88 - n * 0.5];
+    const d = ((x + y) >> 2) % 4, e = ((x - y + 64) >> 2) % 4;
+    const c = d === 0 || e === 0 ? [120, 76, 38] : d === 2 ? [56, 34, 24] : [84, 50, 30];
+    return [c[0] - n, c[1] - n * 0.6, c[2] - n * 0.4];
+  });
   T.trainFloor = gen(32, 32, (x, y) => {
     const v = 46 + fbm(x, y, 32, 351, 3, 4) * 20 + ((x % 4 === 0 && y % 4 === 0) ? 14 : 0);
     return [v, v, v * 1.04];
@@ -512,6 +528,18 @@ export function makeTextures() {
     if (fr) return [60, 62, 60];
     const refl = Math.abs(x - y) < 3 ? 22 : 0;
     const v = 18 + fbm(x, y, 32, 361, 2, 2) * 14 + refl;
+    return [v * 0.85, v, v * 1.05];
+  });
+  // V5: vidros partidos (estrela de rachas)
+  T.trainGlassBroken = gen(32, 32, (x, y) => {
+    const fr = x < 2 || x > 29 || y < 2 || y > 29;
+    if (fr) return [58, 52, 46];
+    const a = Math.atan2(y - 12, x - 19), r = Math.hypot(x - 19, y - 12);
+    const crack = (Math.abs(Math.sin(a * 5 + 0.7)) < 0.12 && r < 15) || Math.abs(r - 6) < 0.6 || Math.abs(r - 11) < 0.5;
+    if (crack) return [120, 128, 124];
+    const hole = r < 3.2;
+    if (hole) return [4, 5, 5];
+    const v = 16 + fbm(x, y, 32, 363, 2, 2) * 12;
     return [v * 0.85, v, v * 1.05];
   });
   T.lineMap = gen(128, 32, (x, y) => (x < 2 || x > 125 || y < 2 || y > 29 ? [180, 180, 170] : [26, 36, 48]), (g) => {

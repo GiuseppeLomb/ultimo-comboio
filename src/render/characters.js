@@ -38,7 +38,7 @@ export function makeNuno(lib, M) {
 }
 
 export function makeSoul(lib, M, kind = 'business') {
-  const a = new Actor(lib, kind, PALETTES.alma, kind === 'woman' ? 1.66 : 1.74);
+  const a = new Actor(lib, kind, kind === 'woman' ? PALETTES.almaW : PALETTES.alma, kind === 'woman' ? 1.66 : 1.74);
   const head = a.boneLocal('Head');
   a.attach(newspaperFace(M), 'Head', head.clone().add(new THREE.Vector3(0, 0.1, 0.13)));
   a.play('Walk', 0);
@@ -81,3 +81,49 @@ export function makeHomeless(lib, M, S) {
   const papers = jb.mesh();
   return { a, papers };
 }
+
+// Sentado: pernas dobradas a 90° a partir do Idle; devolve a altura da anca acima dos pés (para pousar no banco).
+export function sitPose(a, headDrop = 0) {
+  a.pose('Idle', 0.4);
+  const r = (n, x) => { const b = a.bones[n]; if (b) b.rotateX(x); };
+  r('UpperLegL', -1.45); r('UpperLegR', -1.45);
+  r('LowerLegL', 1.5); r('LowerLegR', 1.5);
+  if (headDrop) { r('Neck', headDrop * 0.5); r('Head', headDrop); }
+  a.root.updateMatrixWorld(true);
+  const hip = a.bones.Hips.getWorldPosition(new THREE.Vector3());
+  return hip.y - a.root.position.y;
+}
+
+// Em pé, parado (frame fixo do Idle). Cabeça caída opcional.
+export function standPose(a, headDrop = 0) {
+  a.pose('Idle', 0.2);
+  if (headDrop) { a.bones.Head.rotateX(headDrop); }
+}
+
+export function makeInes(lib, M) {
+  const a = new Actor(lib, 'woman', PALETTES.ines, 1.64);
+  return a;
+}
+
+// Lanterna de serviço (caixa de metal, vidro aceso, asa) com brilho; origem na base.
+export function makeLantern(M) {
+  const g = new THREE.Group();
+  const b = new Builder();
+  b.box(M.lanternBody, 0.17, 0.03, 0.17, { m: T(0, 0, 0) });
+  b.box(M.lanternBody, 0.15, 0.03, 0.15, { m: T(0, 0.25, 0) });
+  for (const [x, z] of [[-0.07, -0.07], [0.07, -0.07], [-0.07, 0.07], [0.07, 0.07]]) b.box(M.lanternBody, 0.02, 0.22, 0.02, { m: T(x, 0.03, z) });
+  b.box(M.lanternBody, 0.02, 0.09, 0.02, { m: T(0, 0.28, 0) });
+  b.box(M.lanternBody, 0.12, 0.02, 0.02, { m: T(0, 0.36, 0) });
+  const body = b.mesh();
+  g.add(body);
+  const gl = new Builder();
+  gl.box(M.lanternGlass, 0.12, 0.2, 0.12, { m: T(0, 0.035, 0) });
+  g.add(gl.mesh());
+  const glow = quadMesh(M.glowWarm, 1.1, 1.1);
+  glow.position.y = 0.15;
+  g.add(glow);
+  g.userData.glow = glow;
+  return g;
+}
+
+export function newspaperFaceMesh(M) { return newspaperFace(M); }

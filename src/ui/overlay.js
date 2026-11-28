@@ -56,7 +56,8 @@ export function createOverlay(TXT, settings) {
   });
   window.addEventListener('keydown', (e) => {
     if (!cur) return;
-    if (digits && /^Digit\d$|^Numpad\d$/.test(e.code)) { e.preventDefault(); digits.type(e.code.slice(-1)); return; }
+    if (digits && !digits.letters && /^Digit\d$|^Numpad\d$/.test(e.code)) { e.preventDefault(); digits.type(e.code.slice(-1)); return; }
+    if (digits && digits.letters && /^Key[A-Z]$/.test(e.code)) { e.preventDefault(); digits.type(e.code.slice(-1)); return; }
     if (digits && e.code === 'Backspace') { digits.back(); return; }
     if (digits && e.code === 'Enter') { digits.ok(); return; }
     if (e.code === 'Space' || e.code === 'Enter') { e.preventDefault(); advance(); }
@@ -79,9 +80,9 @@ export function createOverlay(TXT, settings) {
 
   async function open(o) {
     cur = o; showingMore = false;
-    const canvas = await filteredImage(o.img, { gore: o.shock && settings.goreReduced ? 1 : 0 });
+    const canvas = o.img ? await filteredImage(o.img, { gore: o.shock && settings.goreReduced ? 1 : 0 }) : null;
     zoom.textContent = '';
-    zoom.appendChild(canvas);
+    if (canvas) zoom.appendChild(canvas); // sem imagem: só o escuro
     zoom.classList.remove('anim');
     void zoom.offsetWidth;
     if (!settings.reduceMotion) zoom.classList.add('anim');
@@ -97,25 +98,29 @@ export function createOverlay(TXT, settings) {
     get open() { return !!cur; },
     // o: {img, text, more, shock, minTime, actions:[{id,label,cost}]} → resolve com {action} ou undefined
     show(o) { return new Promise((r) => { resolve = r; open(o); }); },
-    // Código: rodas de dígitos. Resolve com a string ou null (cancelar).
-    code(o, n) {
+    // Código: rodas de dígitos (ou de letras, com letters). Resolve com a string ou null (cancelar).
+    code(o, n, letters = false) {
+      const SYM = letters ? 'ABCDEFGHIJKLMNOPQRSTUVWXYZ' : '0123456789';
       return new Promise((r) => {
         resolve = (res) => r(res && res.code !== undefined ? res.code : null);
         open({ ...o, actions: [] });
         const vals = Array(n).fill(0);
         let pos = 0;
         inputEl.hidden = false;
-        inputEl.innerHTML = vals.map((_, i) => `<div class="wheel" data-i="${i}"><button type="button" class="up" aria-label="${TXT.up}">▲</button><b>0</b><button type="button" class="dn" aria-label="${TXT.down}">▼</button></div>`).join('') +
+        inputEl.classList.toggle('letters', letters);
+        inputEl.innerHTML = vals.map((_, i) => `<div class="wheel" data-i="${i}"><button type="button" class="up" aria-label="${TXT.up}">▲</button><b>${SYM[0]}</b><button type="button" class="dn" aria-label="${TXT.down}">▼</button></div>`).join('') +
           `<button type="button" class="ov-ok">${TXT.confirm}</button><button type="button" class="ov-cancel">${TXT.cancel}</button>`;
-        const draw = () => inputEl.querySelectorAll('.wheel').forEach((w, i) => { w.querySelector('b').textContent = vals[i]; w.classList.toggle('sel', i === pos); });
+        const N = SYM.length;
+        const draw = () => inputEl.querySelectorAll('.wheel').forEach((w, i) => { w.querySelector('b').textContent = SYM[vals[i]]; w.classList.toggle('sel', i === pos); });
         inputEl.querySelectorAll('.wheel').forEach((w, i) => {
-          w.querySelector('.up').onclick = (e) => { e.stopPropagation(); vals[i] = (vals[i] + 1) % 10; pos = i; draw(); if (cur && cur.onTurn) cur.onTurn(); };
-          w.querySelector('.dn').onclick = (e) => { e.stopPropagation(); vals[i] = (vals[i] + 9) % 10; pos = i; draw(); if (cur && cur.onTurn) cur.onTurn(); };
+          w.querySelector('.up').onclick = (e) => { e.stopPropagation(); vals[i] = (vals[i] + 1) % N; pos = i; draw(); if (cur && cur.onTurn) cur.onTurn(); };
+          w.querySelector('.dn').onclick = (e) => { e.stopPropagation(); vals[i] = (vals[i] + N - 1) % N; pos = i; draw(); if (cur && cur.onTurn) cur.onTurn(); };
         });
         digits = {
-          type(d) { vals[pos] = +d; pos = Math.min(n - 1, pos + 1); draw(); if (cur && cur.onTurn) cur.onTurn(); },
+          letters,
+          type(d) { vals[pos] = SYM.indexOf(d); pos = Math.min(n - 1, pos + 1); draw(); if (cur && cur.onTurn) cur.onTurn(); },
           back() { pos = Math.max(0, pos - 1); draw(); },
-          ok() { close({ code: vals.join('') }); },
+          ok() { close({ code: vals.map((v) => SYM[v]).join('') }); },
         };
         inputEl.querySelector('.ov-ok').onclick = (e) => { e.stopPropagation(); digits.ok(); };
         inputEl.querySelector('.ov-cancel').onclick = (e) => { e.stopPropagation(); close(null); };
