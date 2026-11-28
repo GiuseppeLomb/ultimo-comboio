@@ -22,17 +22,16 @@
   "caixote_0"
  ],
  "img_poca_reflexo": [
-  "poca_4"
+  "parede_3"
  ],
  "img_gaveta": [
-  "gaveta_6",
-  "chave_1"
+  "gaveta5_4"
  ],
  "img_calendario_1983": [
   "parede_5"
  ],
  "img_cofre": [
-  "cofre_1"
+  "cofre2_5"
  ],
  "img_livro_servico": [
   "livro_0"
@@ -75,20 +74,18 @@
   "jornal_1"
  ],
  "img_gancho_farol": [
-  "via_nevoeiro_3"
+  "via_nevoeiro_3",
+  "placa_6",
+  "gancho5_1"
  ],
  "img_rolo_destino": [
-  "destino_2"
+  "placa_6"
  ],
  "img_tunel_portas": [
   "tunel_0"
  ],
  "img_sinal_giz": [
   "balastro_3"
- ],
- "img_morte": [
-  "maos_1",
-  "jornal_1"
  ],
  "img_final_maquinista": [
   "via_nevoeiro_3",
@@ -98,11 +95,9 @@
   "tunel_5"
  ],
  "img_final_alvorada_2": [
-  "amanhecer_3",
-  "banco_2",
-  "lanterna_1"
+  "alvorada2_6"
  ],
  "img_titulo": [
-  "farois_4"
+  "titulo2_4"
  ]
 }

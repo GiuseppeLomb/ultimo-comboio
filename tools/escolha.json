@@ -2,9 +2,15 @@
  "jornal": 1,
  "acidente": 2,
  "banco": 0,
- "banco_alvorada": { "tag": "banco", "n": 2 },
+ "banco_alvorada": {
+  "tag": "banco",
+  "n": 2
+ },
  "parede": 3,
- "parede_ferrugem": { "tag": "parede", "n": 5 },
+ "parede_ferrugem": {
+  "tag": "parede",
+  "n": 5
+ },
  "relogio": 1,
  "papel": 3,
  "caixote": 0,
@@ -25,9 +31,36 @@
  "via_nevoeiro": 3,
  "destino": 2,
  "tunel": 0,
- "tunel_figura": { "tag": "tunel", "n": 5 },
+ "tunel_figura": {
+  "tag": "tunel",
+  "n": 5
+ },
  "balastro": 3,
  "maos": 1,
  "amanhecer": 3,
- "farois": 4
+ "farois": 4,
+ "titulo_noite": {
+  "tag": "titulo2",
+  "n": 4
+ },
+ "poca_candeeiro": {
+  "tag": "poca2",
+  "n": 1
+ },
+ "banco_nevoeiro": {
+  "tag": "alvorada2",
+  "n": 6
+ },
+ "farol": {
+  "tag": "gancho5",
+  "n": 1
+ },
+ "madeira": {
+  "tag": "gaveta5",
+  "n": 4
+ },
+ "cofre_mostrador": {
+  "tag": "cofre2",
+  "n": 5
+ }
 }

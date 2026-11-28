@@ -107,6 +107,21 @@ function celula(g, im, sx, sy, sw, sh, x, y, w, h) {
   g.drawImage(im, sx + (sw - cw) / 2, sy + (sh - ch) * 0.3, cw, ch, x, y, w, h);
 }
 
+function lanternaApagada(g, x, y, h) {
+  const w = h * 0.55;
+  g.save(); g.translate(x, y);
+  g.fillStyle = 'rgba(0,0,0,0.4)'; g.beginPath(); g.ellipse(0, 0, w * 0.6, h * 0.06, 0, 0, 7); g.fill();
+  g.fillStyle = '#1a1c1b'; g.fillRect(-w / 2, -h * 0.78, w, h * 0.78);           // corpo
+  g.fillStyle = '#262a28'; g.fillRect(-w / 2 - 6, -h * 0.84, w + 12, h * 0.08);  // tampa
+  g.beginPath(); g.moveTo(-w * 0.3, -h * 0.84); g.lineTo(0, -h * 0.98); g.lineTo(w * 0.3, -h * 0.84); g.fill(); // chaminé
+  g.strokeStyle = '#2c302e'; g.lineWidth = h * 0.035; g.beginPath(); g.arc(0, -h * 0.98, w * 0.38, Math.PI, 0); g.stroke(); // asa
+  g.fillStyle = '#3a3f3c'; g.beginPath(); g.arc(0, -h * 0.42, w * 0.32, 0, 7); g.fill();  // aro da lente
+  g.fillStyle = '#101211'; g.beginPath(); g.arc(0, -h * 0.42, w * 0.25, 0, 7); g.fill();  // lente apagada
+  g.fillStyle = 'rgba(200,210,205,0.25)'; g.beginPath(); g.arc(-w * 0.08, -h * 0.47, w * 0.07, 0, 7); g.fill(); // reflexo
+  g.fillStyle = 'rgba(255,255,255,0.08)'; g.fillRect(-w / 2, -h * 0.78, w * 0.12, h * 0.78);
+  g.restore();
+}
+
 // ---------- ajudantes ----------
 let seed = 7;
 const rnd = () => ((seed = (seed * 1664525 + 1013904223) >>> 0) / 4294967296);
@@ -303,17 +318,63 @@ const M = {
     txt(g, 'A luz vai à frente,\nnão na mão.', 830, 470, { font: 'Mao', size: 92, color: '#1b1a24', rot: 0.07, lh: 1.25 });
   },
   async img_poca_reflexo(g) {
-    cover(g, await foto('poca'), W, H);
-    const gr = g.createLinearGradient(0, 0, 420, 0);
-    gr.addColorStop(0, 'rgba(0,0,0,0.85)'); gr.addColorStop(1, 'rgba(0,0,0,0)');
-    g.fillStyle = gr; g.fillRect(0, 430, 420, 300); // a cabine: escura e vazia
+    // chão da plataforma (betão) com uma poça que reflete o candeeiro e o letreiro ERMIDA invertido
+    cover(g, await foto('parede'), W, H, 0.5, 0.5, 1.4);
+    g.fillStyle = 'rgba(20,24,22,0.45)'; g.fillRect(0, 0, W, H);
+    g.fillStyle = 'rgba(0,0,0,0.25)'; for (let y = 120; y < H; y += 190) g.fillRect(0, y, W, 5); // juntas das lajes
+    // o que a água reflete (de pernas para o ar)
+    const rc = createCanvas(W, H), r = rc.getContext('2d');
+    const sky = r.createLinearGradient(0, 0, 0, H); sky.addColorStop(0, '#0b0f10'); sky.addColorStop(1, '#1c2624'); r.fillStyle = sky; r.fillRect(0, 0, W, H);
+    r.fillStyle = '#060808'; r.fillRect(1010, 0, 22, 640); // poste
+    const glow = r.createRadialGradient(1020, 650, 5, 1020, 650, 260); glow.addColorStop(0, 'rgba(235,245,230,1)'); glow.addColorStop(0.15, 'rgba(190,215,200,0.7)'); glow.addColorStop(1, 'rgba(190,215,200,0)');
+    r.fillStyle = glow; r.fillRect(700, 380, 640, 520);
+    r.fillStyle = '#f4f8f0'; r.fillRect(975, 640, 90, 22); // armadura acesa
+    r.fillStyle = '#060808'; r.fillRect(380, 330, 14, 220); r.fillRect(706, 330, 14, 220); // postes do letreiro
+    r.save(); r.translate(550, 560); r.scale(1, -1);
+    r.fillStyle = '#1c2e60'; r.fillRect(-200, 0, 400, 110); r.strokeStyle = '#d8d8d0'; r.lineWidth = 7; r.strokeRect(-196, 4, 392, 102);
+    txt(r, 'ERMIDA', 0, 56, { font: 'Elite', size: 74, color: '#e8e8e0' });
+    r.restore();
+    // forma da poça e ondulação suave
+    const pc = createCanvas(W, H), p = pc.getContext('2d');
+    p.beginPath();
+    for (let i = 0; i <= 120; i++) {
+      const a = (i / 120) * Math.PI * 2, rr = 1 + 0.12 * Math.sin(3 * a + 0.7) + 0.06 * Math.sin(5 * a + 2.1) + 0.03 * Math.sin(11 * a);
+      const x = 800 + Math.cos(a) * 640 * rr, y = 585 + Math.sin(a) * 255 * rr;
+      i ? p.lineTo(x, y) : p.moveTo(x, y);
+    }
+    p.closePath(); p.fillStyle = '#fff'; p.fill();
+    const oc = createCanvas(W, H), o = oc.getContext('2d');
+    for (let y = 0; y < H; y += 2) o.drawImage(rc, 0, y, W, 2, Math.sin(y * 0.045) * 4, y, W, 2);
+    p.globalCompositeOperation = 'source-in';
+    p.drawImage(oc, 0, 0);
+    g.drawImage(pc, 0, 0);
+    g.strokeStyle = 'rgba(200,210,205,0.18)'; g.lineWidth = 2;
+    for (const [cx, cy, rr] of [[700, 600, 40], [700, 600, 80], [1180, 520, 30]]) { g.beginPath(); g.ellipse(cx, cy, rr * 2, rr * 0.6, 0, 0, 7); g.stroke(); }
   },
   async img_gaveta(g) {
-    cover(g, await foto('gaveta'), W, H);
-    g.fillStyle = 'rgba(0,0,0,0.25)'; g.fillRect(0, 0, W, H);
-    colar(g, await foto('chave'), 820, 380, 520, 330, -0.35, 0.3);
-    g.save(); g.translate(560, 560); g.rotate(0.2); g.fillStyle = '#ecebe3'; g.fillRect(-150, -18, 300, 36); g.fillStyle = 'rgba(0,0,0,0.25)'; g.fillRect(-150, 10, 300, 8); g.restore();
-    for (let i = 0; i < 3; i++) { g.save(); g.translate(700 + i * 120, 330 + i * 30); g.rotate(-0.2 + i * 0.15); papel(g, -90, -45, 180, 90, { tone: [200, 190, 160], dirt: 0.2 }); txt(g, 'CP 4413', 0, 0, { size: 22 }); g.restore(); }
+    // gaveta aberta vista de cima: fundo de madeira, paredes da gaveta em perspetiva, tudo lá dentro
+    g.fillStyle = '#0d0b09'; g.fillRect(0, 0, W, H);
+    const x0 = 230, y0 = 90, x1 = 1370, y1 = 820, t = 70;
+    g.save(); g.beginPath(); g.rect(x0, y0, x1 - x0, y1 - y0); g.clip(); cover(g, await foto('madeira'), W, H, 0, 0.5, 2.4); g.restore();
+    const lado = (pts, c) => { g.fillStyle = c; g.beginPath(); pts.forEach(([x, y], i) => (i ? g.lineTo(x, y) : g.moveTo(x, y))); g.fill(); };
+    lado([[x0 - t, y0 - t], [x1 + t, y0 - t], [x1, y0], [x0, y0]], '#3a2a1c');
+    lado([[x0 - t, y1 + t], [x1 + t, y1 + t], [x1, y1], [x0, y1]], '#5a4430');
+    lado([[x0 - t, y0 - t], [x0, y0], [x0, y1], [x0 - t, y1 + t]], '#2a1e14');
+    lado([[x1 + t, y0 - t], [x1, y0], [x1, y1], [x1 + t, y1 + t]], '#4a3826');
+    const sombra = (fnDraw) => { g.save(); g.translate(10, 12); g.globalAlpha = 0.45; g.fillStyle = '#000'; fnDraw(true); g.restore(); fnDraw(false); };
+    // bilhetes CP 4413
+    for (let i = 0; i < 4; i++) sombra((sh) => { g.save(); g.translate(520 + i * 150, 300 + (i % 2) * 60); g.rotate(-0.25 + i * 0.18); if (sh) g.fillRect(-100, -55, 200, 110); else { papel(g, -100, -55, 200, 110, { tone: [206, 196, 166], dirt: 0.2 }); txt(g, 'CP', -60, -22, { size: 30, color: '#6a2018' }); txt(g, 'REGIONAL 4413', 0, 10, { size: 22 }); txt(g, 'ERMIDA', 0, 36, { size: 20, color: '#333' }); } g.restore(); });
+    // giz
+    sombra((sh) => { g.save(); g.translate(560, 620); g.rotate(0.2); g.fillStyle = sh ? '#000' : '#ecebe3'; g.beginPath(); g.roundRect(-160, -18, 320, 36, 14); g.fill(); if (!sh) { g.fillStyle = 'rgba(0,0,0,0.18)'; g.fillRect(-160, 6, 320, 10); } g.restore(); });
+    // chave quadrada (latão)
+    sombra((sh) => {
+      g.save(); g.translate(1050, 580); g.rotate(-0.5);
+      g.fillStyle = sh ? '#000' : '#b08a3a'; g.strokeStyle = g.fillStyle; g.lineWidth = 22;
+      g.beginPath(); g.arc(-170, 0, 55, 0, 7); g.stroke();
+      g.fillRect(-115, -14, 230, 28); g.fillRect(100, -38, 70, 76);
+      if (!sh) { g.fillStyle = 'rgba(255,240,200,0.35)'; g.fillRect(-115, -14, 230, 7); g.fillStyle = 'rgba(0,0,0,0.25)'; g.fillRect(118, -20, 34, 40); }
+      g.restore();
+    });
   },
   async img_calendario_1983(g) {
     cover(g, await foto('parede_ferrugem'), W, H, 0.5, 0.5, 1.2);
@@ -331,8 +392,11 @@ const M = {
     g.fillStyle = 'rgba(10,8,6,0.9)'; g.beginPath(); g.moveTo(x - 20, y - 15); g.lineTo(x + 25, y - 5); g.lineTo(x + 10, y + 25); g.lineTo(x - 25, y + 15); g.fill(); // rasgado
   },
   async img_cofre(g) {
-    cover(g, await foto('cofre'), W, H);
-    txt(g, 'ELA ABRE COM O DIA\nEM QUE EU MORRI', 800, 700, { font: 'Marker', size: 66, color: 'rgba(225,215,190,0.85)', rot: -0.03, shadow: 'rgba(10,6,2,0.8)' });
+    g.fillStyle = '#0c0d0c'; g.fillRect(0, 0, W, H);
+    const c = semFundo(await foto('cofre_mostrador'), 62);
+    const ch = 860, cw = ch * c.width / c.height;
+    g.drawImage(c, 800 - cw / 2, 20, cw, ch);
+    txt(g, 'ELA ABRE COM O DIA\nEM QUE EU MORRI', 790, 560, { font: 'Marker', size: 40, color: 'rgba(230,222,200,0.9)', rot: -0.04, shadow: 'rgba(10,6,2,0.85)' });
   },
   async img_livro_servico(g) {
     cover(g, await foto('livro'), W, H);
@@ -403,11 +467,21 @@ const M = {
     });
   },
   async img_espelho_wc(g) {
-    cover(g, await foto('espelho'), W, H);
-    g.fillStyle = 'rgba(200,210,205,0.25)'; g.fillRect(0, 0, W, H); // vapor
-    g.fillStyle = 'rgba(20,20,20,0.6)'; g.beginPath(); g.ellipse(820, 470, 170, 230, 0, 0, 7); g.fill(); // o reflexo: só uma mancha
-    txt(g, 'QUEM RECUSA\nPERDE O ROSTO', 800, 400, { font: 'Mao', size: 120, color: 'rgba(10,14,12,0.75)', rot: -0.05, lh: 1.1 });
-    for (let i = 0; i < 14; i++) { g.fillStyle = 'rgba(10,14,12,0.5)'; g.fillRect(560 + rnd() * 520, 470, 4, 60 + rnd() * 160); }
+    cover(g, await fotoBorrada('espelho', 18), W, H);
+    g.fillStyle = 'rgba(0,0,0,0.55)'; g.fillRect(0, 0, W, H);
+    // espelho: moldura de metal, vidro embaciado
+    const x = 360, y = 70, w = 880, h = 760;
+    g.fillStyle = '#4a4e4c'; g.fillRect(x - 24, y - 24, w + 48, h + 48);
+    g.fillStyle = '#9aa29e'; g.fillRect(x, y, w, h);
+    for (let i = 0; i < 1600; i++) { g.fillStyle = `rgba(255,255,255,${rnd() * 0.08})`; g.beginPath(); g.arc(x + rnd() * w, y + rnd() * h, 2 + rnd() * 10, 0, 7); g.fill(); }
+    // a cara em falta: mancha escura e desfocada dentro do espelho, por baixo da frase
+    const fc = createCanvas(64, 80), fg = fc.getContext('2d');
+    const rg = fg.createRadialGradient(32, 36, 4, 32, 40, 34); rg.addColorStop(0, 'rgba(20,20,20,0.85)'); rg.addColorStop(1, 'rgba(20,20,20,0)');
+    fg.fillStyle = rg; fg.fillRect(0, 0, 64, 80);
+    g.drawImage(fc, x + w / 2 - 170, y + 380, 340, 420);
+    // a frase escrita no vapor, inteira, na parte de cima
+    txt(g, 'QUEM RECUSA\nPERDE O ROSTO', x + w / 2, y + 190, { font: 'Mao', size: 108, color: 'rgba(28,34,32,0.92)', rot: -0.04, lh: 1.15 });
+    for (let i = 0; i < 12; i++) { g.fillStyle = 'rgba(28,34,32,0.45)'; g.fillRect(x + 150 + rnd() * 560, y + 300, 3, 30 + rnd() * 90); }
   },
   async img_mala(g) {
     cover(g, await foto('mala'), W, H);
@@ -434,16 +508,43 @@ const M = {
     for (let i = 0; i < 4; i++) dedada(g, 650 + rnd() * 300, 380 + rnd() * 300, 30 + rnd() * 20);
   },
   async img_gancho_farol(g) {
-    cover(g, await foto('via_nevoeiro'), W, H);
-    g.strokeStyle = '#100e0c'; g.lineWidth = 38; g.lineCap = 'round';
-    g.beginPath(); g.moveTo(800, -40); g.lineTo(800, 230); g.arc(740, 230, 60, 0, Math.PI * 0.9); g.stroke();
-    g.strokeStyle = 'rgba(160,120,80,0.4)'; g.lineWidth = 6; g.beginPath(); g.moveTo(786, -40); g.lineTo(786, 230); g.stroke();
+    // em frente: a via no nevoeiro; em grande plano: o farol da locomotiva no seu suporte de ferro
+    cover(g, await foto('via_nevoeiro'), W, H, 0.5, 0.65);
+    g.fillStyle = 'rgba(0,0,0,0.35)'; g.fillRect(0, 0, W, H);
+    // frente da locomotiva (chapa com rebites) em baixo
+    g.save(); g.beginPath(); g.moveTo(0, 640); g.quadraticCurveTo(800, 560, W, 640); g.lineTo(W, H); g.lineTo(0, H); g.clip();
+    cover(g, await foto('placa'), W, H, 0.5, 0.8); g.fillStyle = 'rgba(10,12,12,0.55)'; g.fillRect(0, 0, W, H); g.restore();
+    for (let x = 40; x < W; x += 70) { g.fillStyle = 'rgba(200,200,190,0.35)'; g.beginPath(); g.arc(x, 650 + Math.abs(x - 800) * 0.0 + (x - 800) ** 2 * 0.00006, 7, 0, 7); g.fill(); }
+    // suporte/gancho de ferro, grosso, preso à chapa
+    g.fillStyle = '#121414'; g.strokeStyle = '#121414'; g.lineCap = 'round';
+    g.fillRect(1020, 560, 70, 140);
+    g.lineWidth = 46; g.beginPath(); g.moveTo(1055, 560); g.lineTo(1055, 300); g.quadraticCurveTo(1055, 220, 990, 220); g.lineTo(965, 220); g.lineTo(965, 245); g.stroke();
+    g.strokeStyle = 'rgba(170,150,120,0.35)'; g.lineWidth = 8; g.beginPath(); g.moveTo(1040, 560); g.lineTo(1040, 330); g.stroke();
+    for (const yy of [590, 670]) { g.fillStyle = 'rgba(200,200,190,0.5)'; g.beginPath(); g.arc(1055, yy, 9, 0, 7); g.fill(); }
+    // farol antigo pendurado no gancho pela asa
+    const fa = semFundo(await foto('farol'), 40);
+    const fh = 470, fw = fh * fa.width / fa.height;
+    g.drawImage(fa, 965 - fw / 2, 262, fw, fh);
+    g.strokeStyle = '#121414'; g.lineWidth = 16; g.beginPath(); g.arc(965, 262, 26, Math.PI, 0); g.stroke(); // asa no gancho
   },
   async img_rolo_destino(g) {
-    g.save(); cover(g, await fotoBorrada('destino', 24), W, H); g.restore();
-    g.fillStyle = 'rgba(6,8,8,0.82)'; g.fillRect(0, 0, W, H);
-    g.fillStyle = 'rgba(40,44,42,0.9)'; g.fillRect(140, 330, 1320, 240);
-    for (let i = 0; i < 8; i++) { g.fillStyle = '#d8d4c4'; g.fillRect(180 + i * 160, 365, 130, 170); g.fillStyle = 'rgba(0,0,0,0.25)'; g.fillRect(180 + i * 160, 450, 130, 6); }
+    // caixa do rolo de destino na frente do comboio: chapa, vidro, tela escura com letras brancas
+    cover(g, await foto('placa'), W, H);
+    g.fillStyle = 'rgba(8,10,10,0.65)'; g.fillRect(0, 0, W, H);
+    const x = 170, y = 250, w = 1260, h = 400;
+    g.fillStyle = '#0a0b0b'; g.fillRect(x - 30, y - 30, w + 60, h + 60);
+    g.fillStyle = '#141616'; g.fillRect(x, y, w, h);
+    // tela a rolar: destinos anteriores meio escondidos em cima e em baixo
+    txt(g, 'VILA FRIA', 800, y + 22, { font: 'Elite', size: 120, color: 'rgba(235,235,228,0.9)' });
+    txt(g, 'ERMIDA', 800, y + h + 6, { font: 'Elite', size: 120, color: 'rgba(235,235,228,0.9)' });
+    g.fillStyle = '#141616'; g.fillRect(x, y + 70, w, h - 120);
+    g.fillStyle = 'rgba(0,0,0,0.5)'; g.fillRect(x, y + 68, w, 6); g.fillRect(x, y + h - 54, w, 6); // emendas da tela
+    // as 8 casas em branco
+    for (let i = 0; i < 8; i++) { const cx = x + 70 + i * 140; g.strokeStyle = 'rgba(235,235,228,0.85)'; g.lineWidth = 5; g.strokeRect(cx, y + 120, 110, 150); g.fillStyle = 'rgba(235,235,228,0.85)'; g.fillRect(cx + 15, y + 250, 80, 6); }
+    // vidro: reflexo e pó
+    const gr = g.createLinearGradient(x, y, x + w, y + h); gr.addColorStop(0, 'rgba(255,255,255,0.12)'); gr.addColorStop(0.4, 'rgba(255,255,255,0)'); gr.addColorStop(1, 'rgba(255,255,255,0.06)');
+    g.fillStyle = gr; g.fillRect(x, y, w, h);
+    for (let i = 0; i < 500; i++) { g.fillStyle = `rgba(220,220,210,${rnd() * 0.2})`; g.fillRect(x + rnd() * w, y + rnd() * h, 2, 2); }
   },
   async img_tunel_portas(g) {
     cover(g, await foto('tunel'), W, H);
@@ -454,10 +555,12 @@ const M = {
   },
   async img_sinal_giz(g) {
     cover(g, await foto('balastro'), W, H);
+    g.fillStyle = 'rgba(0,0,0,0.2)'; g.fillRect(0, 0, W, H);
     const cx = 800, cy = 450, r = 300;
     giz(g, circulo(cx, cy, r, 90)); giz(g, estrela(cx, cy, r * 0.97));
-    // botas e pés descalços à volta (vultos)
-    for (let i = 0; i < 9; i++) { const a = (i / 9) * 6.283 + 0.3, x = cx + Math.cos(a) * (r + 140), y = cy + Math.sin(a) * (r + 120); g.save(); g.translate(x, y); g.rotate(a + Math.PI / 2); g.fillStyle = 'rgba(8,8,8,0.9)'; g.beginPath(); g.ellipse(-30, 0, 26, 60, 0, 0, 7); g.ellipse(30, 0, 26, 60, 0, 0, 7); g.fill(); g.restore(); }
+    // pó de giz espalhado nas travessas
+    for (let i = 0; i < 2600; i++) { const a = rnd() * 6.283, d = r * (0.2 + rnd() * 0.95); g.fillStyle = `rgba(235,235,225,${rnd() * 0.35})`; g.fillRect(cx + Math.cos(a) * d, cy + Math.sin(a) * d, 2, 2); }
+    return { warm: 0 };
   },
   // img_morte: imagem do Higgsfield, usada tal como está (não se monta)
   async img_final_maquinista(g) {
@@ -471,11 +574,19 @@ const M = {
     cover(g, await foto('tunel_figura'), W, H);
   },
   async img_final_alvorada_2(g) {
-    cover(g, await foto('amanhecer'), W, H);
-    colar(g, await foto('banco_alvorada'), 140, 470, 760, 420, 0, 0.18);
-    colar(g, await foto('lanterna'), 1120, 560, 220, 270, 0, 0.2);
+    cover(g, await foto('banco_nevoeiro'), W, H, 0.5, 0.5);
+    // amanhecer: luz quente baixa no horizonte, por trás do nevoeiro
+    const gr = g.createRadialGradient(1180, 300, 10, 1180, 300, 760);
+    gr.addColorStop(0, 'rgba(255,176,86,0.95)'); gr.addColorStop(0.18, 'rgba(250,160,80,0.7)'); gr.addColorStop(0.5, 'rgba(240,150,80,0.25)'); gr.addColorStop(1, 'rgba(240,150,80,0)');
+    g.fillStyle = gr; g.fillRect(0, 0, W, 560);
+    g.fillStyle = 'rgba(255,190,110,0.35)'; g.fillRect(0, 292, W, 16); // reflexo na água
+    // a lanterna apagada em cima do banco (sobre o encosto)
+    lanternaApagada(g, 1040, 474, 190);
   },
-  async img_titulo(g) { cover(g, await foto('farois'), W, H); },
+  async img_titulo(g) {
+    cover(g, await foto('titulo_noite'), W, H, 0.5, 0.55);
+    return { black: 0.04, gamma: 0.82 }; // legível em ecrãs com pouco brilho
+  },
 };
 
 async function tv(g, ecra, rotulo) {
@@ -504,8 +615,8 @@ for (const id of ids) {
   let g = c.getContext('2d');
   g.fillStyle = '#000'; g.fillRect(0, 0, W, H);
   try {
-    await M[id](g);
-    filtro(g, W, H, { seed });
+    const opt = (await M[id](g)) || {};
+    filtro(g, W, H, { seed, ...opt });
     writeFileSync(OUT + id + '.png', c.toBuffer('image/png'));
     console.log('ok', id);
   } catch (e) { console.log('ERRO', id, e.message); }
