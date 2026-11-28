@@ -68,6 +68,13 @@ Depois de pôr imagens em `assets/imagens/<id>.png`: `node tools/listar-imagens.
 - **Som e música**: `interior_em_andamento_loop` com a velocidade, `rangido_metal` ao acaso, `porta_entre_carruagens_bate` ao mudar de carruagem, passos em metal, reverb de carruagem / WC / túnel; música `comboio_em_viagem` a bordo nas voltas 1–2, graus nas 3–4, drone+clarinete nas 5–6 e no túnel.
 - 21 testes de lógica (3 novos: chegada/portas/partida, paragem no túnel da V3, portas utilizáveis e cabine trancada).
 
+## Pós-fase 3
+- **Chegada e partida no enquadramento**: a câmara recua e desliza (2,5 s) para caberem a cabeça do Nuno em cima e o comboio inteiro em baixo (`frameSolve`, puro e testado), segura até as portas abrirem e volta; na partida abre enquanto as portas fecham e desliza um pouco atrás do comboio. Botão/teclas Saltar (Esc, Espaço, Enter); com "reduzir movimento" corta direto. Com o comboio parado, de qualquer ponto da plataforma vê-se o tejadilho e a luz das portas abertas derramada no chão. Testado em 1280×720 e 390×844.
+- **Faróis**: brilho nos dois faróis, feixe no chão à frente e uma luz que vai 6 m à frente da cabine e varre a plataforma antes de o comboio aparecer.
+- **Pontinhos e painéis dentro da carruagem (não eram intencionais)**: os pontinhos eram a parede do lado da câmara e o tejadilho desenhados a 12–35% de opacidade com dithering; os painéis vermelhos e brancos eram os topos das carruagens e os tabiques do WC em altura total, vistos em perspetiva sem a parede da frente. Agora o corte é por planos de altura no shader (`uClip`), sem transparência: dentro, sem tejadilho, parede do lado da câmara a 0,55 m, tabiques/topos/bancos a 1,05 m e a parede da plataforma inteira ao fundo; de fora, se o comboio tapar o Nuno junto à borda, o comboio todo fica cortado a 0,95 m. Também corrigido: o tejadilho estava virado para baixo (de fora o comboio parecia aberto); a mala e o bagageiro do lado da plataforma já não desaparecem com o tejadilho.
+- **Imagens a não mexer** (vão ser substituídas por imagens geradas): `img_poca_reflexo`, `img_gaveta`, `img_gancho_farol`, `img_final_alvorada_2`, `img_sinal_giz`.
+- 23 testes de lógica (novos: plano da chegada/partida, enquadramento).
+
 ## Pós-fase 2
 - Passo 0: imagens do Higgsfield `face_abilio_novo`, `face_nuno`, `vitimas_1983` (só fontes para montagens) e `img_morte` (usada tal como está, substitui a montagem) em `assets/imagens/`, registadas em `referencias.json` e `CREDITOS_IMAGENS.md`.
 
@@ -85,7 +92,6 @@ Depois de pôr imagens em `assets/imagens/<id>.png`: `node tools/listar-imagens.
 - O som segue o LEIA-ME à letra; nada em `assets/audio` foi alterado.
 
 ## Falta (próximas fases)
-- Fase 3: comboio, chegada/portas/partida/viagem/túnel.
 - Fase 4: conteúdo V1–V6, almas (6, com retratos), Inês, telejornais 2 e 3, decisões morais, choques.
 - Fase 5: finais, título, créditos com `CREDITOS_AUDIO.md`.
 

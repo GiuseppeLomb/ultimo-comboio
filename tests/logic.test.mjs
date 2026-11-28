@@ -204,7 +204,7 @@ test('morte: nova tentativa repõe tudo menos o caderno', () => {
 });
 
 // ---------- fase 3: comboio ----------
-import { trainState, doorAt, doorUsable, trainNavDef } from '../src/logic/train.js';
+import { trainState, doorAt, doorUsable, trainNavDef, arrivalShot, frameSolve } from '../src/logic/train.js';
 import { TRAIN } from '../src/data/train.js';
 
 test('comboio: longe na espera, chega e pára na Ermida, abre as portas, parte e viaja', () => {
@@ -247,4 +247,32 @@ test('portas: só servem as que ficam ao lado da plataforma; a cabine começa tr
   assert.ok(!pl || pl[pl.length - 1].x < cab.x0, 'trancada: não se chega à cabine');
   const p = findPath(open, 40, 0, cab.x0 + 2, 0);
   assert.ok(p && Math.abs(p[p.length - 1].x - (cab.x0 + 2)) < 0.3);
+});
+
+test('plano da chegada: abre, segura até às portas, volta; corta direto com reduzir movimento; partida idem', () => {
+  const r = (stage, t, loop = 2) => ({ stage, t, loop });
+  assert.equal(arrivalShot(r('espera', 10)).k, 0);
+  assert.ok(arrivalShot(r('chegada', 1)).k > 0 && arrivalShot(r('chegada', 1)).k < 1);
+  assert.equal(arrivalShot(r('chegada', 5)).k, 1);
+  assert.equal(arrivalShot(r('portas', 1.5)).k, 1);
+  assert.equal(arrivalShot(r('portas', 6)).k, 0);
+  assert.equal(arrivalShot(r('chegada', 0.1), true).k, 1);
+  assert.equal(arrivalShot(r('portas', 3.5), true).k, 0);
+  assert.equal(arrivalShot(r('chegada', 1)).ep, arrivalShot(r('portas', 2)).ep);
+  assert.notEqual(arrivalShot(r('chegada', 1)).ep, arrivalShot(r('partida', 1)).ep);
+  assert.ok(arrivalShot(r('portas', 43)).k > 0.5, 'abre enquanto as portas fecham');
+  assert.ok(arrivalShot(r('partida', 1)).k === 1 && arrivalShot(r('viagem', 3)).k === 0);
+});
+
+test('enquadramento: com o comboio longe recua até caberem os dois; perto não mexe', () => {
+  const deg = Math.PI / 180, base = { p: 58 * deg, f: 17 * deg, d0: 7.4, dMax: 16, yHead: 1, yQ: 2.4 };
+  const near = frameSolve({ ...base, sN: 0.5, sQ: 0, sDef: 0.5 });
+  assert.equal(near.d, 7.4); assert.equal(near.shift, 0);
+  const far = frameSolve({ ...base, sN: 4, sQ: -2.6, sDef: 4 });
+  assert.ok(far.d > 7.4 && far.d <= 16 && far.shift < 0);
+  // verificação: com d e o deslocamento, a cabeça fica abaixo do topo e Q acima do fundo
+  const th = (h, y, d) => Math.atan2(d * Math.sin(base.p) - y, h + d * Math.cos(base.p));
+  const sA = 4 + far.shift;
+  assert.ok(th(4 - sA, 1, far.d) >= base.p - base.f + 0.07 - 1e-6);
+  assert.ok(th(-2.6 - sA, 2.4, far.d) <= base.p + base.f - 0.09 + 1e-6);
 });

@@ -59,7 +59,7 @@ export function makeMaterials(T) {
     trainSeat: ps1Mat({ map: T.trainSeat }),
     trainFloor: ps1Mat({ map: T.trainFloor }),
     trainGlass: ps1Mat({ map: T.trainGlass, emissive: 0x060807 }),
-    trainRoof: ps1Mat({ map: T.metalDark, color: 0xa8aca8 }),
+    trainRoof: ps1Mat({ map: T.metal, color: 0xb4b8b2, emissive: 0x1a201c }), // chapa molhada: apanha o céu
     lineMap: ps1Mat({ map: T.lineMap, emissive: 0x101410 }),
     tube: ps1Mat({ color: 0xffffff, emissive: 0xd8ecd8, unlit: true }),
     plain: ps1Mat({}),
@@ -74,6 +74,8 @@ export function makeMaterials(T) {
     fog: ps1Mat({ map: T.fog, color: 0x8a988c, emissive: 0x121612, transparent: true, alpha: 0.42, wrap: 1, side: D }),
     glow: ps1Mat({ map: T.glow, additive: true, unlit: true, color: 0xb8c8a8 }),
     glowRed: ps1Mat({ map: T.glow, additive: true, unlit: true, color: 0xff3020 }),
+    beam: ps1Mat({ map: T.beam, additive: true, unlit: true, color: 0x9aa290, side: D }),
+    doorPool: ps1Mat({ map: T.glow, additive: true, unlit: true, color: 0x000000, side: D }),
     cone: ps1Mat({ map: T.cone, additive: true, unlit: true, color: 0x24302a, side: D }),
     flame: ps1Mat({ map: T.flame, additive: true, unlit: true, color: 0xffffff, fogMode: 1 }),
   };

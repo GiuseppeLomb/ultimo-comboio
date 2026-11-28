@@ -34,7 +34,7 @@ import { createInventory } from './ui/inventory.js';
 import { createNotebook } from './ui/notebook.js';
 import { createMenu } from './ui/menu.js';
 import { TRAIN } from './data/train.js';
-import { trainState, doorAt, doorUsable, trainNavDef } from './logic/train.js';
+import { trainState, doorAt, doorUsable, trainNavDef, arrivalShot, frameSolve } from './logic/train.js';
 import { buildTrain, buildTravel } from './render/train.js';
 
 const DEBUG = new URLSearchParams(location.search).get('debug') === '1';
@@ -145,7 +145,10 @@ async function boot() {
   const lights = [...lampLights, interior, signal, roadLight, lighterLight, introLight];
   const trainLights = tr.lights.map((l) => ({ ...l, x: 0, y: l.ly, z: 0, range: 6.5, intensity: 1.35, color: [0.85, 0.95, 0.88], k: 0 }));
   const passLight = { x: 0, y: 2.4, z: 0, range: 8, intensity: 1.8, color: [0.9, 0.92, 0.8], k: 0, lx: -999, side: 1 };
-  lights.push(...trainLights, passLight);
+  // farol: luz que vai à frente do comboio e varre a plataforma antes de ele aparecer
+  const headLight = { x: 0, y: 1.2, z: TZ - 1.5, range: 9, intensity: 2.4, color: [0.95, 0.97, 0.86], k: 0 };
+  lights.push(...trainLights, passLight, headLight);
+  for (const m of trv.tunnelNear) { m.uniforms.uClip = tr.clip.uClip; m.uniforms.uClipX = tr.clip.uClipX; }
 
   const hud = createHud(TXT, touch);
   const input = createInput(canvas, hud.els);
@@ -170,6 +173,7 @@ async function boot() {
     state: 'start', t: 0, dying: 0, fadeIn: 0, twitch: 0, scaredCd: 0, approachCd: 0, dogT: 12, stepT: 0,
     run: newRun(), useItem: null, pending: null, tutorial: null, wayBack: 0, thunderT: 90,
     aboard: false, trainPend: null, trainDist: 0, lastTravel: false, doorK: 0, passT: 3, creakT: 20, car: -1, wasStopped: true, doorMsgT: 0,
+    frameW: 0, cineK: 0, cineEp: null, cineSkip: false, cineOn: false, cutK: 0, cutX0: 0, cutX1: 0, roofA: 1,
     grid, scene,
     camTarget: new THREE.Vector3(E.x, 0.8, E.z),
     aim: new THREE.Vector3(E.x, 0.8, E.z),
@@ -295,9 +299,11 @@ async function boot() {
     start.classList.add('off');
     beginIntro();
   });
-  skipBtn.addEventListener('click', () => { if (game.state === 'intro') { intro.done = true; } });
+  skipBtn.addEventListener('click', () => { if (game.state === 'intro') intro.done = true; else if (game.cineOn) game.cineSkip = true; });
   window.addEventListener('keydown', (e) => {
-    if (game.state === 'intro' && !skipBtn.hidden && ['Escape', 'Enter', 'Space', 'NumpadEnter'].includes(e.code)) { e.preventDefault(); intro.done = true; }
+    const skipKey = ['Escape', 'Enter', 'Space', 'NumpadEnter'].includes(e.code);
+    if (game.state === 'intro' && !skipBtn.hidden && skipKey) { e.preventDefault(); intro.done = true; }
+    else if (game.state === 'play' && game.cineOn && skipKey && !e.repeat) { e.preventDefault(); game.cineSkip = true; }
   });
   hud.els.btn.addEventListener('pointerdown', (e) => { e.preventDefault(); input.toggleLighter = true; });
   const busy = () => overlay.open || inventory.open || notebook.open || menu.open;
@@ -533,6 +539,15 @@ async function boot() {
     // luzes interiores
     const lk = ts.lightsOn ? 1 : 0;
     for (const L of trainLights) { L.x = tx + L.lx; L.z = TZ + L.lz; L.k = lk; }
+    headLight.x = tx + tr.length + 6; headLight.k = ts.travel && !game.aboard ? 0 : 1;
+    const pk = game.doorK * lk;
+    M.doorPool.uniforms.uColor.value.setRGB(0.66 * pk, 0.78 * pk, 0.65 * pk);
+    for (const d of tr.doors) d.pool.visible = pk > 0.02 && doorUsable(TRAIN, d.x, STATION.platform.x0, STATION.platform.x1);
+    // vidros: de fora vê-se a luz de dentro; de dentro, a noite
+    for (const g of tr.glassMats) {
+      if (game.aboard) g.uniforms.uEmissive.value.setRGB(0.024, 0.03, 0.027);
+      else g.uniforms.uEmissive.value.setRGB(0.024 + 0.3 * lk, 0.03 + 0.36 * lk, 0.027 + 0.3 * lk);
+    }
     M.tube.uniforms.uEmissive.value.setScalar(lk ? 0.85 : 0.04);
     // faixas de luz a passar pelas janelas (candeeiros lá fora; no túnel, luzes de serviço)
     if (ts.travel && ts.speed > 4 && game.aboard) {
@@ -805,6 +820,7 @@ async function boot() {
     }
     st.interiorBulb.uniforms.uEmissive.value.setRGB(interior.k, 0.75 * interior.k, 0.42 * interior.k);
     st.signalGlow.quaternion.copy(camera.quaternion);
+    for (const g of tr.headGlows) g.quaternion.copy(camera.quaternion);
     const rk = roadLight.k;
     st.roadLamp.mat.uniforms.uEmissive.value.setRGB(rk, 0.62 * rk, 0.3 * rk);
     st.roadLamp.glowMat.uniforms.uColor.value.setRGB(0.7 * rk, 0.42 * rk, 0.18 * rk);
@@ -812,8 +828,9 @@ async function boot() {
     st.clock.hour.rotation.z = -((11 + 59 / 60) / 12) * Math.PI * 2;
     st.clock.minute.rotation.z = -(59 / 60) * Math.PI * 2;
 
-    // câmara de jogo
+    // câmara de jogo (com o comboio na estação, recua para ele caber no ecrã)
     if (game.state !== 'intro') {
+      updateFraming(dt, ts, paused);
       gameplayCamera(dt, false);
       if (game.aboard && ts.speed > 1 && !settings.reduceMotion) {
         const a = (0.03 * ts.speed) / TRAIN.speed;
@@ -852,16 +869,18 @@ async function boot() {
     for (const m of C.facade) m.uniforms.uAlpha.value = C.alpha.facade;
     void I;
     {
-      const TC = tr.cut, gx = tr.group.position.x;
+      // dentro: sem tejadilho; a parede do lado da câmara fica com 0,55 m e o resto (tabiques, topos, WC, bancos) com 1,05 m;
+      // a parede da plataforma fica inteira. De fora, se o comboio tapar o Nuno, o comboio todo fica cortado a 0,95 m.
+      const gx = tr.group.position.x, W2 = TRAIN.width / 2, C = tr.clip, CF = tr.clipFar;
       const box = new THREE.Box3(new THREE.Vector3(gx - 0.5, -0.6, TZ - 1.6), new THREE.Vector3(gx + tr.length + 0.5, 3.6, TZ + 1.6));
       const hT = ray.ray.intersectBox(box, hit2);
-      const occT = hT && camera.position.distanceTo(hT) < dist - 0.2;
-      const rT = game.aboard ? 0 : occT ? 0.15 : 1, nT = game.aboard ? 0.12 : occT ? 0.35 : 1;
-      TC.alpha.roof += (rT - TC.alpha.roof) * Math.min(1, dt * 6);
-      TC.alpha.near += (nT - TC.alpha.near) * Math.min(1, dt * 6);
-      for (const m of TC.roof) m.uniforms.uAlpha.value = TC.alpha.roof;
-      for (const m of TC.near) m.uniforms.uAlpha.value = TC.alpha.near;
-      for (const m of trv.tunnelNear) m.uniforms.uAlpha.value = game.aboard ? 0.15 : 1;
+      const occT = !game.aboard && hT && camera.position.distanceTo(hT) < dist - 0.2;
+      game.cutK += ((game.aboard || occT ? 1 : 0) - game.cutK) * Math.min(1, dt * 8);
+      const hy = (y) => 6 + (y - 6) * game.cutK;
+      if (game.aboard) { C.uClip.value.set(-1e9, hy(1.05), TZ + W2 - 0.1, hy(0.55)); CF.uClip.value.set(1e9, 0, 1e9, 0); }
+      else { C.uClip.value.set(-1e9, hy(0.95), -1e9, hy(0.95)); CF.uClip.value.copy(C.uClip.value); }
+      game.roofA = game.aboard ? 0 : 1;
+      for (const m of tr.cut.roof) m.uniforms.uAlpha.value = game.roofA;
     }
 
     // som: ouvinte no Nuno, reverb por zona, vento mais baixo dentro
@@ -898,18 +917,53 @@ async function boot() {
     requestAnimationFrame(frame);
   }
 
+  function updateFraming(dt, ts, paused) {
+    const P = STATION.platform;
+    const onPlat = game.state === 'play' && !game.aboard && player.x > P.x0 - 2.5 && player.x < P.x1 + 2.5 && player.z > P.z0 - 0.8 && player.z < P.z1 + 0.6;
+    const sh = arrivalShot(game.run, settings.reduceMotion);
+    if (sh.ep !== game.cineEp) { game.cineEp = sh.ep; game.cineSkip = false; }
+    const ck = onPlat && !game.cineSkip ? sh.k : 0;
+    if (settings.reduceMotion) game.cineK = ck; // corta direto
+    else game.cineK += (ck - game.cineK) * Math.min(1, dt * (game.cineSkip ? 3 : 5));
+    game.cineOn = onPlat && !game.cineSkip && sh.k > 0.02 && !paused;
+    game.frameW += ((onPlat && ts.visibleAtStation ? 1 : 0) - game.frameW) * Math.min(1, dt * 1.2);
+    // na partida a câmara desliza um pouco atrás do comboio
+    const slide = game.run.stage === 'partida' ? Math.min(4, ts.x - TRAIN.dockX) : 0;
+    game.slide = settings.reduceMotion ? slide : (game.slide || 0) + (slide - (game.slide || 0)) * Math.min(1, dt * 1.5);
+    document.body.classList.toggle('playing', game.state === 'play');
+    if (game.state === 'play') skipBtn.hidden = !game.cineOn;
+    else if (game.state !== 'intro') skipBtn.hidden = true;
+  }
+
   function gameplayCamera(dt, instant) {
     const k = instant ? 1 : 1 - Math.exp(-CONFIG.cam.follow * dt);
     game.camTarget.x += (player.x - game.camTarget.x) * k;
     game.camTarget.z += (player.z - game.camTarget.z) * k;
     const pk = game.portraitK || 0, PC = CONFIG.cam.portrait;
-    const pitch = (CONFIG.cam.pitch + (PC.pitch - CONFIG.cam.pitch) * pk) * deg, d = game.camDist;
+    const pitch = (CONFIG.cam.pitch + (PC.pitch - CONFIG.cam.pitch) * pk) * deg;
+    let d = game.camDist;
     const yaw = (CONFIG.cam.yaw + ((CONFIG.camYawPortrait ?? PC.yaw) - CONFIG.cam.yaw) * pk) * deg;
     game.yaw = yaw;
     // em retrato a câmara roda e olha um pouco à frente: o Nuno fica mais abaixo e a plataforma ocupa a altura do ecrã
     game.aim.copy(game.camTarget);
     game.aim.x -= Math.sin(yaw) * PC.lookAhead * pk;
     game.aim.z -= Math.cos(yaw) * PC.lookAhead * pk;
+    // comboio na estação: recua e desliza até caberem a cabeça do Nuno (em cima) e um ponto do comboio (em baixo).
+    // Parado: metade do tejadilho do lado da plataforma; no plano da chegada/partida: o comboio inteiro.
+    const w = instant ? 0 : Math.max(game.frameW, game.cineK);
+    if (w > 0.001) {
+      const fx = -Math.sin(yaw), fz = -Math.cos(yaw), rx = Math.cos(yaw), rz = -Math.sin(yaw);
+      const ck = game.cineK, W2 = TRAIN.width / 2;
+      const qz = TZ + 0.3 * (1 - ck) + (W2 + 0.3) * ck, qy = 3.2 * (1 - ck) + 1.0 * ck;
+      const nx = game.camTarget.x, nz = game.camTarget.z;
+      const qx = nx - (rz / rx) * (qz - nz);
+      const sol = frameSolve({ p: pitch, f: (CONFIG.cam.fov * deg) / 2, d0: d, dMax: Math.max(d, 12.5 + 3 * ck),
+        sN: fx * nx + fz * nz, sQ: fx * qx + fz * qz, sDef: fx * game.aim.x + fz * game.aim.z, yHead: 1.0, yQ: qy - game.aim.y });
+      d += (sol.d - d) * w;
+      game.aim.x += fx * sol.shift * w + (game.slide || 0) * ck; game.aim.z += fz * sol.shift * w;
+    }
+    U.uFogNear.value = d - 1.5;
+    U.uFogFar.value = d + 14 + PC.fog * pk;
     camOff.set(Math.sin(yaw) * Math.cos(pitch) * d, Math.sin(pitch) * d, Math.cos(yaw) * Math.cos(pitch) * d);
     camera.position.copy(game.aim).add(camOff);
   }

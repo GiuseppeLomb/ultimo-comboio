@@ -78,3 +78,31 @@ export function trainNavDef(T, locked = true) {
   if (locked) { const cab = T.cars.find((c) => c.cab); block.push({ rect: [cab.x0 - 0.5, -1, cab.x0 + 0.15, 1] }); }
   return { bounds: [-1, -2, T.cars[T.cars.length - 1].x1 + 1, 2], cell: 0.2, walk, block };
 }
+
+// Plano da chegada e da partida: peso 0..1 da câmara larga e o episódio (para se poder saltar).
+// Chegada: abre em 2,5 s, segura até as portas abrirem, volta em 2,5 s.
+// Partida: abre enquanto as portas fecham (ele arranca depressa), segura 2,5 s e volta.
+// Com "reduzir movimento" corta direto (0 ou 1).
+export function arrivalShot(run, reduce = false) {
+  const s = run.stage, t = run.t;
+  const sm = (x) => { const k = Math.min(1, Math.max(0, x)); return k * k * (3 - 2 * k); };
+  if (s === 'chegada') return { ep: run.loop + 'c', k: reduce ? 1 : sm(t / 2.5) };
+  if (s === 'portas' && t < 4.5) return { ep: run.loop + 'c', k: reduce ? (t < 3 ? 1 : 0) : 1 - sm((t - 2) / 2.5) };
+  const D = LOOP.doors;
+  if (s === 'portas' && t >= D - 4.5) return { ep: run.loop + 'p', k: reduce ? (t >= D - 3 ? 1 : 0) : sm((t - (D - 4.5)) / 2.5) };
+  if (s === 'partida') return { ep: run.loop + 'p', k: reduce ? (t < 2.8 ? 1 : 0) : 1 - sm((t - 2.5) / 2.5) };
+  return { ep: null, k: 0 };
+}
+
+// Enquadramento: distância e deslocamento do alvo (ao longo da vista) para caberem no ecrã a cabeça do Nuno (em cima)
+// e um ponto Q do comboio (em baixo). p = inclinação, f = metade do campo vertical (rad), s = coordenada ao longo da vista.
+export function frameSolve({ p, f, d0, dMax, sN, sQ, sDef, yHead = 1, yQ = 0, top = 0.07, bottom = 0.09 }) {
+  const a = p - f + top, b = p + f - bottom;
+  const ta = Math.tan(a), tb = Math.tan(b), sp = Math.sin(p), cp = Math.cos(p);
+  const need = (sN - sQ + yHead / ta - yQ / tb) / (sp * (1 / ta - 1 / tb));
+  const d = Math.min(dMax, Math.max(d0, need));
+  const lo = sN - ((d * sp - yHead) / ta - d * cp);
+  const hi = sQ - ((d * sp - yQ) / tb - d * cp);
+  const sA = lo <= hi ? Math.min(hi, Math.max(lo, sDef)) : (lo + hi) / 2;
+  return { d, shift: sA - sDef };
+}

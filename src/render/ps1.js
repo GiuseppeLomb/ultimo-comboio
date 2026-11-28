@@ -47,6 +47,7 @@ uniform float uFogNear, uFogFar, uUnlit, uWrap;
 uniform vec2 uSnap, uScroll;
 uniform vec3 uRim;
 varying vec3 vLight;
+varying vec3 vWP;
 varying vec2 vUvA;
 varying float vW;
 varying float vFog;
@@ -78,6 +79,7 @@ void main() {
   float rim = 1.0 - max(dot(n, normalize(cameraPosition - wp.xyz)), 0.0);
   L += uRim * rim * rim;
   vLight = L;
+  vWP = wp.xyz;
   vec4 mv = viewMatrix * wp;
   vec4 cp = projectionMatrix * mv;
   if (cp.w > 0.0) {
@@ -95,12 +97,17 @@ const FRAG = /* glsl */ `
 uniform sampler2D uMap;
 uniform float uHasMap, uAlpha, uAlphaTest, uFogMode, uBlend;
 uniform vec3 uColor, uEmissive, uFogColor;
+// corte por planos (comboio): acima de uma altura, por faixas de z e dentro de um intervalo de x
+uniform vec4 uClip;
+uniform vec2 uClipX;
+varying vec3 vWP;
 varying vec3 vLight;
 varying vec2 vUvA;
 varying float vW;
 varying float vFog;
 ${BAYER}
 void main() {
+  if (vWP.x > uClipX.x && vWP.x < uClipX.y && ((vWP.z > uClip.x && vWP.y > uClip.y) || (vWP.z > uClip.z && vWP.y > uClip.w))) discard;
   vec2 uv = vUvA / vW;
   vec4 t = vec4(1.0);
   if (uHasMap > 0.5) t = texture2D(uMap, uv);
@@ -134,6 +141,8 @@ export function ps1Mat(opts = {}) {
       uRim: { value: new THREE.Vector3(...(opts.rim || [0, 0, 0])) },
       uFogMode: { value: opts.fogMode ?? (opts.additive ? 1 : 0) },
       uBlend: { value: blend ? 1 : 0 },
+      uClip: { value: new THREE.Vector4(1e9, 0, 1e9, 0) },
+      uClipX: { value: new THREE.Vector2(-1e9, 1e9) },
     },
     vertexShader: VERT,
     fragmentShader: FRAG,

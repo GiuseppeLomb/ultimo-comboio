@@ -123,6 +123,8 @@ body.cine #topBtns > :not(#btnHelp) { opacity: 0; pointer-events: none; }
   min-width: 96px; min-height: 44px; font: inherit; font-size: 22px; letter-spacing: 2px; color: var(--dim);
   background: rgba(0, 0, 0, .5); border: 1px solid #3c423a; cursor: pointer;
 }
+/* plano da chegada/partida: acima do botão da chama e das dicas (e longe do painel de debug, à esquerda) */
+body.playing #btnSkip { bottom: calc(max(14px, env(safe-area-inset-bottom)) + 84px); min-height: 40px; font-size: 20px; }
 
 /* Camada de imagem (interações) */
 #ov {

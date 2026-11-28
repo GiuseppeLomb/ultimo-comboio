@@ -554,6 +554,13 @@ export function makeTextures() {
     const v = Math.pow(1 - y / 32, 1.6) * 255 * (0.85 + H(x, y, 8) * 0.15);
     return [v, v, v];
   }, null, { clamp: true, mip: false });
+  // feixe dos faróis visto de cima: estreito e forte junto ao farol, largo e fraco ao longe
+  T.beam = gen(64, 32, (x, y) => {
+    const u = x / 63, w = 0.14 + 0.86 * u, e = Math.abs(y - 15.5) / 16 / w;
+    if (e > 1) return [0, 0, 0];
+    const v = Math.pow(1 - u, 1.3) * Math.pow(1 - e, 1.4) * 255;
+    return [v, v, v];
+  }, null, { clamp: true, mip: false });
   T.flame = gen(16, 16, (x, y) => {
     const dx = (x - 7.5) / 4, dy = (y - 10) / 7;
     const r = Math.hypot(dx * (1 + Math.max(0, -dy)), dy);

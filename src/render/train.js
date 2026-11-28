@@ -1,4 +1,4 @@
-// Regional 4413: 3 carruagens + cabine, em corte (tejadilho e parede do lado da câmara desaparecem quando estás dentro).
+// Regional 4413: 3 carruagens + cabine, em corte (dentro: sem tejadilho e paredes cortadas por planos de altura).
 // Coordenadas locais (ver src/data/train.js). O grupo move-se no mundo; as portas do lado da plataforma correm.
 import * as THREE from 'three';
 import { Builder, T, V } from './builder.js';
@@ -19,7 +19,7 @@ export function buildTrain(M, TR) {
   // uma parede lateral com janelas e aberturas de porta; side = -1 (plataforma) ou +1 (lado da câmara)
   function sideWall(c, side, doorsHere) {
     const z0 = side < 0 ? -W2 : W2 - 0.08, z1 = z0 + 0.08;
-    const g = side > 0 ? { group: 'near' } : {};
+    const g = { group: side > 0 ? 'near' : 'far' };
     const fm = side < 0 ? { f: M.trainWall } : { k: M.trainWall }; // face interior
     const holes = doorsHere.map((d) => [d - TR.doorW / 2, d + TR.doorW / 2]).sort((a, b2) => a[0] - b2[0]);
     const spans = [];
@@ -52,11 +52,11 @@ export function buildTrain(M, TR) {
       lb.box(M.trainPaint, TR.doorW / 2 - 0.02, DOORH - 0.12, 0.05, { m: T(0, 0.12, z), ...paintOpt(0.12) });
       lb.quad(M.trainGlass, V(-0.16, 1.2, z + (side < 0 ? -0.03 : 0.03)), V(0.32, 0, 0), V(0, 0.75, 0), { uv: [0, 0, 1, 1], double: true });
       const m = lb.mesh();
+      if (side < 0) m.traverse((o) => { o.userData.far = true; });
       m.userData.base = dx + (s * TR.doorW) / 4;
       m.userData.s = s;
       m.position.x = m.userData.base;
       group.add(m);
-      if (side > 0) m.traverse((o) => { o.userData.static = true; });
       res.push(m);
     }
     return res;
@@ -83,14 +83,15 @@ export function buildTrain(M, TR) {
       wb(M.trainPaint, ex, ex + 0.08, 2.1, TOP, -0.45, 0.45, { ...paintOpt(2.1), faceMat: fm });
     }
     // tejadilho arqueado
-    const rq = (o, eu, ev) => b.quad(M.trainRoof, o, eu, ev, { tile: 1.5, segU: Math.ceil((c.x1 - c.x0) / 2), group: 'roof', col: k3(0.8) });
+    // (ev antes de eu: a face fica virada para cima e vê-se de fora)
+    const rq = (o, eu, ev) => b.quad(M.trainRoof, o, ev, eu, { tile: 1.5, segV: Math.ceil((c.x1 - c.x0) / 2), group: 'roof', col: k3(0.8) });
     rq(V(c.x0, TOP, -W2), V(c.x1 - c.x0, 0, 0), V(0, 0.33, 0.65));
     rq(V(c.x1, TOP, W2), V(c.x0 - c.x1, 0, 0), V(0, 0.33, -0.65));
     rq(V(c.x0, TOP + 0.33, -W2 + 0.65), V(c.x1 - c.x0, 0, 0), V(0, 0, (W2 - 0.65) * 2));
     for (let x = c.x0 + 3; x < c.x1 - 2; x += 5) wb(M.metalDark, x - 0.5, x + 0.5, TOP + 0.33, TOP + 0.5, -0.4, 0.4, { group: 'roof', col: k3(0.6) });
     // portas
     for (const d of doorsHere) {
-      out.doors.push({ x: d, leaves: doorLeaves(d, -1) });
+      out.doors.push({ x: d, leaves: doorLeaves(d, -1), pool: null });
       doorLeaves(d, 1);
     }
 
@@ -113,7 +114,7 @@ export function buildTrain(M, TR) {
         face = -face;
       }
       // bagageiros
-      for (const zs of [-1, 1]) wb(M.metal, c.x0 + 0.3, c.x1 - 0.3, 2.15, 2.19, zs < 0 ? -W2 + 0.08 : W2 - 0.48, zs < 0 ? -W2 + 0.48 : W2 - 0.08, { tile: 1, group: zs > 0 ? 'near' : 'roof', col: k3(0.7) });
+      for (const zs of [-1, 1]) wb(M.metal, c.x0 + 0.3, c.x1 - 0.3, 2.15, 2.19, zs < 0 ? -W2 + 0.08 : W2 - 0.48, zs < 0 ? -W2 + 0.48 : W2 - 0.08, { tile: 1, group: zs > 0 ? 'near' : 'far', col: k3(0.7) });
       // tubos de luz no teto e as luzes (lógicas)
       for (const fx of [0.22, 0.5, 0.78]) {
         const lx = c.x0 + (c.x1 - c.x0) * fx;
@@ -129,17 +130,17 @@ export function buildTrain(M, TR) {
       wb(M.trainWall, w0, w1, 0.12, TOP, 0.5, 0.56, { tile: 1, group: 'near' });
       wb(M.plain, w1 - 0.6, w1 - 0.1, 0.12, 0.55, -W2 + 0.12, -W2 + 0.62, { col: [0.85, 0.85, 0.82] }); // sanita
       wb(M.plain, w0 + 0.3, w0 + 0.9, 0.85, 0.95, -W2 + 0.1, -W2 + 0.45, { col: [0.8, 0.8, 0.78] }); // lavatório
-      b.vdecal(M.plain, w0 + 0.6, 1.2, -W2 + 0.09, 0.55, 0.65, 0, { col: [0.55, 0.6, 0.58] }); // espelho
+      b.vdecal(M.plain, w0 + 0.6, 1.2, -W2 + 0.09, 0.55, 0.65, 0, { col: [0.55, 0.6, 0.58], group: 'far' }); // espelho
       out.anchors.espelho = [w0 + 0.6, 1.5, -W2 + 0.2];
-      wb(M.plain, 26.3, 26.5, 1.4, 1.75, -W2 + 0.08, -W2 + 0.16, { col: [0.6, 0.1, 0.08] }); // alavanca
-      wb(M.metalDark, 26.25, 26.55, 1.5, 1.55, -W2 + 0.16, -W2 + 0.3, { col: k3(0.5) });
+      wb(M.plain, 26.3, 26.5, 1.4, 1.75, -W2 + 0.08, -W2 + 0.16, { col: [0.6, 0.1, 0.08], group: 'far' }); // alavanca
+      wb(M.metalDark, 26.25, 26.55, 1.5, 1.55, -W2 + 0.16, -W2 + 0.3, { col: k3(0.5), group: 'far' });
       out.anchors.alavanca = [26.4, 1.55, -W2 + 0.2];
-      wb(M.woodRaw, 22.0, 22.75, 2.19, 2.52, -W2 + 0.1, -W2 + 0.45, { tile: 0.5, group: 'roof', col: [0.7, 0.5, 0.35] }); // mala
+      wb(M.woodRaw, 22.0, 22.75, 2.19, 2.52, -W2 + 0.1, -W2 + 0.45, { tile: 0.5, group: 'far', col: [0.7, 0.5, 0.35] }); // mala
       out.anchors.mala = [22.4, 2.3, -W2 + 0.3];
     }
     // carruagem 1: mapa da linha
     if (c.id === 1) {
-      b.vdecal(M.lineMap, 46, 1.45, -W2 + 0.09, 1.8, 0.45);
+      b.vdecal(M.lineMap, 46, 1.45, -W2 + 0.09, 1.8, 0.45, 0, { group: 'far' });
       out.anchors.mapa = [46, 1.65, -W2 + 0.2];
     }
     // cabine
@@ -151,8 +152,8 @@ export function buildTrain(M, TR) {
       wb(M.trainPaint, nx - 0.1, nx, 1.15, 2.35, -W2, -1.0, { ...paintOpt(1.15) });
       wb(M.trainPaint, nx - 0.1, nx, 1.15, 2.35, 1.0, W2, { ...paintOpt(1.15), group: 'near' });
       b.quad(M.trainGlass, V(nx - 0.05, 1.15, 1.0), V(0, 0, -2.0), V(0, 1.2, 0), { uv: [0, 0, 1, 1], double: true });
-      wb(M.metalDark, nx - 0.05, nx + 0.05, 2.45, 2.8, -0.7, 0.7, {}); // caixa do rolo de destino
-      b.quad(M.plain, V(nx + 0.06, 2.5, 0.6), V(0, 0, -1.2), V(0, 0.25, 0), { uv: [0, 0, 1, 1], col: [0.1, 0.1, 0.11] });
+      wb(M.metalDark, nx - 0.05, nx + 0.05, 2.45, 2.8, -0.7, 0.7, { group: 'keep' }); // caixa do rolo de destino (não é cortada)
+      b.quad(M.plain, V(nx + 0.06, 2.5, 0.6), V(0, 0, -1.2), V(0, 0.25, 0), { uv: [0, 0, 1, 1], col: [0.1, 0.1, 0.11], group: 'keep' });
       out.anchors.rolo = [nx - 0.3, 2.6, 0];
       for (const hz of [-0.9, 0.9]) wb(M.tube, nx, nx + 0.04, 0.35, 0.55, hz - 0.12, hz + 0.12, {}); // faróis
       wb(M.metalDark, nx, nx + 0.2, 0.85, 0.95, -0.05, 0.05, {}); // gancho do farol
@@ -168,13 +169,13 @@ export function buildTrain(M, TR) {
       out.anchors.manipulo = [nx - 0.55, 1.25, -0.55];
       wb(M.metalDark, nx - 0.7, nx - 0.3, 1.1, 1.3, 0.55, 0.95, { col: [0.5, 0.55, 0.5] }); // rádio
       out.anchors.radio = [nx - 0.5, 1.25, 0.75];
-      wb(M.woodRaw, nx - 1.3, nx - 0.9, 1.3, 1.65, W2 - 0.12, W2 - 0.08, { group: 'near' }); // suporte do horário
-      out.anchors.suporte = [nx - 1.1, 1.5, W2 - 0.3];
-      wb(M.plain, nx - 1.2, nx - 1.18, 2.2, TOP, -0.02, 0.02, { col: k3(0.2) }); // cordão do apito
+      wb(M.woodRaw, nx - 1.3, nx - 0.9, 1.3, 1.65, -W2 + 0.08, -W2 + 0.12, { group: 'far' }); // suporte do horário (parede da plataforma, fica à vista)
+      out.anchors.suporte = [nx - 1.1, 1.5, -W2 + 0.3];
+      wb(M.plain, nx - 1.2, nx - 1.18, 2.2, TOP, -0.02, 0.02, { col: k3(0.2), group: 'keep' }); // cordão do apito
       out.anchors.apito = [nx - 1.2, 2.3, 0];
       out.anchors.vidro = [nx - 0.15, 1.7, 0];
       // suporte da lanterna (parede da plataforma)
-      wb(M.metalDark, 57.4, 57.7, 1.3, 1.36, -W2 + 0.08, -W2 + 0.3, {});
+      wb(M.metalDark, 57.4, 57.7, 1.3, 1.36, -W2 + 0.08, -W2 + 0.3, { group: 'far' });
       out.anchors.lanterna = [57.55, 1.6, -W2 + 0.25];
       out.lights.push({ car: 0, lx: 58.3, ly: 2.6, lz: 0 });
       wb(M.tube, 57.6, 59.0, 2.82, 2.86, -0.07, 0.07, { group: 'roof' });
@@ -198,14 +199,55 @@ export function buildTrain(M, TR) {
   for (const hz of [-0.9, 0.9]) wb(M.plain, -0.04, 0, 0.4, 0.55, hz - 0.1, hz + 0.1, { col: [0.9, 0.1, 0.06] });
 
   const meshes = b.build(group);
-  for (const m of meshes) {
-    const g = m.userData.group;
-    if (g === 'roof' || g === 'near') { m.material = cloneMat(m.material); out.cut[g].push(m.material); }
-  }
-  // portas fixas do lado da câmara também desaparecem com a parede
+  for (const m of meshes) if (m.userData.group === 'roof') { m.material = cloneMat(m.material); out.cut.roof.push(m.material); }
+  // corte por planos partilhado por todos os materiais do comboio (sem transparência pontilhada):
+  // uClip = (z a partir do qual corta, altura; z da parede do lado da câmara, altura), uClipX = intervalo de x
+  // A: tudo; B: a parede da plataforma e o que lá está pendurado (dentro fica inteira; é o fundo do plano)
+  const mk = () => ({ uClip: { value: new THREE.Vector4(1e9, 0, 1e9, 0) }, uClipX: { value: new THREE.Vector2(-1e9, 1e9) } });
+  out.clip = mk();
+  out.clipFar = mk();
+  const own = new Map();
+  out.glassMats = [];
   group.traverse((o) => {
-    if (o.isMesh && o.userData.static) { o.material = cloneMat(o.material); out.cut.near.push(o.material); }
+    if (!o.isMesh || o.userData.group === 'keep') return;
+    const far = o.userData.far || o.userData.group === 'far';
+    if (!out.cut.roof.includes(o.material)) {
+      const key = o.material.uuid + (far ? 'B' : 'A');
+      if (!own.has(key)) {
+        own.set(key, cloneMat(o.material));
+        if (o.material === M.trainGlass) out.glassMats.push(own.get(key));
+      }
+      o.material = own.get(key);
+    }
+    const C = far ? out.clipFar : out.clip;
+    o.material.uniforms.uClip = C.uClip;
+    o.material.uniforms.uClipX = C.uClipX;
   });
+  // luz das portas abertas derramada na plataforma
+  for (const d of out.doors) {
+    const pb = new Builder();
+    pb.quad(M.doorPool, V(d.x - 2.1, 0.015, -W2 - 4.6), V(4.2, 0, 0), V(0, 0, 6.0), { uv: [0, 0, 1, 1], double: true }); // centro já na plataforma
+    d.pool = pb.mesh();
+    d.pool.visible = false;
+    group.add(d.pool);
+  }
+  // faróis: brilho nos vidros e feixe no chão à frente (varre a plataforma antes de o comboio aparecer)
+  const nx = cab.x1;
+  out.headGlows = [];
+  const glowMat = cloneMat(M.glow);
+  glowMat.uniforms.uColor.value.setRGB(0.95, 0.97, 0.85);
+  for (const hz of [-0.9, 0.9]) {
+    const gb = new Builder();
+    gb.quad(glowMat, V(-0.9, -0.9, 0), V(1.8, 0, 0), V(0, 1.8, 0), { uv: [0, 0, 1, 1] });
+    const g = gb.mesh();
+    g.position.set(nx + 0.15, 0.45, hz);
+    group.add(g);
+    out.headGlows.push(g);
+  }
+  const bb = new Builder();
+  bb.quad(M.beam, V(nx + 0.1, 0.03, -3.4), V(24, 0, 0), V(0, 0, 6.8), { uv: [0, 0, 1, 1], double: true });
+  out.beam = bb.mesh();
+  group.add(out.beam);
   out.length = cab.x1;
   return out;
 }
