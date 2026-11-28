@@ -41,6 +41,72 @@ async function fotoBorrada(nome, k = 8) {
   return b;
 }
 
+// imagens do Higgsfield guardadas em assets/imagens (fontes de montagem)
+const locais = new Map();
+async function local(nome) {
+  if (!locais.has(nome)) locais.set(nome, await loadImage(OUT + nome));
+  return locais.get(nome);
+}
+// recorta um fundo liso: enche a partir das margens só o que é parecido com o fundo (a cara, cercada de cabelo e boné, fica)
+function semFundo(im, tol = 52) {
+  const w = im.width, h = im.height;
+  const c = createCanvas(w, h), g = c.getContext('2d');
+  g.drawImage(im, 0, 0);
+  const d = g.getImageData(0, 0, w, h), p = d.data;
+  const bg = new Uint8Array(w * h);
+  const ref = (k) => [p[k * 4], p[k * 4 + 1], p[k * 4 + 2]];
+  const fila = [];
+  for (let x = 0; x < w; x++) { fila.push(x, (h - 1) * w + x); }
+  for (let y = 0; y < h; y++) { fila.push(y * w, y * w + w - 1); }
+  const seeds = fila.map((k) => ref(k));
+  const perto = (k, c0) => Math.hypot(p[k * 4] - c0[0], p[k * 4 + 1] - c0[1], p[k * 4 + 2] - c0[2]) < tol;
+  const cor = new Array(w * h);
+  for (let n = 0; n < fila.length; n++) { const k = fila[n]; if (bg[k]) continue; bg[k] = 1; cor[k] = seeds[n]; }
+  // só as margens da metade de cima (o fundo); em baixo está a farda até à margem
+  let q = fila.filter((k) => Math.floor(k / w) < h * 0.75 && bg[k]);
+  while (q.length) {
+    const nq = [];
+    for (const k of q) {
+      const x = k % w, y = (k / w) | 0, c0 = cor[k];
+      for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+        const xx = x + dx, yy = y + dy;
+        if (xx < 0 || yy < 0 || xx >= w || yy >= h) continue;
+        const kk = yy * w + xx;
+        if (bg[kk] === 2 || !perto(kk, c0)) continue;
+        bg[kk] = 2; cor[kk] = c0; nq.push(kk);
+      }
+    }
+    q = nq;
+  }
+  // margens de baixo que não são fundo (farda) voltam a contar como figura
+  for (let k = 0; k < w * h; k++) if (bg[k] === 1 && Math.floor(k / w) >= h * 0.75) bg[k] = 0;
+  // máscara com borda suave (reduz e amplia)
+  const m = createCanvas(w, h), mg = m.getContext('2d');
+  const md = mg.createImageData(w, h);
+  for (let k = 0; k < w * h; k++) { md.data[k * 4 + 3] = bg[k] ? 0 : 255; }
+  mg.putImageData(md, 0, 0);
+  const sm = createCanvas(Math.ceil(w / 6), Math.ceil(h / 6)); sm.getContext('2d').drawImage(m, 0, 0, sm.width, sm.height);
+  g.globalCompositeOperation = 'destination-in';
+  g.drawImage(sm, 0, 0, w, h);
+  return c;
+}
+// retrato em vinheta oval suave (como as fotografias antigas): sem recortar a figura
+function vinheta(im, cx = 0.5, cy = 0.52, rx = 0.42, ry = 0.5) {
+  const w = im.width, h = im.height, c = createCanvas(w, h), g = c.getContext('2d');
+  g.drawImage(im, 0, 0);
+  g.globalCompositeOperation = 'destination-in';
+  g.save(); g.translate(w * cx, h * cy); g.scale(rx * w, ry * h);
+  const gr = g.createRadialGradient(0, 0, 0.62, 0, 0, 1);
+  gr.addColorStop(0, 'rgba(0,0,0,1)'); gr.addColorStop(1, 'rgba(0,0,0,0)');
+  g.fillStyle = gr; g.fillRect(-1, -1, 2, 2); g.restore();
+  return c;
+}
+// recorta uma célula de uma imagem (sx, sy, sw, sh) para um retângulo de destino, a cobrir
+function celula(g, im, sx, sy, sw, sh, x, y, w, h) {
+  const s0 = Math.max(w / sw, h / sh), cw = w / s0, ch = h / s0;
+  g.drawImage(im, sx + (sw - cw) / 2, sy + (sh - ch) * 0.3, cw, ch, x, y, w, h);
+}
+
 // ---------- ajudantes ----------
 let seed = 7;
 const rnd = () => ((seed = (seed * 1664525 + 1013904223) >>> 0) / 4294967296);
@@ -281,10 +347,13 @@ const M = {
     papel(g, 330, 70, 940, 760, { tone: [230, 224, 206], rot: -0.04, dirt: 0.3 });
     g.save(); g.translate(800, 450); g.rotate(-0.04);
     const loco = await foto('locomotiva');
-    g.save(); g.beginPath(); g.rect(-420, -330, 840, 600); g.clip(); cover(g, loco, 840, 600); g.restore();
-    g.save(); g.translate(-420, -330); cover(g, loco, 840, 600); g.restore();
-    g.fillStyle = 'rgba(160,120,60,0.25)'; g.fillRect(-420, -330, 840, 600);
-    silhueta(g, -120, -40, 240, 310, 'rgba(20,16,12,0.92)');
+    g.save(); g.beginPath(); g.rect(-420, -330, 840, 600); g.clip();
+    g.save(); g.translate(-420, -330); cover(g, loco, 840, 600, 0.5, 0.6); g.restore();
+    const ab = vinheta(await local('face_abilio_novo.png'), 0.5, 0.5, 0.46, 0.58);
+    const hh = 560, ww = hh * ab.width / ab.height;
+    g.drawImage(ab, -ww / 2 + 40, 270 - hh, ww, hh);
+    g.fillStyle = 'rgba(160,120,60,0.22)'; g.fillRect(-420, -330, 840, 600);
+    g.restore();
     g.restore();
   },
   async img_cartao_maquinista(g) {
@@ -294,7 +363,8 @@ const M = {
     g.save(); g.translate(800, 470); g.rotate(0.02);
     g.fillStyle = '#26324a'; g.fillRect(-550, -300, 1100, 90);
     txt(g, 'CARTÃO DE IDENTIFICAÇÃO · PESSOAL DE TRACÇÃO', 0, -255, { size: 34, color: '#e8e4d8' });
-    g.fillStyle = '#9a9888'; g.fillRect(-500, -170, 300, 380); silhueta(g, -500, -170, 300, 380, '#1c1a16');
+    g.save(); g.beginPath(); g.rect(-500, -170, 300, 380); g.clip(); g.save(); g.translate(-500, -170); cover(g, await local('face_abilio_novo.png'), 300, 380, 0.5, 0.25); g.restore(); g.restore();
+    g.strokeStyle = 'rgba(30,26,20,0.8)'; g.lineWidth = 4; g.strokeRect(-500, -170, 300, 380);
     txt(g, 'Abílio Queirós', 170, -90, { size: 62 });
     txt(g, 'Maquinista de 1.ª', 170, 10, { size: 50 });
     txt(g, 'Escala: Regional 4413', 170, 100, { size: 46 });
@@ -312,7 +382,7 @@ const M = {
   async img_tv_3(g) {
     await tv(g, async (sg, w, h) => {
       sg.fillStyle = '#222'; sg.fillRect(0, 0, w, h);
-      sg.fillStyle = '#8a8a80'; sg.fillRect(w * 0.33, h * 0.1, w * 0.34, h * 0.62); silhueta(sg, w * 0.33, h * 0.1, w * 0.34, h * 0.62, '#202020');
+      sg.save(); sg.translate(w * 0.32, h * 0.06); cover(sg, await local('face_nuno.png'), w * 0.36, h * 0.66, 0.5, 0.25); sg.restore();
       estatica(sg, 0, 0, w, h, 0.45);
     }, 'DESAPARECIDO: NUNO FERREIRA, 24 ANOS');
   },
@@ -322,9 +392,12 @@ const M = {
     papel(g, 150, 60, 1300, 790, { rot: 0.015 });
     txt(g, 'AS VÍTIMAS DA CURVA DA SENHORA', 800, 140, { size: 60 });
     const nomes = ['Maria do Céu Lopes', 'Joaquim Ventura', 'Rita Ventura', 'Padre Armindo Sá', 'Fernando Gil', 'Laura Pinto'];
+    const vit = await local('vitimas_1983.png');
     nomes.forEach((n, i) => {
       const x = 230 + (i % 3) * 400, y = 210 + Math.floor(i / 3) * 310;
-      g.fillStyle = '#9b958a'; g.fillRect(x, y, 200, 240); silhueta(g, x, y, 200, 240, '#26221c');
+      const cx = i % 3, cy = Math.floor(i / 3);
+      celula(g, vit, 46 + cx * 318, 16 + cy * 330, 278, 300, x, y, 200, 240);
+      g.strokeStyle = 'rgba(30,26,20,0.7)'; g.lineWidth = 3; g.strokeRect(x, y, 200, 240);
       txt(g, n, x + 100 + 90, y + 270, { size: 30 });
       txt(g, `lugar ${[4, 9, 10, 13, 15, 21][i]}`, x + 300, y + 120, { size: 26, color: '#444' });
     });
