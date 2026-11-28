@@ -12,7 +12,7 @@ Novembro de 1998, quase meia-noite. Perdeste o último autocarro. O último comb
 - Clicar no que brilha: examinar. H ou ?: comandos.
 
 ## Técnica
-Sem passo de build: `index.html` + ES modules + importmap. Three.js com shader próprio (salto de vértices, texturas afins, luz Gouraud, cor de 15 bits com dithering). Texturas e som gerados por código. Estado do trabalho em [PROGRESSO.md](PROGRESSO.md).
+Sem passo de build: `index.html` + ES modules + importmap. Three.js com shader próprio (salto de vértices, texturas afins, luz Gouraud, cor de 15 bits com dithering). Texturas geradas por código; personagens CC0 em `assets/modelos`, som e música em `assets/audio`. Estado do trabalho em [PROGRESSO.md](PROGRESSO.md).
 
 Correr localmente: qualquer servidor estático na raiz (ex.: `python -m http.server`). Testes da lógica: `node --test tests/logic.test.mjs`.
 
