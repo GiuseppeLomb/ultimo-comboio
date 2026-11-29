@@ -9,6 +9,7 @@ import { NodeIO } from '@gltf-transform/core';
 import { ALL_EXTENSIONS, EXTMeshoptCompression, KHRTextureBasisu } from '@gltf-transform/extensions';
 import { dedup, prune, resample, weld, reorder, quantize } from '@gltf-transform/functions';
 import { MeshoptEncoder, MeshoptDecoder } from 'meshoptimizer';
+import { createCanvas, loadImage } from '@napi-rs/canvas';
 import { readdirSync, statSync, existsSync, mkdtempSync, writeFileSync, readFileSync, rmSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
 import { join, dirname } from 'node:path';
@@ -29,24 +30,31 @@ export function findKtx() {
   return null;
 }
 
-// texturas de cor em ETC1S (pequenas); normais e máscaras em UASTC (mais fiéis)
+// texturas de cor em ETC1S (pequenas); normais e máscaras em UASTC (mais fiéis). Antes: reduzidas para
+// MAXTEX px no lado maior (múltiplos de 4) e passadas a PNG RGBA (o ktx não lê todos os formatos de entrada).
+export const MAXTEX = 1024;
 async function texturasKtx2(doc, ktx) {
   const texs = doc.getRoot().listTextures().filter((t) => t.getMimeType() !== 'image/ktx2');
   if (!texs.length) return 0;
   if (!ktx) { console.warn('  aviso: há texturas mas o KTX-Software não está instalado; ficam em', texs.map((t) => t.getMimeType()).join(', ')); return 0; }
   const tmp = mkdtempSync(join(tmpdir(), 'uc-ktx-'));
-  const normais = new Set();
-  for (const m of doc.getRoot().listMaterials()) { const n = m.getNormalTexture(); if (n) normais.add(n); }
+  const linearTex = new Set();
+  for (const m of doc.getRoot().listMaterials()) for (const x of [m.getNormalTexture(), m.getMetallicRoughnessTexture(), m.getOcclusionTexture()]) if (x) linearTex.add(x);
   let i = 0;
   for (const t of texs) {
-    const ext = t.getMimeType() === 'image/jpeg' ? '.jpg' : '.png';
-    const a = join(tmp, `t${i}${ext}`), b = join(tmp, `t${i}.ktx2`); i++;
-    writeFileSync(a, t.getImage());
-    const linear = normais.has(t);
+    const a = join(tmp, `t${i}.png`), b = join(tmp, `t${i}.ktx2`); i++;
+    const im = await loadImage(Buffer.from(t.getImage()));
+    const k = Math.min(1, MAXTEX / Math.max(im.width, im.height));
+    const w = Math.max(4, Math.round((im.width * k) / 4) * 4), h = Math.max(4, Math.round((im.height * k) / 4) * 4);
+    const c = createCanvas(w, h); c.getContext('2d').drawImage(im, 0, 0, w, h);
+    writeFileSync(a, await c.encode('png'));
+    const linear = linearTex.has(t);
     const args = ktx.novo
-      ? ['create', '--format', linear ? 'R8G8B8A8_UNORM' : 'R8G8B8A8_SRGB', '--generate-mipmap', '--encode', linear ? 'uastc' : 'basis-lz', '--zstd', '18', a, b]
-      : ['--t2', '--genmipmap', linear ? '--uastc' : '--bcmp', ...(linear ? ['--zcmp', '18', '--assign_oetf', 'linear'] : []), b, a];
+      ? ['create', '--format', linear ? 'R8G8B8A8_UNORM' : 'R8G8B8A8_SRGB', '--assign-tf', linear ? 'linear' : 'srgb', '--assign-primaries', 'bt709',
+        '--generate-mipmap', '--encode', linear ? 'uastc' : 'basis-lz', ...(linear ? ['--zstd', '18'] : []), a, b]
+      : ['--t2', '--genmipmap', linear ? '--uastc' : '--bcmp', ...(linear ? ['--zcmp', '18'] : []), '--assign_oetf', linear ? 'linear' : 'srgb', b, a];
     execFileSync(ktx.bin, args, { stdio: 'pipe' });
+    console.log(`  textura ${im.width}x${im.height} → ${w}x${h} KTX2 ${linear ? 'UASTC' : 'ETC1S'}: ${(readFileSync(b).length / 1024).toFixed(0)} KB`);
     t.setImage(readFileSync(b)).setMimeType('image/ktx2');
   }
   doc.createExtension(KHRTextureBasisu).setRequired(true);

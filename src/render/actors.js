@@ -1,16 +1,15 @@
 // Personagens CC0 (Quaternius) com o shader PS1: normais suaves (Gouraud), UV projetadas em caixa,
 // texturas pintadas por código, sombra pintada por vértice e animações partilhadas do mesmo esqueleto.
 import * as THREE from 'three';
-import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { clone as skClone } from 'three/addons/utils/SkeletonUtils.js';
-import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
+import { gltfLoader } from './loaders.js';
 import { ps1Mat } from './ps1.js';
 
 // modelos comprimidos por tools/pipeline/modelos.mjs (meshopt); as fontes estão em assets/modelos/fontes/
 const FILES = { casual: 'base_anim.glb', business: 'business.glb', woman: 'woman.glb', adventurer: 'adventurer.glb' };
 
-export async function loadActorLib(T, base = 'assets/modelos/') {
-  const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
+export async function loadActorLib(T, base = 'assets/modelos/', renderer = null) {
+  const loader = gltfLoader(renderer);
   const entries = await Promise.all(Object.entries(FILES).map(async ([k, f]) => [k, await loader.loadAsync(base + f)]));
   const lib = { T, protos: {}, clips: {}, mats: new Map() };
   for (const [k, g] of entries) {

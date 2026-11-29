@@ -4,10 +4,10 @@
   "total": 60000000
  },
  "resumo": {
-  "arranque": 3457390,
+  "arranque": 4147515,
   "imagens": 6217682,
   "som": 7734836,
-  "total": 17409908
+  "total": 18100033
  },
  "ficheiros": [
   {
@@ -188,12 +188,12 @@
   {
    "f": "src/main.js",
    "grupo": "arranque",
-   "bytes": 65776
+   "bytes": 65799
   },
   {
    "f": "src/render/actors.js",
    "grupo": "arranque",
-   "bytes": 10084
+   "bytes": 9971
   },
   {
    "f": "src/render/builder.js",
@@ -209,6 +209,11 @@
    "f": "src/render/fx.js",
    "grupo": "arranque",
    "bytes": 1206
+  },
+  {
+   "f": "src/render/loaders.js",
+   "grupo": "arranque",
+   "bytes": 754
   },
   {
    "f": "src/render/materials.js",
@@ -306,14 +311,44 @@
    "bytes": 24237
   },
   {
+   "f": "vendor/three/addons/libs/basis/basis_transcoder.js",
+   "grupo": "arranque",
+   "bytes": 57529
+  },
+  {
+   "f": "vendor/three/addons/libs/basis/basis_transcoder.wasm",
+   "grupo": "arranque",
+   "bytes": 527333
+  },
+  {
+   "f": "vendor/three/addons/libs/ktx-parse.module.js",
+   "grupo": "arranque",
+   "bytes": 19932
+  },
+  {
    "f": "vendor/three/addons/libs/meshopt_decoder.module.js",
    "grupo": "arranque",
    "bytes": 29256
   },
   {
+   "f": "vendor/three/addons/libs/zstddec.module.js",
+   "grupo": "arranque",
+   "bytes": 39754
+  },
+  {
    "f": "vendor/three/addons/loaders/GLTFLoader.js",
    "grupo": "arranque",
    "bytes": 119861
+  },
+  {
+   "f": "vendor/three/addons/loaders/KTX2Loader.js",
+   "grupo": "arranque",
+   "bytes": 37513
+  },
+  {
+   "f": "vendor/three/addons/math/ColorSpaces.js",
+   "grupo": "arranque",
+   "bytes": 4290
   },
   {
    "f": "vendor/three/addons/utils/BufferGeometryUtils.js",
@@ -324,6 +359,11 @@
    "f": "vendor/three/addons/utils/SkeletonUtils.js",
    "grupo": "arranque",
    "bytes": 11535
+  },
+  {
+   "f": "vendor/three/addons/utils/WorkerPool.js",
+   "grupo": "arranque",
+   "bytes": 3110
   },
   {
    "f": "vendor/three/three.core.js",

@@ -18,7 +18,7 @@ Depois de pôr imagens em `assets/imagens/<id>.png`: `node tools/listar-imagens.
 | 5 Finais, título, créditos (incluir `assets/CREDITOS_AUDIO.md` no ecrã de créditos) | **feita** |
 | 6 Polimento, telemóvel, desempenho, acessibilidade | **feita** |
 | 7 Testes e versão final | **feita** (versão 1.0, agora o protótipo em `/prototipo/`) |
-| Produto P1 Pipeline | **feita** (KTX2 à espera do KTX-Software instalado) |
+| Produto P1 Pipeline | **feita** (KTX2 ativo desde a cena de teste) |
 | Produto P2 Look L3 | **feita** (o protótipo continua em `?look=L1`) |
 | Produto: cena de teste | **parada**: faltam os GLB do Nuno e do Custódio (e do banco do Custódio) |
 
@@ -122,6 +122,11 @@ Depois de pôr imagens em `assets/imagens/<id>.png`: `node tools/listar-imagens.
 - **Finais** (`TXT.endingSlides`): cena em diapositivos (imagem com o filtro, texto à máquina, clique/Espaço avança) e cartão com o título do final, "Final N de 4", finais encontrados, Créditos / Voltar ao título. Final 3 com a Inês acrescenta "Saímos dois. Às 23:59 ela ainda acorda a gritar." Final 4: luz branca, almas com rosto, os seis nomes um a um, o Custódio com rosto ("Obrigado. Sai na próxima."), amanhecer em Santa Luzia com o comboio normal e o maquinista a acenar, "Às 23:59, nenhum comboio voltou a parar em Santa Luzia." Música `final_alvorada` no 4, `final_desfazer` nos outros.
 - Testado no browser (1280×720 e 390×844, consola sem erros): aviso, título com e sem progresso, confirmação, créditos até ao fim, Definições a partir do título, finais 3 (com Inês) e 4 até ao cartão e de volta ao título com o final marcado, final 2 a partir do jogo.
 - Limitação: `img_final_troca` e `img_final_alvorada_1` ainda não existem (aparecem o marcador escuro e, no 4, a luz branca).
+
+## Produto — cena de teste, passo 1: KTX2 ativo
+- KTX-Software 4.4.2 encontrado no PATH (`ktx` e `toktx`). `tools/pipeline/modelos.mjs` passa as texturas dos modelos a KTX2: reduz para 1024 px ou menos (múltiplos de 4), passa a PNG e codifica em ETC1S (cor) ou UASTC (normais e máscaras), com mipmaps.
+- No jogo: `KTX2Loader` e o transcodificador Basis em `vendor/three/addons/` e um carregador partilhado (`src/render/loaders.js`, meshopt + KTX2). Testado no browser: uma textura de 512 px com 10 mipmaps descodificada e transcodificada para o formato da GPU, sem erros.
+- As texturas fotográficas do L3 (`assets/texturas/`, 88 KB) ficam em WebP: trocam a imagem das texturas geradas, que não podem passar a texturas comprimidas sem mexer em todos os materiais.
 
 ## Produto — cena de teste: parada à espera dos GLB
 - Como combinado, parei antes de a montar: não há GLB das personagens no projeto nem em Transferências, Ambiente de trabalho ou Documentos.

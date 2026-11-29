@@ -118,7 +118,7 @@ async function boot() {
     im.onerror = () => res();
     im.src = 'assets/texturas/' + k + '.webp';
   });
-  const [lib] = await Promise.all([loadActorLib(T), loadImageManifest(), ...(L3 ? ['concrete', 'wallExt', 'gravel', 'wood', 'roof'].map(photo) : [])]);
+  const [lib] = await Promise.all([loadActorLib(T, undefined, R.renderer), loadImageManifest(), ...(L3 ? ['concrete', 'wallExt', 'gravel', 'wood', 'roof'].map(photo) : [])]);
 
   const nuno = makeNuno(lib, M);
   scene.add(nuno.root);
