@@ -120,6 +120,11 @@ Depois de pôr imagens em `assets/imagens/<id>.png`: `node tools/listar-imagens.
 - Testado no browser (1280×720 e 390×844, consola sem erros): aviso, título com e sem progresso, confirmação, créditos até ao fim, Definições a partir do título, finais 3 (com Inês) e 4 até ao cartão e de volta ao título com o final marcado, final 2 a partir do jogo.
 - Limitação: `img_final_troca` e `img_final_alvorada_1` ainda não existem (aparecem o marcador escuro e, no 4, a luz branca).
 
+## Protótipo — passo 1: auditoria gráfica
+- [AUDITORIA.md](AUDITORIA.md): só diagnóstico, nada corrigido. 31 problemas com id, onde, volta, captura, causa no código, gravidade e o que resolve no produto: personagens (A01–A08), cenário e objetos (B01–B12), clicáveis sem nada visível (C01–C04) e fluidez/transições (D01–D09). Capturas em `docs/auditoria/`.
+- Principais causas: animações do esqueleto masculino aplicadas sem retarget aos modelos femininos (braços para trás), pose sentada feita à mão, transparência pontilhada na bilheteira, cortes secos para preto nas mudanças estação/viagem, congelamentos de ~140 ms ao filtrar imagens no fio principal.
+- Ferramentas reutilizáveis em `tools/auditoria/` (Playwright): percurso, grandes planos, fotograma a fotograma, clicáveis contra a geometria, medições. O `?debug=1` passou a expor renderizador, câmara, cena, clicáveis, texturas e materiais (só para estas ferramentas).
+
 ## Protótipo — passo 0: imagens novas
 - 17 imagens geradas no Higgsfield e aprovadas, em `assets/imagens/` com os ids do GUIÃO: `ret_abilio_sentado`, `ret_abilio_rosto`, `ret_ines`, `ret_ines_medo`, `ret_alma_joaquim`, `ret_alma_rita`, `ret_alma_padre`, `ret_alma_fernando`, `ret_alma_laura`, `img_ines_levada`, `img_final_troca`, `img_final_alvorada_1`, e substituem as montagens `img_poca_reflexo`, `img_gaveta`, `img_gancho_farol`, `img_final_alvorada_2`, `img_sinal_giz`. As três FLUX (`ret_abilio_rosto`, `img_ines_levada`, `img_sinal_giz`) passaram por `tools/filtro_imagens.mjs`; as outras estão como vieram.
 - `existentes.json`, `referencias.json` (URL e nota de cada uma) e `CREDITOS_IMAGENS.md` atualizados (as cinco que substituem montagens saem da tabela de fotografias do Openverse). `tools/montagens.mjs` deixa de refazer qualquer imagem que esteja em `referencias.json`.

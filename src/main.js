@@ -232,7 +232,7 @@ async function boot() {
   if (DEBUG) {
     const { createDebug } = await import('./ui/debug.js');
     dbg = createDebug(game);
-    window.__uc = { game, player, pLocal, soul, lighter, toggleLighter, intro, A, music, overlay, CONFIG, meta, inventory, notebook, menu, story, tr, HL, hud,
+    window.__uc = { game, player, pLocal, soul, lighter, toggleLighter, intro, A, music, overlay, CONFIG, meta, inventory, notebook, menu, story, tr, HL, hud, R, camera, scene, clickables, objWorld, T, M, // só ?debug=1: ferramentas de auditoria
       openId: (id) => { const c = clickables.find((q) => q.o.id === id); return c && openObject(c.o); },
       useId: (item, id) => { const c = clickables.find((q) => q.o.id === id); return c && useOn(item, c.o); },
       setUse: (id) => setUse(id),
