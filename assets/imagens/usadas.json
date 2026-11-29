@@ -21,12 +21,6 @@
  "img_pagina_caixote": [
   "caixote_0"
  ],
- "img_poca_reflexo": [
-  "parede_3"
- ],
- "img_gaveta": [
-  "gaveta5_4"
- ],
  "img_calendario_1983": [
   "parede_5"
  ],
@@ -73,19 +67,11 @@
   "lanterna_1",
   "jornal_1"
  ],
- "img_gancho_farol": [
-  "via_nevoeiro_3",
-  "placa_6",
-  "gancho5_1"
- ],
  "img_rolo_destino": [
   "placa_6"
  ],
  "img_tunel_portas": [
   "tunel_0"
- ],
- "img_sinal_giz": [
-  "balastro_3"
  ],
  "img_final_maquinista": [
   "via_nevoeiro_3",
@@ -93,9 +79,6 @@
  ],
  "img_final_fora": [
   "tunel_5"
- ],
- "img_final_alvorada_2": [
-  "alvorada2_6"
  ],
  "img_titulo": [
   "titulo2_4"

@@ -92,8 +92,8 @@ Depois de pôr imagens em `assets/imagens/<id>.png`: `node tools/listar-imagens.
 - O som segue o LEIA-ME à letra; nada em `assets/audio` foi alterado.
 
 ## Falta (depois da versão 1.0)
-- Imagens por gerar/entregar (aparecem como marcador escuro com o id): `ret_abilio_sentado`, `ret_abilio_rosto`, `ret_ines`, `ret_ines_medo`, `ret_alma_joaquim`, `ret_alma_rita`, `ret_alma_padre`, `ret_alma_fernando`, `ret_alma_laura`, `img_ines_levada`, `img_final_troca`, `img_final_alvorada_1`; e as que vão ser substituídas (`img_poca_reflexo`, `img_gaveta`, `img_gancho_farol`, `img_final_alvorada_2`, `img_sinal_giz`). Basta pô-las em `assets/imagens/<id>.png` e acrescentar o id a `existentes.json`.
 - Confirmar em aparelhos reais: Firefox, Safari no iPhone (incluindo o som), Chrome no Android, fluidez num telemóvel médio.
+- Produto (gráficos): ver AUDITORIA.md e PLANO_PRODUTO.md (só depois de aprovado).
 
 ## Bugs / limitações conhecidas
 - Som no iPhone: a confirmar num aparelho real (ver 1c).
@@ -120,6 +120,11 @@ Depois de pôr imagens em `assets/imagens/<id>.png`: `node tools/listar-imagens.
 - Testado no browser (1280×720 e 390×844, consola sem erros): aviso, título com e sem progresso, confirmação, créditos até ao fim, Definições a partir do título, finais 3 (com Inês) e 4 até ao cartão e de volta ao título com o final marcado, final 2 a partir do jogo.
 - Limitação: `img_final_troca` e `img_final_alvorada_1` ainda não existem (aparecem o marcador escuro e, no 4, a luz branca).
 
+## Protótipo — passo 0: imagens novas
+- 17 imagens geradas no Higgsfield e aprovadas, em `assets/imagens/` com os ids do GUIÃO: `ret_abilio_sentado`, `ret_abilio_rosto`, `ret_ines`, `ret_ines_medo`, `ret_alma_joaquim`, `ret_alma_rita`, `ret_alma_padre`, `ret_alma_fernando`, `ret_alma_laura`, `img_ines_levada`, `img_final_troca`, `img_final_alvorada_1`, e substituem as montagens `img_poca_reflexo`, `img_gaveta`, `img_gancho_farol`, `img_final_alvorada_2`, `img_sinal_giz`. As três FLUX (`ret_abilio_rosto`, `img_ines_levada`, `img_sinal_giz`) passaram por `tools/filtro_imagens.mjs`; as outras estão como vieram.
+- `existentes.json`, `referencias.json` (URL e nota de cada uma) e `CREDITOS_IMAGENS.md` atualizados (as cinco que substituem montagens saem da tabela de fotografias do Openverse). `tools/montagens.mjs` deixa de refazer qualquer imagem que esteja em `referencias.json`.
+- Teste novo: todas as imagens que o jogo pede existem (já não há nenhum ecrã com marcador escuro). 47 testes.
+
 ## Fase 7 — testes e versão final (1.0)
 - **Testes de percurso** (`tests/endings.test.mjs`, só lógica pura e os dados reais): cada final pelo caminho do GUIÃO — 1 (chave, cabine, lanterna na mão ao terceiro apito; e fim da V6), 2 (lanterna e "Segura isto um segundo." à Inês a partir da V3), 3 (giz e chave quadrada, alavanca no túnel parado da V3, signo no chão, comboio volta a andar), 4 (seis nomes, fotografia no suporte, lanterna no gancho, ALVORADA, apito, exatamente 4 fósforos). Bloqueios: sem nomes a lanterna volta à mão; apito fora de ordem não abre; na V4 não dá; com um fósforo gasto antes falha; lanterna pousada pára os apitos. Reinício: morrer repõe a tentativa e guarda o caderno e os finais; "Novo jogo" apaga caderno e finais mas não as definições. Fósforos: 4 por volta, 5 depois de tapar a cara do Abílio, mala +2. Pistas: todos os objetos têm texto em todas as voltas (com e sem luz); cada id de imagem do GUIÃO §11 é usado pelo jogo.
 - O teste das imagens encontrou `img_tunel_portas` sem uso: passa a aparecer quando a alavanca abre as portas no túnel.
@@ -128,7 +133,7 @@ Depois de pôr imagens em `assets/imagens/<id>.png`: `node tools/listar-imagens.
 - **Capturas** a 390×844, 768×1024 e 1440×900 (título, jogo, objeto, inventário, caderno, definições, rolo, final) e das duas sessões em `docs/capturas/`.
 - **Versão 1.0**: ecrã inicial "Versão 1.0", README com controlo, testes e créditos.
 - 46 testes no `npm test`.
-- **Limitações**: Firefox não testado — o Windows bloqueou o Firefox do Playwright ("Permission denied", provavelmente o antivírus ou o controlo de aplicações; não mexi em definições de segurança); Chrome Android e Safari iOS só por emulação (motores Chromium e WebKit), não em aparelhos reais; som no iPhone por confirmar num aparelho; imagens ainda em falta aparecem como marcador escuro (`ret_abilio_sentado`, `ret_abilio_rosto`, `ret_ines`, `ret_ines_medo`, 5 retratos de almas, `img_ines_levada`, `img_final_troca`, `img_final_alvorada_1`).
+- **Limitações**: Firefox não testado — o Windows bloqueou o Firefox do Playwright ("Permission denied", provavelmente o antivírus ou o controlo de aplicações; não mexi em definições de segurança); Chrome Android e Safari iOS só por emulação (motores Chromium e WebKit), não em aparelhos reais; som no iPhone por confirmar num aparelho.
 
 ## Fase 6 — telemóvel, desempenho, acessibilidade
 - **Esquema 360–1920 px** (capturas a 360×640, 360×640 com texto "Muito grande", 640×360, 844×390, 768×1024, 1920×1080): em ecrãs estreitos o HUD passa para baixo dos botões do canto (antes os fósforos e o gás ficavam tapados) e o aviso "Usar: …" também desce; o HUD só cresce até 1,2× com o tamanho de texto; ecrãs com scroll quando não cabem (`justify-content: safe center`); título e menu compactos em paisagem baixa (menu em duas colunas); as 8 rodas do rolo cabem numa linha a 360 px; as opções de tamanho de texto quebram linha; inventário em duas colunas na paisagem e sem sair do painel com texto grande.

@@ -607,9 +607,12 @@ async function tv(g, ecra, rotulo) {
 
 // ---------- executar ----------
 const pedidos = process.argv.slice(2);
+// imagens geradas no Higgsfield (referencias.json) substituem montagens: nunca se refazem por cima
+const GERADAS = new Set(JSON.parse(readFileSync(OUT + 'referencias.json', 'utf8')).imagens.map((i) => i.nome.replace(/\.png$/, '')));
 const ids = pedidos.length ? pedidos : Object.keys(M);
 for (const id of ids) {
   if (!M[id]) { console.log('desconhecido:', id); continue; }
+  if (GERADAS.has(id)) { console.log('gerada no Higgsfield, não se refaz:', id); continue; }
   atual = id; seed = [...id].reduce((a, c) => a + c.charCodeAt(0) * 31, 7);
   const c = createCanvas(W, H);
   let g = c.getContext('2d');

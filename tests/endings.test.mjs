@@ -235,3 +235,13 @@ test('imagens: cada id da lista do GUIÃO (§11) é usado pelo jogo', () => {
   const missing = ids.filter((id) => !src.includes(`'${id}'`) && !src.includes(`"${id}"`));
   assert.deepEqual(missing, []);
 });
+
+test('imagens: todas as que o jogo pede existem (nenhum ecrã preto com marcador)', () => {
+  const root = fileURLToPath(new URL('..', import.meta.url));
+  const existe = new Set(JSON.parse(readFileSync(join(root, 'assets/imagens/existentes.json'), 'utf8')));
+  let src = '';
+  (function walk(d) { for (const n of readdirSync(d)) { const p = join(d, n); if (statSync(p).isDirectory()) walk(p); else if (n.endsWith('.js')) src += readFileSync(p, 'utf8'); } })(join(root, 'src'));
+  const pedidas = [...new Set([...src.matchAll(/['"]((?:img|ret)_[a-z0-9_]+)['"]/g)].map((m) => m[1]))];
+  assert.ok(pedidas.length > 40);
+  assert.deepEqual(pedidas.filter((id) => !existe.has(id)), []);
+});
