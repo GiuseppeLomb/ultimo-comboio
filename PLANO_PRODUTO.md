@@ -14,6 +14,8 @@ Fiz três maquetes a partir do próprio jogo (mesma cena e mesma câmara, sem al
 - `docs/plano/look_estacao.jpg`: estação junto ao banco, comparada com `img_poca_reflexo`.
 - `docs/plano/look_carruagem.jpg`: carruagem 3 com as almas, comparada com `img_ines_levada`.
 
+**Resultado do P2** (feito): comparações alvo | protótipo L1 | produto L3 em [`p2_estacao_v1.jpg`](docs/plano/p2_estacao_v1.jpg), [`p2_estacao_v4.jpg`](docs/plano/p2_estacao_v4.jpg), [`p2_carruagem_v3.jpg`](docs/plano/p2_carruagem_v3.jpg) e [`p2_jogo_v1.jpg`](docs/plano/p2_jogo_v1.jpg); o que bate e o que falta está no PROGRESSO.md (secção P2).
+
 **Aprovado: imagens-alvo** em `docs/plano/`: `alvo_estacao_v1.png`, `alvo_carruagem_v3.png`, `alvo_estacao_v4.png`. São o alvo de P2 e da cena de teste, junto com as referências de `assets/imagens`; cada comparação diz o que já bate e o que falta. O letreiro delas diz outro nome; no jogo é SANTA LUZIA.
 
 | | L1 "PS1 fiel" | L2 "PS1 HD" | L3 "Pintura fotográfica" |

@@ -23,6 +23,7 @@ Sem passo de build: `index.html` + ES modules + importmap. Three.js com shader p
   - modelos: `blender -b -P tools/pipeline/blender_limpar.py -- entrada.glb assets/modelos/fontes/nome.glb --altura 1.75` (escala, origem nos pés, redução, materiais), depois `node tools/pipeline/modelos.mjs` (glTF-Transform e meshopt; KTX2 quando o KTX-Software estiver instalado);
   - imagens: depois de mudar um PNG em `assets/imagens/`, `node tools/pipeline/imagens.mjs <id>` (WebP no tamanho do ecrã, que é o que o jogo descarrega);
   - `node tools/pipeline/manifesto.mjs` escreve `assets/manifesto.json` (o que o jogador descarrega, por grupo).
+- Look: o produto usa o L3 "Pintura fotográfica" (PLANO_PRODUTO.md); `?look=L1` mostra o look do protótipo.
 - Ferramentas de teste: `?debug=1` (escolher volta, saltar tempo, dar itens, forçar finais, ver colisões, desligar almas).
 - Capturas a 390, 768 e 1440 px e sessões completas em Edge e WebKit: [`docs/capturas/`](docs/capturas/).
 - Estado, decisões e a solução dos 4 finais: [PROGRESSO.md](PROGRESSO.md).

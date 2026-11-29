@@ -47,7 +47,9 @@ export const STATION = {
     { id: 2, x: 4.0, z: -1.5, fault: 0.0 },
     { id: 3, x: 10.8, z: -1.5, fault: 0.33 },
   ],
-  lampLight: { range: 8.5, intensity: 2.0, color: [0.8, 0.95, 0.78] },
+  lampLight: { range: 8.5, intensity: 2.0, color: [0.8, 0.95, 0.78] }, // look L1 (protótipo)
+  lampAmber: { range: 8, intensity: 2.2, color: [1.2, 0.58, 0.18] }, // L3: o candeeiro de sódio do banco
+  lampCold: { range: 7.5, intensity: 1.25, color: [0.55, 0.86, 0.8] }, // L3: os outros, frios
   interior: { id: 10, x: 6.3, y: 2.7, z: -6.3, range: 5.2, intensity: 1.0, color: [1.0, 0.74, 0.42], fault: 0.03 },
   signal: { id: 11, x: 18.6, y: 3.6, z: 4.9, range: 6.5, intensity: 1.0, color: [1.0, 0.1, 0.06] },
   road: [[-15.6, -1.4], [-19, -2.8], [-22.5, -5.6], [-25.2, -10], [-27, -15.5], [-28.4, -21.5], [-29.3, -28], [-30, -36], [-29.2, -46], [-26.3, -56], [-21.5, -65], [-15, -74]],

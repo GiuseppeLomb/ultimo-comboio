@@ -1,7 +1,11 @@
 // Parâmetros de jogo e de aspeto. Sem texto de história aqui.
 export const CONFIG = {
-  internalPixels: 400 * 225, // ~400x225 em 16:9; píxeis sempre quadrados
+  // Look do produto (PLANO_PRODUTO.md): 'L3' "Pintura fotográfica"; 'L1' é o do protótipo (400×225), em ?look=L1
+  look: 'L3',
+  internalPixels: 960 * 540, // píxeis sempre quadrados; no L3 adapta-se ao tempo de fotograma entre resSteps
+  resSteps: [640 * 360, 800 * 450, 960 * 540], // telemóvel começa no primeiro, computador no último
   snap: 0.5, // fração da resolução interna para o salto de vértices (0.5 = grelha de 2 px)
+  l3: { fogHK: [0.9, 0.2], wet: 1, ambientK: 1 }, // nevoeiro de altura, brilho molhado, luz ambiente
   cam: { pitch: 58, fov: 34, dist: 7.4, maxDist: 14, yaw: 0, follow: 3.2, minWidth: 5.4, // ~30% mais perto que na fase 1
     portrait: { pitch: 60, yaw: -28, lookAhead: 1.3, maxDist: 12.5, ambient: 1.45, fog: 8 } }, // retrato: mais alto, Nuno mais abaixo, mais luz
   player: { speed: 2.2, run: 3.6, radius: 0.28 },

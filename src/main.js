@@ -3,7 +3,7 @@ import { CONFIG } from './data/config.js';
 import { STATION } from './data/station.js';
 import { TXT } from './data/texts.js';
 import { OBJECTS } from './data/objects.js';
-import { createRenderer, U, MAXL, cloneMat } from './render/ps1.js';
+import { createRenderer, U, MAXL, cloneMat, ps1Mat } from './render/ps1.js';
 import { makeTextures } from './render/textures.js';
 import { makeMaterials } from './render/materials.js';
 import { buildStation, quadMesh } from './render/station.js';
@@ -64,10 +64,19 @@ async function boot() {
   const settings = meta.settings;
 
   const canvas = document.getElementById('view');
+  // look: L3 (produto) ou L1 (protótipo, ?look=L1). No L3 a resolução começa pelo dispositivo e adapta-se.
+  const L3 = new URLSearchParams(location.search).get('look') !== 'L1';
+  if (!L3) { CONFIG.look = 'L1'; CONFIG.internalPixels = 400 * 225; }
+  else {
+    const touch = matchMedia('(pointer: coarse)').matches || (navigator.maxTouchPoints > 0 && Math.min(screen.width, screen.height) < 900);
+    CONFIG.internalPixels = CONFIG.resSteps[touch ? 0 : CONFIG.resSteps.length - 1];
+    U.uFogHK.value.set(...CONFIG.l3.fogHK);
+    U.uWetK.value = CONFIG.l3.wet;
+  }
   const R = createRenderer(canvas, CONFIG);
   R.renderer.info.autoReset = false;
   const W = CONFIG.world;
-  U.uAmbient.value.set(...W.ambient);
+  U.uAmbient.value.set(...W.ambient).multiplyScalar(L3 ? CONFIG.l3.ambientK : 1);
   U.uMoonDir.value.set(...W.moonDir).normalize();
   U.uMoonCol.value.set(...W.moon);
   U.uFogColor.value.set(...W.fog);
@@ -79,6 +88,19 @@ async function boot() {
   const T = makeTextures();
   const M = makeMaterials(T);
   const st = buildStation(scene, M, STATION);
+  // L3: cones de luz dos candeeiros (o âmbar mais forte e mais largo), com cor por vértice a desvanecer para baixo
+  const cones = [];
+  if (L3) for (const L of STATION.lamps) {
+    const am = L.tag === 'candeeiro', h = STATION.lampHeight - 0.15;
+    const g = new THREE.CylinderGeometry(0.14, am ? 1.9 : 1.3, h, 18, 6, true);
+    const p = g.attributes.position, base = am ? [0.3, 0.15, 0.045] : [0.06, 0.095, 0.085], col = [];
+    for (let i = 0; i < p.count; i++) { const y = (p.getY(i) + h / 2) / h, k = Math.pow(y, 1.6) * 0.9 + 0.04; col.push(base[0] * k, base[1] * k, base[2] * k); }
+    g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3));
+    const cm = ps1Mat({ additive: true, unlit: true, color: 0xffffff, fogMode: 1 });
+    const cone = new THREE.Mesh(g, cm);
+    cone.position.set(L.x, h / 2, L.z); cone.renderOrder = 2;
+    scene.add(cone); cones.push(cm);
+  }
   const fog = makeFogLayers(scene, M);
   // ---------- comboio e paisagem da viagem ----------
   const TZ = STATION.track.z;
@@ -88,7 +110,15 @@ async function boot() {
   const trv = buildTravel(M, TRAIN, TZ, STATION.track.bed);
   trv.group.visible = false;
   scene.add(trv.group);
-  const [lib] = await Promise.all([loadActorLib(T), loadImageManifest()]);
+  // L3: texturas fotográficas CC0 (assets/texturas, tools/pipeline/texturas.mjs) no lugar das geradas por código;
+  // a mesma textura muda de imagem, por isso todos os materiais que a usam ficam com a nova
+  const photo = (k) => new Promise((res) => {
+    const im = new Image();
+    im.onload = () => { const t = T[k]; t.image = im; t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearMipmapLinearFilter; t.generateMipmaps = true; t.anisotropy = 4; t.needsUpdate = true; res(); };
+    im.onerror = () => res();
+    im.src = 'assets/texturas/' + k + '.webp';
+  });
+  const [lib] = await Promise.all([loadActorLib(T), loadImageManifest(), ...(L3 ? ['concrete', 'wallExt', 'gravel', 'wood', 'roof'].map(photo) : [])]);
 
   const nuno = makeNuno(lib, M);
   scene.add(nuno.root);
@@ -153,7 +183,9 @@ async function boot() {
   const soul = createSoul(0, STATION.soulTest.x, STATION.soulTest.z);
   const rnd = rng(4413);
   const LL = STATION.lampLight;
-  const lampLights = STATION.lamps.map((l) => ({ id: l.id, x: l.x, y: STATION.lampHeight - 0.1, z: l.z, range: LL.range, intensity: LL.intensity, color: LL.color, fault: l.fault, k: 1, prevK: 1 }));
+  // L3: uma luz âmbar forte por cena (o candeeiro do banco do Custódio, de sódio); os outros candeeiros frios e fracos
+  const lampDef = (l) => (!L3 ? LL : l.tag === 'candeeiro' ? STATION.lampAmber : STATION.lampCold);
+  const lampLights = STATION.lamps.map((l) => ({ id: l.id, x: l.x, y: STATION.lampHeight - 0.1, z: l.z, range: lampDef(l).range, intensity: lampDef(l).intensity, color: lampDef(l).color, amber: L3 && l.tag === 'candeeiro', fault: l.fault, k: 1, prevK: 1 }));
   const interior = { ...STATION.interior, k: 1 };
   const signal = { ...STATION.signal, k: 1 };
   const roadLight = { ...STATION.roadLamp, k: 1 };
@@ -738,7 +770,21 @@ async function boot() {
   const camOff = new THREE.Vector3(), camLook = new THREE.Vector3();
   let last = performance.now(), markT = 0, hoverObj = null;
 
+  // L3: resolução adaptativa. Média dos fotogramas a cada 2 s: duas médias seguidas acima de 20 ms descem um
+  // degrau de CONFIG.resSteps; abaixo de 12 ms (ecrãs de mais de 60 Hz com folga) sobe ao fim de 6 s.
+  const res = { acc: 0, n: 0, t0: 0, bad: 0, good: 0 };
+  function adaptRes(ms, now) {
+    if (!L3 || document.hidden || ms > 250) return;
+    res.acc += ms; res.n++;
+    if (now - res.t0 < 2000) return;
+    const avg = res.acc / res.n, steps = CONFIG.resSteps, i = steps.indexOf(CONFIG.internalPixels);
+    res.acc = 0; res.n = 0; res.t0 = now;
+    if (avg > 20) { res.good = 0; if (++res.bad >= 2 && i > 0) { CONFIG.internalPixels = steps[i - 1]; res.bad = 0; fitCamera(); } }
+    else if (avg < 12) { res.bad = 0; if (++res.good >= 3 && i >= 0 && i < steps.length - 1) { CONFIG.internalPixels = steps[i + 1]; res.good = 0; fitCamera(); } }
+    else { res.bad = 0; res.good = 0; }
+  }
   function frame(now) {
+    adaptRes(now - last, now);
     const dt = Math.min(0.05, (now - last) / 1000);
     last = now;
     game.t += dt;
@@ -967,8 +1013,10 @@ async function boot() {
     // candeeiros: emissão, brilho, zumbido e falhas
     for (let i = 0; i < st.lamps.length; i++) {
       const L = st.lamps[i], l = lampLights[i], k = l.k;
-      L.mat.uniforms.uEmissive.value.setRGB(0.87 * k, 0.94 * k, 0.82 * k);
-      L.glowMat.uniforms.uColor.value.setRGB(0.6 * k, 0.68 * k, 0.56 * k);
+      const am = l.amber; // L3: o candeeiro de sódio é âmbar (armadura, brilho e cone)
+      L.mat.uniforms.uEmissive.value.setRGB((am ? 1.0 : 0.87) * k, (am ? 0.62 : 0.94) * k, (am ? 0.26 : 0.82) * k);
+      L.glowMat.uniforms.uColor.value.setRGB((am ? 0.95 : 0.6) * k, (am ? 0.48 : 0.68) * k, (am ? 0.14 : 0.56) * k);
+      if (cones[i]) cones[i].uniforms.uColor.value.setScalar(k);
       L.glow.quaternion.copy(camera.quaternion);
       if (amb.lamps && amb.lamps[i]) amb.lamps[i].set({ vol: 0.5 * k });
       if (l.prevK > 0.6 && k < 0.2 && A.ready && (l.cd || 0) < t) { A.play('ambiente/candeeiro_falha', { bus: 'amb', pos: [l.x, l.y, l.z], vol: 0.7 }); l.cd = t + 1.5; }

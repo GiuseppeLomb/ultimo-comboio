@@ -17,6 +17,9 @@ export const U = {
   uFogNear: { value: 12 },
   uFogFar: { value: 26 },
   uSnap: { value: new THREE.Vector2(200, 112) },
+  // L3: nevoeiro de altura (queda por metro, força) e força do brilho molhado (0 no protótipo)
+  uFogHK: { value: new THREE.Vector2(0, 0) },
+  uWetK: { value: 0 },
 };
 
 const BAYER = /* glsl */ `
@@ -46,8 +49,10 @@ uniform vec3 uAmbient, uMoonDir, uMoonCol;
 uniform float uFogNear, uFogFar, uUnlit, uWrap;
 uniform vec2 uSnap, uScroll;
 uniform vec3 uRim;
+uniform vec2 uFogHK;
 varying vec3 vLight;
 varying vec3 vWP;
+varying vec3 vN;
 varying vec2 vUvA;
 varying float vW;
 varying float vFog;
@@ -80,6 +85,7 @@ void main() {
   L += uRim * rim * rim;
   vLight = L;
   vWP = wp.xyz;
+  vN = n;
   vec4 mv = viewMatrix * wp;
   vec4 cp = projectionMatrix * mv;
   if (cp.w > 0.0) {
@@ -89,7 +95,10 @@ void main() {
   }
   vUvA = (uv + uScroll) * cp.w;
   vW = cp.w;
-  vFog = clamp((length(mv.xyz) - uFogNear) / (uFogFar - uFogNear), 0.0, 1.0);
+  float dcam = length(mv.xyz);
+  vFog = clamp((dcam - uFogNear) / (uFogFar - uFogNear), 0.0, 1.0);
+  // L3: nevoeiro de altura (mais denso junto ao chão), a crescer com a distância
+  if (uFogHK.y > 0.0) vFog = clamp(vFog + exp(-max(wp.y, 0.0) * uFogHK.x) * uFogHK.y * smoothstep(uFogNear * 0.25, uFogFar, dcam), 0.0, 1.0);
   gl_Position = cp;
 }`;
 
@@ -100,6 +109,13 @@ uniform vec3 uColor, uEmissive, uFogColor;
 // corte por planos (comboio): acima de uma altura, por faixas de z e dentro de um intervalo de x
 uniform vec4 uClip;
 uniform vec2 uClipX;
+// L3: brilho molhado por píxel (as superfícies com uWet refletem as luzes, sobretudo a âmbar)
+uniform vec3 uLightPos[${MAXL}];
+uniform vec3 uLightCol[${MAXL}];
+uniform float uLightRange[${MAXL}];
+uniform int uLightCount;
+uniform float uWet, uWetK, uUnlit, uAdd;
+varying vec3 vN;
 varying vec3 vWP;
 varying vec3 vLight;
 varying vec2 vUvA;
@@ -113,6 +129,21 @@ void main() {
   if (uHasMap > 0.5) t = texture2D(uMap, uv);
   if (t.a < uAlphaTest) discard;
   vec3 c = t.rgb * uColor * vLight + uEmissive * t.rgb;
+  vec3 lc = vLight + uEmissive; // a luz que chega, sem a cor da textura (para o âmbar do L3)
+  float wet = uWet * uWetK;
+  if (wet > 0.01) {
+    vec3 V = normalize(cameraPosition - vWP), N = normalize(vN), S = vec3(0.0);
+    for (int i = 0; i < ${MAXL}; i++) {
+      if (i >= uLightCount) break;
+      vec3 d = uLightPos[i] - vWP;
+      float dist = length(d);
+      float a = clamp(1.0 - dist / (uLightRange[i] * 1.7), 0.0, 1.0);
+      vec3 H = normalize(d / max(dist, 0.001) + V);
+      S += uLightCol[i] * pow(max(dot(N, H), 0.0), 30.0) * a;
+    }
+    c = c * (1.0 - 0.3 * wet) + S * wet * (0.35 + t.rgb) * 1.5;
+    lc += S * wet * 1.5;
+  }
   float a = uAlpha * t.a;
   if (uBlend < 0.5) {
     if (uAlpha < 0.999 && uAlpha <= bayer4(gl_FragCoord.xy)) discard;
@@ -120,7 +151,13 @@ void main() {
   }
   if (uFogMode < 0.5) c = mix(c, uFogColor, vFog);
   else c *= 1.0 - vFog;
-  gl_FragColor = vec4(c, a);
+  // L3: quanto da luz é âmbar (0 fria, 1 âmbar), no alfa do alvo de render, invertido (o fundo limpo fica frio).
+  // Assim o passe final mantém o âmbar onde a luz quente toca e não nas texturas castanhas ou laranja.
+  if (uUnlit > 0.5) lc = c;
+  float lw = clamp((lc.r - lc.b * 1.5) / max(lc.r, 0.05), 0.0, 1.0) * smoothstep(0.18, 0.6, lc.r) * (1.0 - vFog);
+  if (uBlend < 0.5) gl_FragColor = vec4(c, 1.0 - lw);
+  else if (uAdd > 0.5) gl_FragColor = vec4(c * a, lw * a); // mistura própria: soma a cor, subtrai ao alfa
+  else gl_FragColor = vec4(c, a); // transparente: o alfa do alvo fica como está
 }`;
 
 // opts: map, color, emissive, alpha, alphaTest, unlit, wrap, transparent (mistura), additive, side, fogMode
@@ -137,10 +174,12 @@ export function ps1Mat(opts = {}) {
       uAlphaTest: { value: opts.alphaTest ?? (opts.map && !blend ? 0.5 : 0.0) },
       uUnlit: { value: opts.unlit ? 1 : 0 },
       uWrap: { value: opts.wrap ?? 0.3 },
+      uWet: { value: opts.wet ?? 0 },
       uScroll: { value: new THREE.Vector2() },
       uRim: { value: new THREE.Vector3(...(opts.rim || [0, 0, 0])) },
       uFogMode: { value: opts.fogMode ?? (opts.additive ? 1 : 0) },
       uBlend: { value: blend ? 1 : 0 },
+      uAdd: { value: opts.additive ? 1 : 0 },
       uClip: { value: new THREE.Vector4(1e9, 0, 1e9, 0) },
       uClipX: { value: new THREE.Vector2(-1e9, 1e9) },
     },
@@ -152,6 +191,12 @@ export function ps1Mat(opts = {}) {
     side: opts.side ?? THREE.FrontSide,
     blending: opts.additive ? THREE.AdditiveBlending : THREE.NormalBlending,
   });
+  // Misturas próprias com o alfa do alvo de render a guardar o âmbar do L3 (ver o fim de FRAG).
+  // A cor sai igual à de antes: aditivo = cor × alfa + destino; transparente = mistura normal.
+  if (opts.additive) Object.assign(m, { blending: THREE.CustomBlending, blendEquation: THREE.AddEquation, blendSrc: THREE.OneFactor, blendDst: THREE.OneFactor,
+    blendEquationAlpha: THREE.ReverseSubtractEquation, blendSrcAlpha: THREE.OneFactor, blendDstAlpha: THREE.OneFactor });
+  else if (blend) Object.assign(m, { blending: THREE.CustomBlending, blendEquation: THREE.AddEquation, blendSrc: THREE.SrcAlphaFactor, blendDst: THREE.OneMinusSrcAlphaFactor,
+    blendEquationAlpha: THREE.AddEquation, blendSrcAlpha: THREE.ZeroFactor, blendDstAlpha: THREE.OneFactor });
   m.userData.opts = opts;
   return m;
 }
@@ -166,10 +211,59 @@ const POST_FRAG = /* glsl */ `
 uniform sampler2D tScene;
 uniform float uTime, uTear, uFade, uDither, uVig, uNoise, uGrade;
 uniform vec3 uFadeColor;
+// L3 "Pintura fotográfica" (PLANO_PRODUTO.md): o filtro das imagens (tools/filtro_imagens.mjs) em shader
+uniform float uLook, uBlack, uGamma, uLevels, uGrain, uExposure, uWarmK, uCA, uRedK;
+uniform vec2 uTexel;
 varying vec2 vUv;
 ${BAYER}
 float hash(float n){ return fract(sin(n) * 43758.5453); }
 ${GRADE}
+#define S2(a, b) { vec3 tt = a; a = min(tt, b); b = max(tt, b); }
+vec3 median9(vec2 uv) {
+  vec3 p0 = texture2D(tScene, uv + uTexel * vec2(-1.0, -1.0)).rgb, p1 = texture2D(tScene, uv + uTexel * vec2(0.0, -1.0)).rgb, p2 = texture2D(tScene, uv + uTexel * vec2(1.0, -1.0)).rgb;
+  vec3 p3 = texture2D(tScene, uv + uTexel * vec2(-1.0, 0.0)).rgb, p4 = texture2D(tScene, uv).rgb, p5 = texture2D(tScene, uv + uTexel * vec2(1.0, 0.0)).rgb;
+  vec3 p6 = texture2D(tScene, uv + uTexel * vec2(-1.0, 1.0)).rgb, p7 = texture2D(tScene, uv + uTexel * vec2(0.0, 1.0)).rgb, p8 = texture2D(tScene, uv + uTexel * vec2(1.0, 1.0)).rgb;
+  S2(p1, p2); S2(p4, p5); S2(p7, p8); S2(p0, p1); S2(p3, p4); S2(p6, p7); S2(p1, p2); S2(p4, p5); S2(p7, p8);
+  S2(p0, p3); S2(p5, p8); S2(p4, p7); S2(p3, p6); S2(p1, p4); S2(p2, p5); S2(p4, p7); S2(p4, p2); S2(p6, p4); S2(p4, p2);
+  return p4;
+}
+// paleta verde-água do quase preto ao claro, e a rampa âmbar (iguais às do filtro das imagens)
+vec3 rampPal(float t) {
+  t = clamp(t, 0.0, 1.0);
+  if (t < 0.18) return mix(vec3(4.0, 9.0, 8.0), vec3(10.0, 26.0, 24.0), t / 0.18) / 255.0;
+  if (t < 0.38) return mix(vec3(10.0, 26.0, 24.0), vec3(22.0, 54.0, 50.0), (t - 0.18) / 0.2) / 255.0;
+  if (t < 0.58) return mix(vec3(22.0, 54.0, 50.0), vec3(52.0, 96.0, 88.0), (t - 0.38) / 0.2) / 255.0;
+  if (t < 0.78) return mix(vec3(52.0, 96.0, 88.0), vec3(110.0, 156.0, 142.0), (t - 0.58) / 0.2) / 255.0;
+  return mix(vec3(110.0, 156.0, 142.0), vec3(206.0, 230.0, 214.0), (t - 0.78) / 0.22) / 255.0;
+}
+vec3 rampAmb(float t) {
+  t = clamp(t, 0.0, 1.0);
+  return (t < 0.5 ? mix(vec3(40.0, 18.0, 4.0), vec3(176.0, 92.0, 24.0), t * 2.0) : mix(vec3(176.0, 92.0, 24.0), vec3(255.0, 196.0, 110.0), t * 2.0 - 1.0)) / 255.0;
+}
+vec3 lookL3(vec2 uv, vec3 cc) {
+  vec3 c = median9(uv);
+  // aberração cromática leve, só para as bordas
+  vec2 q = uv - 0.5;
+  float e = dot(q, q) * 4.0 * uCA;
+  if (e > 0.001) { vec2 o = q * uTexel * 6.0; c = mix(c, vec3(texture2D(tScene, uv + o).r, c.g, texture2D(tScene, uv - o).b), min(e, 1.0)); }
+  c *= uExposure;
+  // âmbar: onde a luz que chega é quente (as luzes âmbar e o que elas tocam), escrito pelos materiais no alfa
+  // (invertido); média em cruz para suavizar a borda. Não depende da cor das texturas.
+  float A = texture2D(tScene, uv).a + texture2D(tScene, uv + vec2(uTexel.x, 0.0)).a + texture2D(tScene, uv - vec2(uTexel.x, 0.0)).a
+    + texture2D(tScene, uv + vec2(0.0, uTexel.y)).a + texture2D(tScene, uv - vec2(0.0, uTexel.y)).a;
+  float warm = clamp(1.0 - A / 5.0, 0.0, 1.0) * uWarmK;
+  // luminância: pretos esmagados, gama, vinheta e grão antes da posterização (o Bayer espalha-os)
+  float L = dot(c, vec3(0.299, 0.587, 0.114));
+  L = pow(max(0.0, (L - uBlack) / (1.0 - uBlack)), uGamma);
+  L *= 1.0 - uVig * dot(q, q) * 2.2;
+  L += (hash(gl_FragCoord.x * 0.71 + gl_FragCoord.y * 113.3 + fract(uTime * 0.37) * 917.0) - 0.5) * 2.0 * uGrain;
+  float lv = uLevels - 1.0;
+  float p = clamp(floor(L * lv + bayer4(gl_FragCoord.xy)), 0.0, lv) / lv;
+  vec3 o = mix(rampPal(p), rampAmb(min(1.0, p * 1.12 + 0.06)), warm); // o âmbar fica mais claro, como nas imagens
+  // sangue: vermelho puro (verde e azul muito abaixo do vermelho) fica vermelho escuro; o âmbar e os castanhos não
+  float red = step(c.g, c.r) * step(c.b, c.r) * (1.0 - smoothstep(0.22, 0.42, max(c.g, c.b) / max(c.r, 0.0001))) * smoothstep(0.04, 0.12, c.r);
+  return mix(o, mix(vec3(0.09, 0.012, 0.012), vec3(0.62, 0.07, 0.055), p), red * uRedK);
+}
 void main() {
   vec2 uv = vUv;
   if (uTear > 0.0) {
@@ -181,6 +275,12 @@ void main() {
   if (uTear > 0.0) {
     c.r = texture2D(tScene, uv + vec2(uTear * 0.015, 0.0)).r;
     c = mix(c, vec3(c.r * 1.3, c.g * 0.4, c.b * 0.4), uTear * 0.7);
+  }
+  if (uLook > 0.5 && uGrade > 0.5) {
+    if (uTear <= 0.0) c = lookL3(uv, c);
+    else c = mix(lookL3(uv, c), c, 0.5); // no rasgão (sustos) fica parte do vermelho
+    gl_FragColor = vec4(clamp(mix(c, uFadeColor, uFade), 0.0, 1.0), 1.0);
+    return;
   }
   vec2 q = vUv - 0.5;
   c *= 1.0 - uVig * dot(q, q) * 1.8;
@@ -204,6 +304,10 @@ export function createRenderer(canvas, cfg) {
       tScene: { value: rt.texture },
       uTime: { value: 0 }, uTear: { value: 0 }, uFade: { value: 0 }, uDither: { value: 1 },
       uVig: { value: 0.55 }, uNoise: { value: 0.016 }, uGrade: { value: 1 }, uFadeColor: { value: new THREE.Color(0, 0, 0) },
+      // L3 (valores do filtro das imagens; uExposure compensa a cena 3D ser mais escura que as fotografias)
+      uLook: { value: cfg.look === 'L1' ? 0 : 1 }, uTexel: { value: new THREE.Vector2(0.25, 0.25) },
+      uBlack: { value: 0.12 }, uGamma: { value: 1.0 }, uLevels: { value: 6 }, uGrain: { value: 0.045 },
+      uExposure: { value: 2.3 }, uWarmK: { value: 1 }, uCA: { value: 0.35 }, uRedK: { value: 1 },
     },
   };
   const postMat = new THREE.ShaderMaterial({
@@ -231,7 +335,10 @@ export function createRenderer(canvas, cfg) {
     canvas.style.width = (iw * s) / dpr + 'px';
     canvas.style.height = (ih * s) / dpr + 'px';
     rt.setSize(iw, ih);
-    U.uSnap.value.set(iw * 0.5 * cfg.snap, ih * 0.5 * cfg.snap);
+    post.uniforms.uTexel.value.set(1 / iw, 1 / ih);
+    // L3: o salto de vértices fica numa grelha fixa (~640×360), não na resolução de render
+    const sw = cfg.look === 'L1' ? iw : Math.min(iw, 640);
+    U.uSnap.value.set(sw * 0.5 * cfg.snap, sw * (ih / iw) * 0.5 * cfg.snap);
     if (camera) { camera.aspect = iw / ih; camera.updateProjectionMatrix(); }
   }
   function render(scene, camera) {

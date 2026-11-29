@@ -30,6 +30,7 @@ export function buildManifest() {
   // letras: só as que o style.css pede (as outras de fonts/ servem às ferramentas das montagens)
   for (const m of readFileSync(join(R, 'style.css'), 'utf8').matchAll(/url\('(fonts\/[^']+)'\)/g)) add('arranque', join(R, m[1]));
   for (const f of readdirSync(join(R, 'assets', 'modelos'))) if (f.endsWith('.glb')) add('modelos', join(R, 'assets', 'modelos', f));
+  for (const f of walk(join(R, 'assets', 'texturas'))) if (f.endsWith('.webp')) add('arranque', f); // L3: texturas fotográficas
   for (const f of walk(join(R, 'assets', 'imagens', 'web'))) if (f.endsWith('.webp') && !f.endsWith('img_titulo.webp')) add('imagens', f);
   for (const f of walk(join(R, 'assets', 'audio'))) if (f.endsWith('.ogg')) add('som', f);
   const soma = (g) => files.filter((x) => !g || x.grupo === g).reduce((s, x) => s + x.bytes, 0);

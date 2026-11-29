@@ -19,7 +19,7 @@ Depois de pôr imagens em `assets/imagens/<id>.png`: `node tools/listar-imagens.
 | 6 Polimento, telemóvel, desempenho, acessibilidade | **feita** |
 | 7 Testes e versão final | **feita** (versão 1.0, agora o protótipo em `/prototipo/`) |
 | Produto P1 Pipeline | **feita** (KTX2 à espera do KTX-Software instalado) |
-| Produto P2 Look L3 | por fazer |
+| Produto P2 Look L3 | **feita** (o protótipo continua em `?look=L1`) |
 | Produto: cena de teste | por fazer (para aprovação antes de P3–P5) |
 
 ## Feito na fase 1b
@@ -122,6 +122,20 @@ Depois de pôr imagens em `assets/imagens/<id>.png`: `node tools/listar-imagens.
 - **Finais** (`TXT.endingSlides`): cena em diapositivos (imagem com o filtro, texto à máquina, clique/Espaço avança) e cartão com o título do final, "Final N de 4", finais encontrados, Créditos / Voltar ao título. Final 3 com a Inês acrescenta "Saímos dois. Às 23:59 ela ainda acorda a gritar." Final 4: luz branca, almas com rosto, os seis nomes um a um, o Custódio com rosto ("Obrigado. Sai na próxima."), amanhecer em Santa Luzia com o comboio normal e o maquinista a acenar, "Às 23:59, nenhum comboio voltou a parar em Santa Luzia." Música `final_alvorada` no 4, `final_desfazer` nos outros.
 - Testado no browser (1280×720 e 390×844, consola sem erros): aviso, título com e sem progresso, confirmação, créditos até ao fim, Definições a partir do título, finais 3 (com Inês) e 4 até ao cartão e de volta ao título com o final marcado, final 2 a partir do jogo.
 - Limitação: `img_final_troca` e `img_final_alvorada_1` ainda não existem (aparecem o marcador escuro e, no 4, a luz branca).
+
+## Produto — P2: look L3 "Pintura fotográfica"
+- **Passe final** (`src/render/ps1.js`): o filtro das imagens em shader: mediana 3 px, pretos esmagados a 12%, 6 níveis com Bayer numa rampa verde-água, grão de película, vinheta e aberração cromática leve nas bordas. **Âmbar preservado pela luz, não pela cor:** cada material escreve no alfa do alvo de render quanto da luz que lhe chega é quente; o passe final usa uma rampa âmbar aí (as luzes âmbar e o que tocam) e verde-água no resto, por isso texturas castanhas ou laranja (bancos, madeira, ferrugem) não ficam âmbar. **Sangue:** vermelho puro passa a uma rampa vermelho-escuro (para o gore aprovado). Sem flashes brancos.
+- **Luz:** o candeeiro do banco do Custódio é a única luz âmbar forte (sódio), com cone de luz; os outros candeeiros ficam frios e fracos. O isqueiro e a lanterna continuam âmbar.
+- **Superfícies molhadas:** brilho especular por píxel (plataforma, rebordo, poças, carris, terra, metal, madeira, sangue) a refletir as luzes, sobretudo a âmbar. **Nevoeiro de altura** no shader, mais denso junto ao chão.
+- **Texturas fotográficas CC0** (ambientCG, `tools/pipeline/texturas.mjs` → `assets/texturas/`): Concrete036 (plataforma), Plaster007 (paredes exteriores), Gravel043 (balastro), Planks039 (madeira), RoofingTiles012A (telha); 88 KB no total, com mipmaps. Nos créditos.
+- **Resolução:** 960×540 no computador e 640×360 no telemóvel, adaptativa (desce um degrau se a média dos fotogramas passar de 20 ms; sobe em ecrãs rápidos com folga). O salto de vértices fica numa grelha de ~640 px. `?look=L1` mostra o look do protótipo para comparar.
+- **Desempenho com a CPU 4×** (critério ≤ 16,6 ms): p95 de 8,4 ms na estação e de 12,5 ms na carruagem (computador); picos D03/D04 continuam abaixo de 33 ms. Sessão completa em Edge sem erros na consola.
+- **Comparações lado a lado** (alvo | protótipo L1 | produto L3), em `docs/plano/`:
+  - [`p2_estacao_v1.jpg`](docs/plano/p2_estacao_v1.jpg): **bate** o verde-água dominante, a única luz âmbar forte com a poça no chão molhado, os pretos esmagados, o grão e a posterização, o betão fotográfico. **Falta** (P3–P5): telhado de telha com mãos-francesas, fachada com estuque e tinta a cair, painel de azulejo SANTA LUZIA, banco de madeira com pés de ferro, caixote do lixo, vegetação e vedação, via com travessas e balastro à vista, linha amarela na borda; o Custódio debaixo dos jornais e o Nuno com o fósforo (personagens novas); reflexos nítidos nas poças (por agora é um brilho difuso).
+  - [`p2_estacao_v4.jpg`](docs/plano/p2_estacao_v4.jpg): **bate** o tom, o âmbar e as poças escuras; o vermelho já sobrevive à paleta. **Falta**: sangue e marcas de mãos nas paredes (P7), telhado partido e jornais encharcados (P5), o Custódio de pé, de farda (P3).
+  - [`p2_carruagem_v3.jpg`](docs/plano/p2_carruagem_v3.jpg): **bate** o verde-água frio, os pretos e o grão. **Falta** (P4): bancos altos de xadrez, prateleiras de bagagem em rede, tubos fluorescentes, janelas sujas, chão molhado; almas sentadas com o jornal colado à cara e a Inês encolhida (P3); a luz âmbar do fósforo do Nuno não aparece nesta captura porque o isqueiro estava apagado.
+  - [`p2_jogo_v1.jpg`](docs/plano/p2_jogo_v1.jpg): a câmara do jogo, protótipo e L3.
+- **Limitações:** o conteúdo (modelos, adereços, personagens) é o do protótipo, por isso a distância para os alvos está agora sobretudo aí (P3–P5). Os reflexos são especulares por píxel, sem reflexo da cena. A cena 3D é mais escura que as fotografias: a exposição do passe final compensa, mas ainda não há controlo de brilho nas Definições (útil em ecrãs pouco brilhantes; proposta para P8).
 
 ## Produto — P1: pipeline
 - **Ferramentas:** Blender 5.3 encontrado (`C:\Program Files\Blender Foundation\Blender 5.3\blender.exe`, fora do PATH; os scripts usam o caminho completo). **KTX-Software em falta:** a pasta `KTX-Software-5.0.0-rc2` é só o código-fonte, sem `toktx`/`ktx`. É preciso o instalador `KTX-Software-4.4.2-Windows-x64.exe` (versão estável) da página Releases do GitHub da Khronos, com "Add to PATH". Até lá, `modelos.mjs` avisa e deixa as texturas como estão (os modelos atuais não têm texturas).

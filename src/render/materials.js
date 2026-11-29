@@ -83,5 +83,9 @@ export function makeMaterials(T) {
     cone: ps1Mat({ map: T.cone, additive: true, unlit: true, color: 0x24302a, side: D }),
     flame: ps1Mat({ map: T.flame, additive: true, unlit: true, color: 0xffffff, fogMode: 1 }),
   };
+  // L3: superfícies molhadas (o brilho só aparece com U.uWetK > 0, isto é, no look L3); também nas cópias (cloneMat)
+  const WET = { concrete: 0.8, coping: 0.9, puddle: 1, rail: 0.7, railTop: 1, dirt: 0.5, gravel: 0.35, wood: 0.25, metal: 0.5,
+    metalDark: 0.4, trainPaint: 0.45, bloodFloor: 1, blood: 0.8, floorTile: 0.3 };
+  for (const [k, v] of Object.entries(WET)) if (M[k]) { M[k].uniforms.uWet.value = v; M[k].userData.opts.wet = v; }
   return M;
 }
