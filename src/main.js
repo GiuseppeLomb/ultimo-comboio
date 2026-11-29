@@ -20,7 +20,7 @@ import { rng } from './logic/rng.js';
 import { createInput } from './ui/input.js';
 import { createHud } from './ui/hud.js';
 import { createOverlay } from './ui/overlay.js';
-import { loadImageManifest } from './ui/imagefx.js';
+import { loadImageManifest, prefetchImages } from './ui/imagefx.js';
 import { typewriter } from './ui/typewriter.js';
 import { createAudio } from './audio/engine.js';
 import { createMusic } from './audio/music.js';
@@ -210,10 +210,11 @@ async function boot() {
       game.camTarget.set(E.x, 0.8, E.z);
       game.testSoul = false;
       story.reset();
+      prefetchLoop(1);
     },
     setPs1(on) { R.post.uDither.value = on ? 1 : 0; R.post.uGrade.value = on ? 1 : 0; CONFIG.snap = on ? 0.5 : 100; fitCamera(); },
     debugSoulNear() { game.testSoul = true; soul.x = player.x + 4; soul.z = player.z; soul.path = null; placeSoul(); },
-    debugLoop(n) { game.run.loop = n; music.setStage(stageFor(n)); story.setLoop(n); },
+    debugLoop(n) { game.run.loop = n; music.setStage(stageFor(n)); story.setLoop(n); prefetchLoop(n); },
     debugSkip(s) { for (const ev of tick(game.run, s)) onLoopEvent(ev); },
     debugItems() { for (const id of Object.keys(ITEMS)) addItem(game.run, id); },
     debugMatches() { addMatches(game.run, 4); },
@@ -265,15 +266,25 @@ async function boot() {
 
   // ---------- som ambiente ----------
   const amb = {};
+  let ambTok = 0;
+  // um grupo de sons por fotograma: arrancar tudo no clique de Entrar fazia um pico (auditoria D04)
   function startAmbience() {
-    amb.wind = A.loop('ambiente/vento_loop', { bus: 'amb', vol: 0.55, fadeIn: 2 });
-    amb.lamps = lampLights.map((l) => A.loop('ambiente/candeeiro_zumbido_loop', { bus: 'amb', pos: [l.x, l.y, l.z], vol: 0.5, ref: 1.4, roll: 1.4 }));
-    amb.clock = A.loop('ambiente/relogio_estacao_tique_loop', { bus: 'amb', pos: [5.5, 2.45, -3.95], vol: 0.55, ref: 1.2, roll: 1.6 });
-    amb.whisper = A.loop('sobrenatural/sussurros_almas_loop', { bus: 'sfx', vol: 0 });
-    amb.heartSlow = A.loop('sobrenatural/coracao_lento_loop', { bus: 'sfx', vol: 0 });
-    amb.heartFast = A.loop('sobrenatural/coracao_rapido_loop', { bus: 'sfx', vol: 0 });
+    const tok = ++ambTok;
+    const steps = [
+      () => { amb.wind = A.loop('ambiente/vento_loop', { bus: 'amb', vol: 0.55, fadeIn: 2 }); },
+      () => { amb.lamps = lampLights.map((l) => A.loop('ambiente/candeeiro_zumbido_loop', { bus: 'amb', pos: [l.x, l.y, l.z], vol: 0.5, ref: 1.4, roll: 1.4 })); },
+      () => { amb.clock = A.loop('ambiente/relogio_estacao_tique_loop', { bus: 'amb', pos: [5.5, 2.45, -3.95], vol: 0.55, ref: 1.2, roll: 1.6 }); },
+      () => {
+        amb.heartSlow = A.loop('sobrenatural/coracao_lento_loop', { bus: 'sfx', vol: 0 });
+        amb.heartFast = A.loop('sobrenatural/coracao_rapido_loop', { bus: 'sfx', vol: 0 });
+        amb.whisper = A.loop('sobrenatural/sussurros_almas_loop', { bus: 'sfx', vol: 0 }); // por último: o fotograma usa os três
+      },
+    ];
+    let i = 0;
+    const next = () => { if (tok !== ambTok) return; steps[i++](); if (i < steps.length) setTimeout(next, 40); };
+    setTimeout(next, 40);
   }
-  function stopAmbience() { for (const k in amb) { const v = amb[k]; if (Array.isArray(v)) v.forEach((h) => h && h.stop(0.5)); else if (v) v.stop(0.5); delete amb[k]; } }
+  function stopAmbience() { ambTok++; for (const k in amb) { const v = amb[k]; if (Array.isArray(v)) v.forEach((h) => h && h.stop(0.5)); else if (v) v.stop(0.5); delete amb[k]; } }
 
   // ---------- estados ----------
   const start = document.getElementById('start');
@@ -557,8 +568,26 @@ async function boot() {
       setTimeout(() => A.play('objetos/caixa_fosforos', { vol: 0.8 }), 1200);
       hud.say(TXT.newLoop.replace('{n}', ev.loop), 2);
       music.setStage(stageFor(ev.loop));
+      prefetchLoop(ev.loop);
     } else if (ev.type === 'fim_v6') endGame(1);
     story.onLoopEvent(ev);
+  }
+  // imagens que podem aparecer nesta volta (objetos com a variante da volta e itens): só os bytes, em segundo plano
+  function prefetchLoop(loop) {
+    const idle = window.requestIdleCallback || ((f) => setTimeout(f, 200));
+    idle(() => prefetchLoopNow(loop)); // fora do fotograma da mudança de volta
+  }
+  function prefetchLoopNow(loop) {
+    const ids = new Set(), seen = new WeakSet();
+    const scan = (x, d) => {
+      if (typeof x === 'string') { if (/^(img|ret)_[a-z0-9_]+$/.test(x)) ids.add(x); return; }
+      if (!x || typeof x !== 'object' || d > 6 || seen.has(x) || x.isObject3D) return;
+      seen.add(x);
+      for (const k in x) if (k !== 'v') scan(x[k], d + 1);
+    };
+    for (const c of clickables) scan(variantFor(c.o, loop, story.ready), 0);
+    scan(ITEMS, 0);
+    prefetchImages([...ids]);
   }
   // Final (versão da fase 2: imagem + texto; os ecrãs de final completos vêm na fase 5)
   async function endGame(n) {
@@ -1112,6 +1141,38 @@ async function boot() {
     camOff.set(Math.sin(yaw) * Math.cos(pitch) * d, Math.sin(pitch) * d, Math.cos(yaw) * Math.cos(pitch) * d);
     camera.position.copy(game.aim).add(camOff);
   }
+
+  // Pré-aquecimento (auditoria D04): compila os shaders de tudo, também do que só aparece noutras voltas,
+  // e envia as texturas para a GPU durante o carregamento, em vez de no primeiro fotograma em que aparecem.
+  function warmUp() {
+    const hidden = [], texs = new Set();
+    for (const t of Object.values(T)) if (t && t.isTexture) texs.add(t); // inclui as variantes das voltas (story.js, swapTex)
+    scene.traverse((o) => {
+      if (!o.visible) { hidden.push(o); o.visible = true; }
+      for (const m of [].concat(o.material || [])) {
+        if (m.map) texs.add(m.map);
+        if (m.uniforms) for (const u of Object.values(m.uniforms)) if (u && u.value && u.value.isTexture) texs.add(u.value);
+      }
+    });
+    // e um render de tudo (sem recorte pela câmara) para um alvo de 4×4: cria os estados de desenho de cada objeto
+    const culled = [], rt = new THREE.WebGLRenderTarget(4, 4), prevRT = R.renderer.getRenderTarget();
+    scene.traverse((o) => { if (o.frustumCulled) { culled.push(o); o.frustumCulled = false; } });
+    try {
+      R.renderer.compile(scene, camera);
+      for (const t of texs) R.renderer.initTexture(t);
+      R.renderer.setRenderTarget(rt); R.renderer.render(scene, camera);
+    } finally {
+      R.renderer.setRenderTarget(prevRT); rt.dispose();
+      for (const o of hidden) o.visible = false;
+      for (const o of culled) o.frustumCulled = true;
+    }
+  }
+  warmUp();
+  // A camada de grão das imagens (mix-blend-mode, 2× o ecrã) custa ~60 ms à GPU na primeira vez que aparece
+  // (auditoria D03): o overlay fica quase transparente durante o carregamento para o compositor a preparar.
+  const ovEl = document.getElementById('ov');
+  ovEl.classList.add('warm');
+  setTimeout(() => ovEl.classList.remove('warm'), 700);
 
   requestAnimationFrame(frame);
   document.body.classList.add('ready');

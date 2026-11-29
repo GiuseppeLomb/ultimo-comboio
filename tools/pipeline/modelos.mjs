@@ -1,0 +1,75 @@
+// Otimiza os modelos do jogo: assets/modelos/fontes/<nome>.glb → assets/modelos/<nome>.glb
+//   node tools/pipeline/modelos.mjs            (todos)
+//   node tools/pipeline/modelos.mjs woman      (só um)
+// glTF-Transform (MIT) + meshoptimizer (MIT): dedup, prune, resample, weld, reorder, quantize e compressão meshopt
+// (o jogo descodifica com three/addons/libs/meshopt_decoder.module.js).
+// Texturas: KTX2 com o `ktx` (ou `toktx`) do KTX-Software, se estiver instalado; sem ele ficam como estão e avisa.
+// Os modelos que vêm do Blender passam antes por tools/pipeline/blender_limpar.py.
+import { NodeIO } from '@gltf-transform/core';
+import { ALL_EXTENSIONS, EXTMeshoptCompression, KHRTextureBasisu } from '@gltf-transform/extensions';
+import { dedup, prune, resample, weld, reorder, quantize } from '@gltf-transform/functions';
+import { MeshoptEncoder, MeshoptDecoder } from 'meshoptimizer';
+import { readdirSync, statSync, existsSync, mkdtempSync, writeFileSync, readFileSync, rmSync } from 'node:fs';
+import { execFileSync } from 'node:child_process';
+import { join, dirname } from 'node:path';
+import { tmpdir } from 'node:os';
+import { fileURLToPath } from 'node:url';
+
+const R = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
+const SRC = join(R, 'assets', 'modelos', 'fontes'), OUT = join(R, 'assets', 'modelos');
+
+// procura o KTX-Software: no PATH ou na pasta de instalação do Windows
+export function findKtx() {
+  const dirs = (process.env.PATH || '').split(process.platform === 'win32' ? ';' : ':');
+  dirs.push('C:/Program Files/KTX-Software/bin');
+  for (const d of dirs) for (const n of ['ktx', 'toktx']) for (const e of ['', '.exe']) {
+    const f = join(d, n + e);
+    if (d && existsSync(f)) return { bin: f, novo: n === 'ktx' };
+  }
+  return null;
+}
+
+// texturas de cor em ETC1S (pequenas); normais e máscaras em UASTC (mais fiéis)
+async function texturasKtx2(doc, ktx) {
+  const texs = doc.getRoot().listTextures().filter((t) => t.getMimeType() !== 'image/ktx2');
+  if (!texs.length) return 0;
+  if (!ktx) { console.warn('  aviso: há texturas mas o KTX-Software não está instalado; ficam em', texs.map((t) => t.getMimeType()).join(', ')); return 0; }
+  const tmp = mkdtempSync(join(tmpdir(), 'uc-ktx-'));
+  const normais = new Set();
+  for (const m of doc.getRoot().listMaterials()) { const n = m.getNormalTexture(); if (n) normais.add(n); }
+  let i = 0;
+  for (const t of texs) {
+    const ext = t.getMimeType() === 'image/jpeg' ? '.jpg' : '.png';
+    const a = join(tmp, `t${i}${ext}`), b = join(tmp, `t${i}.ktx2`); i++;
+    writeFileSync(a, t.getImage());
+    const linear = normais.has(t);
+    const args = ktx.novo
+      ? ['create', '--format', linear ? 'R8G8B8A8_UNORM' : 'R8G8B8A8_SRGB', '--generate-mipmap', '--encode', linear ? 'uastc' : 'basis-lz', '--zstd', '18', a, b]
+      : ['--t2', '--genmipmap', linear ? '--uastc' : '--bcmp', ...(linear ? ['--zcmp', '18', '--assign_oetf', 'linear'] : []), b, a];
+    execFileSync(ktx.bin, args, { stdio: 'pipe' });
+    t.setImage(readFileSync(b)).setMimeType('image/ktx2');
+  }
+  doc.createExtension(KHRTextureBasisu).setRequired(true);
+  rmSync(tmp, { recursive: true, force: true });
+  return texs.length;
+}
+
+async function main() {
+  await MeshoptEncoder.ready; await MeshoptDecoder.ready;
+  const io = new NodeIO().registerExtensions(ALL_EXTENSIONS).registerDependencies({ 'meshopt.encoder': MeshoptEncoder, 'meshopt.decoder': MeshoptDecoder });
+  const ktx = findKtx();
+  console.log(ktx ? 'KTX-Software: ' + ktx.bin : 'KTX-Software: não encontrado (texturas sem KTX2)');
+  const only = process.argv.slice(2);
+  for (const f of readdirSync(SRC).filter((n) => n.endsWith('.glb'))) {
+    const nome = f.replace(/\.glb$/, '');
+    if (only.length && !only.includes(nome)) continue;
+    const doc = await io.read(join(SRC, f));
+    await doc.transform(dedup(), prune(), resample(), weld(), reorder({ encoder: MeshoptEncoder }), quantize());
+    const nk = await texturasKtx2(doc, ktx);
+    doc.createExtension(EXTMeshoptCompression).setRequired(true).setEncoderOptions({ method: EXTMeshoptCompression.EncoderMethod.FILTER });
+    await io.write(join(OUT, f), doc);
+    const a = statSync(join(SRC, f)).size, b = statSync(join(OUT, f)).size;
+    console.log(`${nome}: ${(a / 1024).toFixed(0)} KB → ${(b / 1024).toFixed(0)} KB${nk ? `, ${nk} texturas KTX2` : ''}`);
+  }
+}
+if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) main();

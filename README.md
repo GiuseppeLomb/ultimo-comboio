@@ -18,7 +18,11 @@ Novembro de 1998, quase meia-noite. Perdeste o último autocarro. O último comb
 Sem passo de build: `index.html` + ES modules + importmap. Three.js com shader próprio (salto de vértices, texturas afins, luz Gouraud, cor de 15 bits com dithering, corte por planos). Texturas geradas por código; personagens CC0 em `assets/modelos`, som e música em `assets/audio` (OGG e cópias .m4a para o Safari), imagens em `assets/imagens`. Lógica em `src/logic/` (JS puro, testada), dados em `src/data/`, desenho em `src/render/`, interface em `src/ui/`, história ligada em `src/game/story.js`.
 
 - Correr localmente: qualquer servidor estático na raiz (ex.: `python -m http.server`).
-- Testes: `npm test` — sintaxe e imports de `src/`, lógica, contraste do texto (WCAG AA) e os 4 finais pelo caminho do GUIÃO.
+- Testes: `npm test` — sintaxe e imports de `src/`, lógica, contraste do texto (WCAG AA), os 4 finais pelo caminho do GUIÃO e os orçamentos de download (arranque ≤ 15 MB, total ≤ 60 MB).
+- Pipeline de assets (`tools/pipeline/`, precisa de `npm install`):
+  - modelos: `blender -b -P tools/pipeline/blender_limpar.py -- entrada.glb assets/modelos/fontes/nome.glb --altura 1.75` (escala, origem nos pés, redução, materiais), depois `node tools/pipeline/modelos.mjs` (glTF-Transform e meshopt; KTX2 quando o KTX-Software estiver instalado);
+  - imagens: depois de mudar um PNG em `assets/imagens/`, `node tools/pipeline/imagens.mjs <id>` (WebP no tamanho do ecrã, que é o que o jogo descarrega);
+  - `node tools/pipeline/manifesto.mjs` escreve `assets/manifesto.json` (o que o jogador descarrega, por grupo).
 - Ferramentas de teste: `?debug=1` (escolher volta, saltar tempo, dar itens, forçar finais, ver colisões, desligar almas).
 - Capturas a 390, 768 e 1440 px e sessões completas em Edge e WebKit: [`docs/capturas/`](docs/capturas/).
 - Estado, decisões e a solução dos 4 finais: [PROGRESSO.md](PROGRESSO.md).

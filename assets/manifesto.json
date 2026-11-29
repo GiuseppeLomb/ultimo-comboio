@@ -1,0 +1,1684 @@
+{
+ "orcamento": {
+  "arranque": 15000000,
+  "total": 60000000
+ },
+ "resumo": {
+  "arranque": 3355863,
+  "imagens": 6217682,
+  "som": 7734836,
+  "total": 17308381
+ },
+ "ficheiros": [
+  {
+   "f": "assets/audio/sfx/sfx.json",
+   "grupo": "arranque",
+   "bytes": 53039
+  },
+  {
+   "f": "assets/imagens/existentes.json",
+   "grupo": "arranque",
+   "bytes": 1077
+  },
+  {
+   "f": "assets/imagens/web/img_titulo.webp",
+   "grupo": "arranque",
+   "bytes": 137526
+  },
+  {
+   "f": "fonts/VT323-Regular.ttf",
+   "grupo": "arranque",
+   "bytes": 153116
+  },
+  {
+   "f": "index.html",
+   "grupo": "arranque",
+   "bytes": 3839
+  },
+  {
+   "f": "src/audio/engine.js",
+   "grupo": "arranque",
+   "bytes": 9299
+  },
+  {
+   "f": "src/audio/music.js",
+   "grupo": "arranque",
+   "bytes": 7081
+  },
+  {
+   "f": "src/data/config.js",
+   "grupo": "arranque",
+   "bytes": 911
+  },
+  {
+   "f": "src/data/items.js",
+   "grupo": "arranque",
+   "bytes": 1638
+  },
+  {
+   "f": "src/data/notebook.js",
+   "grupo": "arranque",
+   "bytes": 1723
+  },
+  {
+   "f": "src/data/objects.js",
+   "grupo": "arranque",
+   "bytes": 8926
+  },
+  {
+   "f": "src/data/souls.js",
+   "grupo": "arranque",
+   "bytes": 1733
+  },
+  {
+   "f": "src/data/station.js",
+   "grupo": "arranque",
+   "bytes": 3413
+  },
+  {
+   "f": "src/data/texts.js",
+   "grupo": "arranque",
+   "bytes": 8689
+  },
+  {
+   "f": "src/data/train_objects.js",
+   "grupo": "arranque",
+   "bytes": 9016
+  },
+  {
+   "f": "src/data/train.js",
+   "grupo": "arranque",
+   "bytes": 1159
+  },
+  {
+   "f": "src/game/intro.js",
+   "grupo": "arranque",
+   "bytes": 3826
+  },
+  {
+   "f": "src/game/story.js",
+   "grupo": "arranque",
+   "bytes": 24739
+  },
+  {
+   "f": "src/logic/interact.js",
+   "grupo": "arranque",
+   "bytes": 3299
+  },
+  {
+   "f": "src/logic/lighter.js",
+   "grupo": "arranque",
+   "bytes": 506
+  },
+  {
+   "f": "src/logic/lights.js",
+   "grupo": "arranque",
+   "bytes": 983
+  },
+  {
+   "f": "src/logic/meta.js",
+   "grupo": "arranque",
+   "bytes": 2410
+  },
+  {
+   "f": "src/logic/nav.js",
+   "grupo": "arranque",
+   "bytes": 8155
+  },
+  {
+   "f": "src/logic/player.js",
+   "grupo": "arranque",
+   "bytes": 1613
+  },
+  {
+   "f": "src/logic/rng.js",
+   "grupo": "arranque",
+   "bytes": 751
+  },
+  {
+   "f": "src/logic/run.js",
+   "grupo": "arranque",
+   "bytes": 3838
+  },
+  {
+   "f": "src/logic/saimao.js",
+   "grupo": "arranque",
+   "bytes": 2750
+  },
+  {
+   "f": "src/logic/souls.js",
+   "grupo": "arranque",
+   "bytes": 1820
+  },
+  {
+   "f": "src/logic/story.js",
+   "grupo": "arranque",
+   "bytes": 4543
+  },
+  {
+   "f": "src/logic/train.js",
+   "grupo": "arranque",
+   "bytes": 5684
+  },
+  {
+   "f": "src/main.js",
+   "grupo": "arranque",
+   "bytes": 62149
+  },
+  {
+   "f": "src/render/actors.js",
+   "grupo": "arranque",
+   "bytes": 10084
+  },
+  {
+   "f": "src/render/builder.js",
+   "grupo": "arranque",
+   "bytes": 8639
+  },
+  {
+   "f": "src/render/characters.js",
+   "grupo": "arranque",
+   "bytes": 7079
+  },
+  {
+   "f": "src/render/fx.js",
+   "grupo": "arranque",
+   "bytes": 1206
+  },
+  {
+   "f": "src/render/materials.js",
+   "grupo": "arranque",
+   "bytes": 4317
+  },
+  {
+   "f": "src/render/ps1.js",
+   "grupo": "arranque",
+   "bytes": 9284
+  },
+  {
+   "f": "src/render/station.js",
+   "grupo": "arranque",
+   "bytes": 26315
+  },
+  {
+   "f": "src/render/textures.js",
+   "grupo": "arranque",
+   "bytes": 28904
+  },
+  {
+   "f": "src/render/train.js",
+   "grupo": "arranque",
+   "bytes": 17067
+  },
+  {
+   "f": "src/ui/debug.js",
+   "grupo": "arranque",
+   "bytes": 3564
+  },
+  {
+   "f": "src/ui/dither.js",
+   "grupo": "arranque",
+   "bytes": 1652
+  },
+  {
+   "f": "src/ui/draw.js",
+   "grupo": "arranque",
+   "bytes": 2988
+  },
+  {
+   "f": "src/ui/hud.js",
+   "grupo": "arranque",
+   "bytes": 3810
+  },
+  {
+   "f": "src/ui/imagefx.js",
+   "grupo": "arranque",
+   "bytes": 6011
+  },
+  {
+   "f": "src/ui/imagefx.worker.js",
+   "grupo": "arranque",
+   "bytes": 1076
+  },
+  {
+   "f": "src/ui/input.js",
+   "grupo": "arranque",
+   "bytes": 3331
+  },
+  {
+   "f": "src/ui/inventory.js",
+   "grupo": "arranque",
+   "bytes": 6547
+  },
+  {
+   "f": "src/ui/menu.js",
+   "grupo": "arranque",
+   "bytes": 3949
+  },
+  {
+   "f": "src/ui/notebook.js",
+   "grupo": "arranque",
+   "bytes": 3585
+  },
+  {
+   "f": "src/ui/overlay.js",
+   "grupo": "arranque",
+   "bytes": 6968
+  },
+  {
+   "f": "src/ui/screens.js",
+   "grupo": "arranque",
+   "bytes": 9114
+  },
+  {
+   "f": "src/ui/typewriter.js",
+   "grupo": "arranque",
+   "bytes": 1197
+  },
+  {
+   "f": "style.css",
+   "grupo": "arranque",
+   "bytes": 24237
+  },
+  {
+   "f": "vendor/three/addons/libs/meshopt_decoder.module.js",
+   "grupo": "arranque",
+   "bytes": 29256
+  },
+  {
+   "f": "vendor/three/addons/loaders/GLTFLoader.js",
+   "grupo": "arranque",
+   "bytes": 119861
+  },
+  {
+   "f": "vendor/three/addons/utils/BufferGeometryUtils.js",
+   "grupo": "arranque",
+   "bytes": 39153
+  },
+  {
+   "f": "vendor/three/addons/utils/SkeletonUtils.js",
+   "grupo": "arranque",
+   "bytes": 11535
+  },
+  {
+   "f": "vendor/three/three.core.js",
+   "grupo": "arranque",
+   "bytes": 1474799
+  },
+  {
+   "f": "vendor/three/three.module.js",
+   "grupo": "arranque",
+   "bytes": 658900
+  },
+  {
+   "f": "assets/imagens/web/face_custodio_novo.webp",
+   "grupo": "imagens",
+   "bytes": 27032
+  },
+  {
+   "f": "assets/imagens/web/face_nuno.webp",
+   "grupo": "imagens",
+   "bytes": 45820
+  },
+  {
+   "f": "assets/imagens/web/img_banco_sinal_saimao.webp",
+   "grupo": "imagens",
+   "bytes": 128494
+  },
+  {
+   "f": "assets/imagens/web/img_cabine_vazia.webp",
+   "grupo": "imagens",
+   "bytes": 103352
+  },
+  {
+   "f": "assets/imagens/web/img_calendario_1983.webp",
+   "grupo": "imagens",
+   "bytes": 132088
+  },
+  {
+   "f": "assets/imagens/web/img_cartao_maquinista.webp",
+   "grupo": "imagens",
+   "bytes": 127024
+  },
+  {
+   "f": "assets/imagens/web/img_cofre.webp",
+   "grupo": "imagens",
+   "bytes": 44930
+  },
+  {
+   "f": "assets/imagens/web/img_espelho_wc.webp",
+   "grupo": "imagens",
+   "bytes": 140366
+  },
+  {
+   "f": "assets/imagens/web/img_final_alvorada_1.webp",
+   "grupo": "imagens",
+   "bytes": 119016
+  },
+  {
+   "f": "assets/imagens/web/img_final_alvorada_2.webp",
+   "grupo": "imagens",
+   "bytes": 128964
+  },
+  {
+   "f": "assets/imagens/web/img_final_fora.webp",
+   "grupo": "imagens",
+   "bytes": 61760
+  },
+  {
+   "f": "assets/imagens/web/img_final_maquinista.webp",
+   "grupo": "imagens",
+   "bytes": 104736
+  },
+  {
+   "f": "assets/imagens/web/img_final_troca.webp",
+   "grupo": "imagens",
+   "bytes": 125080
+  },
+  {
+   "f": "assets/imagens/web/img_fotografia_custodio.webp",
+   "grupo": "imagens",
+   "bytes": 100494
+  },
+  {
+   "f": "assets/imagens/web/img_gancho_farol.webp",
+   "grupo": "imagens",
+   "bytes": 115808
+  },
+  {
+   "f": "assets/imagens/web/img_gaveta.webp",
+   "grupo": "imagens",
+   "bytes": 149658
+  },
+  {
+   "f": "assets/imagens/web/img_grafito_cara.webp",
+   "grupo": "imagens",
+   "bytes": 221456
+  },
+  {
+   "f": "assets/imagens/web/img_grafito_signo.webp",
+   "grupo": "imagens",
+   "bytes": 221760
+  },
+  {
+   "f": "assets/imagens/web/img_horario.webp",
+   "grupo": "imagens",
+   "bytes": 154432
+  },
+  {
+   "f": "assets/imagens/web/img_ines_levada.webp",
+   "grupo": "imagens",
+   "bytes": 130980
+  },
+  {
+   "f": "assets/imagens/web/img_jornal_1983.webp",
+   "grupo": "imagens",
+   "bytes": 186418
+  },
+  {
+   "f": "assets/imagens/web/img_jornal_lista.webp",
+   "grupo": "imagens",
+   "bytes": 161502
+  },
+  {
+   "f": "assets/imagens/web/img_lanterna.webp",
+   "grupo": "imagens",
+   "bytes": 149450
+  },
+  {
+   "f": "assets/imagens/web/img_livro_servico.webp",
+   "grupo": "imagens",
+   "bytes": 180114
+  },
+  {
+   "f": "assets/imagens/web/img_mala.webp",
+   "grupo": "imagens",
+   "bytes": 133608
+  },
+  {
+   "f": "assets/imagens/web/img_mapa_decalque.webp",
+   "grupo": "imagens",
+   "bytes": 118502
+  },
+  {
+   "f": "assets/imagens/web/img_mapa_linha.webp",
+   "grupo": "imagens",
+   "bytes": 107738
+  },
+  {
+   "f": "assets/imagens/web/img_morte.webp",
+   "grupo": "imagens",
+   "bytes": 116386
+  },
+  {
+   "f": "assets/imagens/web/img_pagina_caixote.webp",
+   "grupo": "imagens",
+   "bytes": 136742
+  },
+  {
+   "f": "assets/imagens/web/img_poca_reflexo.webp",
+   "grupo": "imagens",
+   "bytes": 134772
+  },
+  {
+   "f": "assets/imagens/web/img_relogio_2359.webp",
+   "grupo": "imagens",
+   "bytes": 127624
+  },
+  {
+   "f": "assets/imagens/web/img_rolo_destino.webp",
+   "grupo": "imagens",
+   "bytes": 63178
+  },
+  {
+   "f": "assets/imagens/web/img_sinal_giz.webp",
+   "grupo": "imagens",
+   "bytes": 111802
+  },
+  {
+   "f": "assets/imagens/web/img_telefone.webp",
+   "grupo": "imagens",
+   "bytes": 72990
+  },
+  {
+   "f": "assets/imagens/web/img_tunel_portas.webp",
+   "grupo": "imagens",
+   "bytes": 67894
+  },
+  {
+   "f": "assets/imagens/web/img_tv_1.webp",
+   "grupo": "imagens",
+   "bytes": 148244
+  },
+  {
+   "f": "assets/imagens/web/img_tv_2.webp",
+   "grupo": "imagens",
+   "bytes": 149270
+  },
+  {
+   "f": "assets/imagens/web/img_tv_3.webp",
+   "grupo": "imagens",
+   "bytes": 134892
+  },
+  {
+   "f": "assets/imagens/web/ref_alma_jornal.webp",
+   "grupo": "imagens",
+   "bytes": 120984
+  },
+  {
+   "f": "assets/imagens/web/ref_cabine_vazia.webp",
+   "grupo": "imagens",
+   "bytes": 103352
+  },
+  {
+   "f": "assets/imagens/web/ref_sem_abrigo_banco.webp",
+   "grupo": "imagens",
+   "bytes": 99416
+  },
+  {
+   "f": "assets/imagens/web/ret_alma_fernando.webp",
+   "grupo": "imagens",
+   "bytes": 111458
+  },
+  {
+   "f": "assets/imagens/web/ret_alma_joaquim.webp",
+   "grupo": "imagens",
+   "bytes": 106930
+  },
+  {
+   "f": "assets/imagens/web/ret_alma_laura.webp",
+   "grupo": "imagens",
+   "bytes": 115166
+  },
+  {
+   "f": "assets/imagens/web/ret_alma_maria.webp",
+   "grupo": "imagens",
+   "bytes": 120984
+  },
+  {
+   "f": "assets/imagens/web/ret_alma_padre.webp",
+   "grupo": "imagens",
+   "bytes": 98990
+  },
+  {
+   "f": "assets/imagens/web/ret_alma_rita.webp",
+   "grupo": "imagens",
+   "bytes": 115420
+  },
+  {
+   "f": "assets/imagens/web/ret_custodio_jornais.webp",
+   "grupo": "imagens",
+   "bytes": 99416
+  },
+  {
+   "f": "assets/imagens/web/ret_custodio_rosto.webp",
+   "grupo": "imagens",
+   "bytes": 67638
+  },
+  {
+   "f": "assets/imagens/web/ret_custodio_sentado.webp",
+   "grupo": "imagens",
+   "bytes": 119096
+  },
+  {
+   "f": "assets/imagens/web/ret_ines_medo.webp",
+   "grupo": "imagens",
+   "bytes": 80596
+  },
+  {
+   "f": "assets/imagens/web/ret_ines.webp",
+   "grupo": "imagens",
+   "bytes": 123366
+  },
+  {
+   "f": "assets/imagens/web/vitimas_1983.webp",
+   "grupo": "imagens",
+   "bytes": 50494
+  },
+  {
+   "f": "assets/modelos/adventurer.glb",
+   "grupo": "modelos",
+   "bytes": 69320
+  },
+  {
+   "f": "assets/modelos/base_anim.glb",
+   "grupo": "modelos",
+   "bytes": 130012
+  },
+  {
+   "f": "assets/modelos/business.glb",
+   "grupo": "modelos",
+   "bytes": 52632
+  },
+  {
+   "f": "assets/modelos/woman.glb",
+   "grupo": "modelos",
+   "bytes": 50220
+  },
+  {
+   "f": "assets/audio/musica/instrumentos/clarinete/A3_oitava_abaixo.ogg",
+   "grupo": "som",
+   "bytes": 15771
+  },
+  {
+   "f": "assets/audio/musica/instrumentos/clarinete/B3_oitava_abaixo.ogg",
+   "grupo": "som",
+   "bytes": 14943
+  },
+  {
+   "f": "assets/audio/musica/instrumentos/clarinete/C4_oitava_abaixo.ogg",
+   "grupo": "som",
+   "bytes": 15150
+  },
+  {
+   "f": "assets/audio/musica/instrumentos/clarinete/D4_oitava_abaixo.ogg",
+   "grupo": "som",
+   "bytes": 15101
+  },
+  {
+   "f": "assets/audio/musica/instrumentos/clarinete/E4_oitava_abaixo.ogg",
+   "grupo": "som",
+   "bytes": 15297
+  },
+  {
+   "f": "assets/audio/musica/instrumentos/clarinete/F4_oitava_abaixo.ogg",
+   "grupo": "som",
+   "bytes": 16427
+  },
+  {
+   "f": "assets/audio/musica/instrumentos/clarinete/G3_oitava_abaixo.ogg",
+   "grupo": "som",
+   "bytes": 16403
+  },
+  {
+   "f": "assets/audio/musica/instrumentos/clarinete/G4_oitava_abaixo.ogg",
+   "grupo": "som",
+   "bytes": 15384
+  },
+  {
+   "f": "assets/audio/musica/instrumentos/guitarra/A3_curta.ogg",
+   "grupo": "som",
+   "bytes": 11231
+  },
+  {
+   "f": "assets/audio/musica/instrumentos/guitarra/A3_tremulo.ogg",
+   "grupo": "som",
+   "bytes": 22722
+  },
+  {
+   "f": "assets/audio/musica/instrumentos/guitarra/B3_curta.ogg",
+   "grupo": "som",
+   "bytes": 11424
+  },
+  {
+   "f": "assets/audio/musica/instrumentos/guitarra/B3_tremulo.ogg",
+   "grupo": "som",
+   "bytes": 23270
+  },
+  {
+   "f": "assets/audio/musica/instrumentos/guitarra/C4_curta.ogg",
+   "grupo": "som",
+   "bytes": 11139
+  },
+  {
+   "f": "assets/audio/musica/instrumentos/guitarra/C4_tremulo.ogg",
+   "grupo": "som",
+   "bytes": 22545
+  },
+  {
+   "f": "assets/audio/musica/instrumentos/guitarra/D4_curta.ogg",
+   "grupo": "som",
+   "bytes": 11092
+  },
+  {
+   "f": "assets/audio/musica/instrumentos/guitarra/D4_tremulo.ogg",
+   "grupo": "som",
+   "bytes": 24133
+  },
+  {
+   "f": "assets/audio/musica/instrumentos/guitarra/E4_curta.ogg",
+   "grupo": "som",
+   "bytes": 11503
+  },
+  {
+   "f": "assets/audio/musica/instrumentos/guitarra/E4_tremulo.ogg",
+   "grupo": "som",
+   "bytes": 23903
+  },
+  {
+   "f": "assets/audio/musica/instrumentos/guitarra/F4_curta.ogg",
+   "grupo": "som",
+   "bytes": 11603
+  },
+  {
+   "f": "assets/audio/musica/instrumentos/guitarra/F4_tremulo.ogg",
+   "grupo": "som",
+   "bytes": 25706
+  },
+  {
+   "f": "assets/audio/musica/instrumentos/guitarra/G3_curta.ogg",
+   "grupo": "som",
+   "bytes": 10767
+  },
+  {
+   "f": "assets/audio/musica/instrumentos/guitarra/G3_tremulo.ogg",
+   "grupo": "som",
+   "bytes": 21826
+  },
+  {
+   "f": "assets/audio/musica/instrumentos/guitarra/G4_curta.ogg",
+   "grupo": "som",
+   "bytes": 11444
+  },
+  {
+   "f": "assets/audio/musica/instrumentos/guitarra/G4_tremulo.ogg",
+   "grupo": "som",
+   "bytes": 22999
+  },
+  {
+   "f": "assets/audio/musica/instrumentos/piano/A3.ogg",
+   "grupo": "som",
+   "bytes": 14355
+  },
+  {
+   "f": "assets/audio/musica/instrumentos/piano/B3.ogg",
+   "grupo": "som",
+   "bytes": 14601
+  },
+  {
+   "f": "assets/audio/musica/instrumentos/piano/C4.ogg",
+   "grupo": "som",
+   "bytes": 12790
+  },
+  {
+   "f": "assets/audio/musica/instrumentos/piano/D4.ogg",
+   "grupo": "som",
+   "bytes": 15054
+  },
+  {
+   "f": "assets/audio/musica/instrumentos/piano/E4.ogg",
+   "grupo": "som",
+   "bytes": 14172
+  },
+  {
+   "f": "assets/audio/musica/instrumentos/piano/F4.ogg",
+   "grupo": "som",
+   "bytes": 13279
+  },
+  {
+   "f": "assets/audio/musica/instrumentos/piano/G3.ogg",
+   "grupo": "som",
+   "bytes": 13822
+  },
+  {
+   "f": "assets/audio/musica/instrumentos/piano/G4.ogg",
+   "grupo": "som",
+   "bytes": 14510
+  },
+  {
+   "f": "assets/audio/musica/loops/abertura.ogg",
+   "grupo": "som",
+   "bytes": 78258
+  },
+  {
+   "f": "assets/audio/musica/loops/comboio_rodas.ogg",
+   "grupo": "som",
+   "bytes": 78772
+  },
+  {
+   "f": "assets/audio/musica/loops/tema_fundo.ogg",
+   "grupo": "som",
+   "bytes": 78642
+  },
+  {
+   "f": "assets/audio/musica/loops/voltas_3_4_grau_1.ogg",
+   "grupo": "som",
+   "bytes": 79814
+  },
+  {
+   "f": "assets/audio/musica/loops/voltas_3_4_grau_2.ogg",
+   "grupo": "som",
+   "bytes": 80186
+  },
+  {
+   "f": "assets/audio/musica/loops/voltas_3_4_grau_3.ogg",
+   "grupo": "som",
+   "bytes": 80350
+  },
+  {
+   "f": "assets/audio/musica/loops/voltas_3_4_grau_4.ogg",
+   "grupo": "som",
+   "bytes": 80522
+  },
+  {
+   "f": "assets/audio/musica/loops/voltas_5_6_tunel_drone.ogg",
+   "grupo": "som",
+   "bytes": 70256
+  },
+  {
+   "f": "assets/audio/musica/unicos/choque.ogg",
+   "grupo": "som",
+   "bytes": 48795
+  },
+  {
+   "f": "assets/audio/musica/unicos/final_alvorada.ogg",
+   "grupo": "som",
+   "bytes": 188989
+  },
+  {
+   "f": "assets/audio/musica/unicos/final_desfazer.ogg",
+   "grupo": "som",
+   "bytes": 166470
+  },
+  {
+   "f": "assets/audio/sfx/ambiente/caes_ao_longe_01.ogg",
+   "grupo": "som",
+   "bytes": 32989
+  },
+  {
+   "f": "assets/audio/sfx/ambiente/caes_ao_longe_02.ogg",
+   "grupo": "som",
+   "bytes": 32642
+  },
+  {
+   "f": "assets/audio/sfx/ambiente/caes_ao_longe_03.ogg",
+   "grupo": "som",
+   "bytes": 36690
+  },
+  {
+   "f": "assets/audio/sfx/ambiente/caes_ao_longe_04.ogg",
+   "grupo": "som",
+   "bytes": 25912
+  },
+  {
+   "f": "assets/audio/sfx/ambiente/candeeiro_falha_01.ogg",
+   "grupo": "som",
+   "bytes": 12577
+  },
+  {
+   "f": "assets/audio/sfx/ambiente/candeeiro_falha_02.ogg",
+   "grupo": "som",
+   "bytes": 11566
+  },
+  {
+   "f": "assets/audio/sfx/ambiente/candeeiro_falha_03.ogg",
+   "grupo": "som",
+   "bytes": 10536
+  },
+  {
+   "f": "assets/audio/sfx/ambiente/candeeiro_falha_04.ogg",
+   "grupo": "som",
+   "bytes": 9949
+  },
+  {
+   "f": "assets/audio/sfx/ambiente/candeeiro_zumbido_loop.ogg",
+   "grupo": "som",
+   "bytes": 228819
+  },
+  {
+   "f": "assets/audio/sfx/ambiente/chuva_leve_loop.ogg",
+   "grupo": "som",
+   "bytes": 626749
+  },
+  {
+   "f": "assets/audio/sfx/ambiente/relogio_estacao_tique_loop.ogg",
+   "grupo": "som",
+   "bytes": 22555
+  },
+  {
+   "f": "assets/audio/sfx/ambiente/trovao_longe_01.ogg",
+   "grupo": "som",
+   "bytes": 39001
+  },
+  {
+   "f": "assets/audio/sfx/ambiente/trovao_longe_02.ogg",
+   "grupo": "som",
+   "bytes": 38518
+  },
+  {
+   "f": "assets/audio/sfx/ambiente/trovao_longe_03.ogg",
+   "grupo": "som",
+   "bytes": 39691
+  },
+  {
+   "f": "assets/audio/sfx/ambiente/tunel_gotas_loop.ogg",
+   "grupo": "som",
+   "bytes": 346860
+  },
+  {
+   "f": "assets/audio/sfx/ambiente/vento_loop.ogg",
+   "grupo": "som",
+   "bytes": 511691
+  },
+  {
+   "f": "assets/audio/sfx/comboio/apito_longe.ogg",
+   "grupo": "som",
+   "bytes": 19417
+  },
+  {
+   "f": "assets/audio/sfx/comboio/apito_perto.ogg",
+   "grupo": "som",
+   "bytes": 19513
+  },
+  {
+   "f": "assets/audio/sfx/comboio/chegada_e_paragem.ogg",
+   "grupo": "som",
+   "bytes": 61827
+  },
+  {
+   "f": "assets/audio/sfx/comboio/interior_em_andamento_loop.ogg",
+   "grupo": "som",
+   "bytes": 393248
+  },
+  {
+   "f": "assets/audio/sfx/comboio/partida.ogg",
+   "grupo": "som",
+   "bytes": 45225
+  },
+  {
+   "f": "assets/audio/sfx/comboio/passa_sem_parar.ogg",
+   "grupo": "som",
+   "bytes": 89632
+  },
+  {
+   "f": "assets/audio/sfx/comboio/passagem_de_nivel_sino_loop.ogg",
+   "grupo": "som",
+   "bytes": 30313
+  },
+  {
+   "f": "assets/audio/sfx/comboio/porta_entre_carruagens_bate.ogg",
+   "grupo": "som",
+   "bytes": 42822
+  },
+  {
+   "f": "assets/audio/sfx/comboio/portas_abrir_01.ogg",
+   "grupo": "som",
+   "bytes": 30316
+  },
+  {
+   "f": "assets/audio/sfx/comboio/portas_abrir_02.ogg",
+   "grupo": "som",
+   "bytes": 29757
+  },
+  {
+   "f": "assets/audio/sfx/comboio/portas_fechar_01.ogg",
+   "grupo": "som",
+   "bytes": 40475
+  },
+  {
+   "f": "assets/audio/sfx/comboio/portas_fechar_02.ogg",
+   "grupo": "som",
+   "bytes": 27828
+  },
+  {
+   "f": "assets/audio/sfx/comboio/rangido_metal_01.ogg",
+   "grupo": "som",
+   "bytes": 46979
+  },
+  {
+   "f": "assets/audio/sfx/comboio/rangido_metal_02.ogg",
+   "grupo": "som",
+   "bytes": 46374
+  },
+  {
+   "f": "assets/audio/sfx/comboio/travagem_interior.ogg",
+   "grupo": "som",
+   "bytes": 44958
+  },
+  {
+   "f": "assets/audio/sfx/corpo/respiracao_assustada_01.ogg",
+   "grupo": "som",
+   "bytes": 47392
+  },
+  {
+   "f": "assets/audio/sfx/corpo/respiracao_assustada_02.ogg",
+   "grupo": "som",
+   "bytes": 22892
+  },
+  {
+   "f": "assets/audio/sfx/corpo/respiracao_assustada_03.ogg",
+   "grupo": "som",
+   "bytes": 45693
+  },
+  {
+   "f": "assets/audio/sfx/corpo/respiracao_assustada_04.ogg",
+   "grupo": "som",
+   "bytes": 46661
+  },
+  {
+   "f": "assets/audio/sfx/corpo/respiracao_corrida_loop.ogg",
+   "grupo": "som",
+   "bytes": 28377
+  },
+  {
+   "f": "assets/audio/sfx/corpo/roupa_movimento_01.ogg",
+   "grupo": "som",
+   "bytes": 17255
+  },
+  {
+   "f": "assets/audio/sfx/corpo/roupa_movimento_02.ogg",
+   "grupo": "som",
+   "bytes": 22826
+  },
+  {
+   "f": "assets/audio/sfx/corpo/roupa_movimento_03.ogg",
+   "grupo": "som",
+   "bytes": 25724
+  },
+  {
+   "f": "assets/audio/sfx/corpo/susto_suster_respiracao_01.ogg",
+   "grupo": "som",
+   "bytes": 45558
+  },
+  {
+   "f": "assets/audio/sfx/corpo/susto_suster_respiracao_02.ogg",
+   "grupo": "som",
+   "bytes": 46649
+  },
+  {
+   "f": "assets/audio/sfx/gore/carne_e_sangue_01.ogg",
+   "grupo": "som",
+   "bytes": 106900
+  },
+  {
+   "f": "assets/audio/sfx/gore/carne_e_sangue_02.ogg",
+   "grupo": "som",
+   "bytes": 95444
+  },
+  {
+   "f": "assets/audio/sfx/gore/corpo_cair_01.ogg",
+   "grupo": "som",
+   "bytes": 18000
+  },
+  {
+   "f": "assets/audio/sfx/gore/corpo_cair_02.ogg",
+   "grupo": "som",
+   "bytes": 25915
+  },
+  {
+   "f": "assets/audio/sfx/gore/golpe_humido_01.ogg",
+   "grupo": "som",
+   "bytes": 29900
+  },
+  {
+   "f": "assets/audio/sfx/gore/sangue_salpicos_01.ogg",
+   "grupo": "som",
+   "bytes": 63409
+  },
+  {
+   "f": "assets/audio/sfx/objetos/alavanca_01.ogg",
+   "grupo": "som",
+   "bytes": 11984
+  },
+  {
+   "f": "assets/audio/sfx/objetos/alavanca_02.ogg",
+   "grupo": "som",
+   "bytes": 10962
+  },
+  {
+   "f": "assets/audio/sfx/objetos/alavanca_03.ogg",
+   "grupo": "som",
+   "bytes": 6822
+  },
+  {
+   "f": "assets/audio/sfx/objetos/alavanca_grande_01.ogg",
+   "grupo": "som",
+   "bytes": 8744
+  },
+  {
+   "f": "assets/audio/sfx/objetos/alavanca_grande_02.ogg",
+   "grupo": "som",
+   "bytes": 6278
+  },
+  {
+   "f": "assets/audio/sfx/objetos/alavanca_grande_03.ogg",
+   "grupo": "som",
+   "bytes": 7106
+  },
+  {
+   "f": "assets/audio/sfx/objetos/caixa_fosforos_01.ogg",
+   "grupo": "som",
+   "bytes": 11728
+  },
+  {
+   "f": "assets/audio/sfx/objetos/caixa_fosforos_02.ogg",
+   "grupo": "som",
+   "bytes": 10607
+  },
+  {
+   "f": "assets/audio/sfx/objetos/caixa_fosforos_03.ogg",
+   "grupo": "som",
+   "bytes": 12019
+  },
+  {
+   "f": "assets/audio/sfx/objetos/caixa_metal_abrir_01.ogg",
+   "grupo": "som",
+   "bytes": 13681
+  },
+  {
+   "f": "assets/audio/sfx/objetos/caixa_metal_abrir_02.ogg",
+   "grupo": "som",
+   "bytes": 13729
+  },
+  {
+   "f": "assets/audio/sfx/objetos/chaves_01.ogg",
+   "grupo": "som",
+   "bytes": 13466
+  },
+  {
+   "f": "assets/audio/sfx/objetos/chaves_02.ogg",
+   "grupo": "som",
+   "bytes": 13506
+  },
+  {
+   "f": "assets/audio/sfx/objetos/chaves_03.ogg",
+   "grupo": "som",
+   "bytes": 12942
+  },
+  {
+   "f": "assets/audio/sfx/objetos/cofre_rodar_01.ogg",
+   "grupo": "som",
+   "bytes": 29898
+  },
+  {
+   "f": "assets/audio/sfx/objetos/cofre_rodar_02.ogg",
+   "grupo": "som",
+   "bytes": 19220
+  },
+  {
+   "f": "assets/audio/sfx/objetos/cofre_rodar_03.ogg",
+   "grupo": "som",
+   "bytes": 25521
+  },
+  {
+   "f": "assets/audio/sfx/objetos/cofre_rodar_04.ogg",
+   "grupo": "som",
+   "bytes": 18844
+  },
+  {
+   "f": "assets/audio/sfx/objetos/corrente_01.ogg",
+   "grupo": "som",
+   "bytes": 14932
+  },
+  {
+   "f": "assets/audio/sfx/objetos/corrente_02.ogg",
+   "grupo": "som",
+   "bytes": 27779
+  },
+  {
+   "f": "assets/audio/sfx/objetos/escotilha_metal_01.ogg",
+   "grupo": "som",
+   "bytes": 13633
+  },
+  {
+   "f": "assets/audio/sfx/objetos/escotilha_metal_02.ogg",
+   "grupo": "som",
+   "bytes": 23920
+  },
+  {
+   "f": "assets/audio/sfx/objetos/fosforo_falha_01.ogg",
+   "grupo": "som",
+   "bytes": 28042
+  },
+  {
+   "f": "assets/audio/sfx/objetos/fosforo_riscar_01.ogg",
+   "grupo": "som",
+   "bytes": 18219
+  },
+  {
+   "f": "assets/audio/sfx/objetos/fosforo_riscar_02.ogg",
+   "grupo": "som",
+   "bytes": 31060
+  },
+  {
+   "f": "assets/audio/sfx/objetos/fosforo_riscar_03.ogg",
+   "grupo": "som",
+   "bytes": 19891
+  },
+  {
+   "f": "assets/audio/sfx/objetos/fosforo_riscar_04.ogg",
+   "grupo": "som",
+   "bytes": 18930
+  },
+  {
+   "f": "assets/audio/sfx/objetos/gaveta_abrir_01.ogg",
+   "grupo": "som",
+   "bytes": 10549
+  },
+  {
+   "f": "assets/audio/sfx/objetos/gaveta_abrir_02.ogg",
+   "grupo": "som",
+   "bytes": 13867
+  },
+  {
+   "f": "assets/audio/sfx/objetos/gaveta_fechar_01.ogg",
+   "grupo": "som",
+   "bytes": 11542
+  },
+  {
+   "f": "assets/audio/sfx/objetos/gaveta_fechar_02.ogg",
+   "grupo": "som",
+   "bytes": 13295
+  },
+  {
+   "f": "assets/audio/sfx/objetos/giz_risco_01.ogg",
+   "grupo": "som",
+   "bytes": 11525
+  },
+  {
+   "f": "assets/audio/sfx/objetos/giz_risco_02.ogg",
+   "grupo": "som",
+   "bytes": 11021
+  },
+  {
+   "f": "assets/audio/sfx/objetos/giz_risco_03.ogg",
+   "grupo": "som",
+   "bytes": 8917
+  },
+  {
+   "f": "assets/audio/sfx/objetos/giz_risco_04.ogg",
+   "grupo": "som",
+   "bytes": 10505
+  },
+  {
+   "f": "assets/audio/sfx/objetos/giz_risco_05.ogg",
+   "grupo": "som",
+   "bytes": 11483
+  },
+  {
+   "f": "assets/audio/sfx/objetos/intercomunicador_aviso.ogg",
+   "grupo": "som",
+   "bytes": 15439
+  },
+  {
+   "f": "assets/audio/sfx/objetos/isqueiro_acender_01.ogg",
+   "grupo": "som",
+   "bytes": 18007
+  },
+  {
+   "f": "assets/audio/sfx/objetos/isqueiro_acender_02.ogg",
+   "grupo": "som",
+   "bytes": 18060
+  },
+  {
+   "f": "assets/audio/sfx/objetos/isqueiro_acender_03.ogg",
+   "grupo": "som",
+   "bytes": 17011
+  },
+  {
+   "f": "assets/audio/sfx/objetos/isqueiro_acender_04.ogg",
+   "grupo": "som",
+   "bytes": 19051
+  },
+  {
+   "f": "assets/audio/sfx/objetos/isqueiro_chama_loop.ogg",
+   "grupo": "som",
+   "bytes": 53236
+  },
+  {
+   "f": "assets/audio/sfx/objetos/jornal_01.ogg",
+   "grupo": "som",
+   "bytes": 16076
+  },
+  {
+   "f": "assets/audio/sfx/objetos/jornal_02.ogg",
+   "grupo": "som",
+   "bytes": 16281
+  },
+  {
+   "f": "assets/audio/sfx/objetos/jornal_03.ogg",
+   "grupo": "som",
+   "bytes": 17911
+  },
+  {
+   "f": "assets/audio/sfx/objetos/jornal_04.ogg",
+   "grupo": "som",
+   "bytes": 19882
+  },
+  {
+   "f": "assets/audio/sfx/objetos/jornal_amarrotar_01.ogg",
+   "grupo": "som",
+   "bytes": 13585
+  },
+  {
+   "f": "assets/audio/sfx/objetos/jornal_amarrotar_02.ogg",
+   "grupo": "som",
+   "bytes": 10777
+  },
+  {
+   "f": "assets/audio/sfx/objetos/jornal_amarrotar_03.ogg",
+   "grupo": "som",
+   "bytes": 12531
+  },
+  {
+   "f": "assets/audio/sfx/objetos/livro_de_servico_01.ogg",
+   "grupo": "som",
+   "bytes": 27041
+  },
+  {
+   "f": "assets/audio/sfx/objetos/livro_de_servico_02.ogg",
+   "grupo": "som",
+   "bytes": 20078
+  },
+  {
+   "f": "assets/audio/sfx/objetos/livro_de_servico_03.ogg",
+   "grupo": "som",
+   "bytes": 23271
+  },
+  {
+   "f": "assets/audio/sfx/objetos/mala_abrir_01.ogg",
+   "grupo": "som",
+   "bytes": 15248
+  },
+  {
+   "f": "assets/audio/sfx/objetos/mala_abrir_02.ogg",
+   "grupo": "som",
+   "bytes": 13872
+  },
+  {
+   "f": "assets/audio/sfx/objetos/mala_cair_01.ogg",
+   "grupo": "som",
+   "bytes": 13506
+  },
+  {
+   "f": "assets/audio/sfx/objetos/mala_cair_02.ogg",
+   "grupo": "som",
+   "bytes": 10639
+  },
+  {
+   "f": "assets/audio/sfx/objetos/papel_apanhar_01.ogg",
+   "grupo": "som",
+   "bytes": 11203
+  },
+  {
+   "f": "assets/audio/sfx/objetos/papel_apanhar_02.ogg",
+   "grupo": "som",
+   "bytes": 17509
+  },
+  {
+   "f": "assets/audio/sfx/objetos/papel_apanhar_03.ogg",
+   "grupo": "som",
+   "bytes": 11452
+  },
+  {
+   "f": "assets/audio/sfx/objetos/porta_abrir_01.ogg",
+   "grupo": "som",
+   "bytes": 11493
+  },
+  {
+   "f": "assets/audio/sfx/objetos/porta_abrir_02.ogg",
+   "grupo": "som",
+   "bytes": 10716
+  },
+  {
+   "f": "assets/audio/sfx/objetos/porta_abrir_03.ogg",
+   "grupo": "som",
+   "bytes": 12127
+  },
+  {
+   "f": "assets/audio/sfx/objetos/porta_abrir_04.ogg",
+   "grupo": "som",
+   "bytes": 8449
+  },
+  {
+   "f": "assets/audio/sfx/objetos/porta_fechar_01.ogg",
+   "grupo": "som",
+   "bytes": 12690
+  },
+  {
+   "f": "assets/audio/sfx/objetos/porta_fechar_02.ogg",
+   "grupo": "som",
+   "bytes": 12978
+  },
+  {
+   "f": "assets/audio/sfx/objetos/porta_fechar_03.ogg",
+   "grupo": "som",
+   "bytes": 10924
+  },
+  {
+   "f": "assets/audio/sfx/objetos/porta_fechar_04.ogg",
+   "grupo": "som",
+   "bytes": 10274
+  },
+  {
+   "f": "assets/audio/sfx/objetos/radio_estatica_loop.ogg",
+   "grupo": "som",
+   "bytes": 272763
+  },
+  {
+   "f": "assets/audio/sfx/objetos/telefone_atender_01.ogg",
+   "grupo": "som",
+   "bytes": 10755
+  },
+  {
+   "f": "assets/audio/sfx/objetos/telefone_atender_02.ogg",
+   "grupo": "som",
+   "bytes": 6926
+  },
+  {
+   "f": "assets/audio/sfx/objetos/telefone_pousar_01.ogg",
+   "grupo": "som",
+   "bytes": 6565
+  },
+  {
+   "f": "assets/audio/sfx/objetos/telefone_pousar_02.ogg",
+   "grupo": "som",
+   "bytes": 7667
+  },
+  {
+   "f": "assets/audio/sfx/objetos/telefone_tocar_01.ogg",
+   "grupo": "som",
+   "bytes": 34839
+  },
+  {
+   "f": "assets/audio/sfx/objetos/telefone_tocar_02.ogg",
+   "grupo": "som",
+   "bytes": 33156
+  },
+  {
+   "f": "assets/audio/sfx/objetos/trinco_metal_01.ogg",
+   "grupo": "som",
+   "bytes": 9687
+  },
+  {
+   "f": "assets/audio/sfx/objetos/trinco_metal_02.ogg",
+   "grupo": "som",
+   "bytes": 7590
+  },
+  {
+   "f": "assets/audio/sfx/objetos/trinco_metal_03.ogg",
+   "grupo": "som",
+   "bytes": 6352
+  },
+  {
+   "f": "assets/audio/sfx/objetos/tv_desligar_01.ogg",
+   "grupo": "som",
+   "bytes": 8892
+  },
+  {
+   "f": "assets/audio/sfx/objetos/tv_desligar_02.ogg",
+   "grupo": "som",
+   "bytes": 8816
+  },
+  {
+   "f": "assets/audio/sfx/objetos/tv_ligar_01.ogg",
+   "grupo": "som",
+   "bytes": 19938
+  },
+  {
+   "f": "assets/audio/sfx/objetos/tv_ligar_02.ogg",
+   "grupo": "som",
+   "bytes": 18398
+  },
+  {
+   "f": "assets/audio/sfx/passos/betao_01.ogg",
+   "grupo": "som",
+   "bytes": 9556
+  },
+  {
+   "f": "assets/audio/sfx/passos/betao_02.ogg",
+   "grupo": "som",
+   "bytes": 9129
+  },
+  {
+   "f": "assets/audio/sfx/passos/betao_03.ogg",
+   "grupo": "som",
+   "bytes": 5105
+  },
+  {
+   "f": "assets/audio/sfx/passos/betao_04.ogg",
+   "grupo": "som",
+   "bytes": 5267
+  },
+  {
+   "f": "assets/audio/sfx/passos/betao_05.ogg",
+   "grupo": "som",
+   "bytes": 8998
+  },
+  {
+   "f": "assets/audio/sfx/passos/betao_06.ogg",
+   "grupo": "som",
+   "bytes": 5349
+  },
+  {
+   "f": "assets/audio/sfx/passos/betao_07.ogg",
+   "grupo": "som",
+   "bytes": 6987
+  },
+  {
+   "f": "assets/audio/sfx/passos/betao_08.ogg",
+   "grupo": "som",
+   "bytes": 5139
+  },
+  {
+   "f": "assets/audio/sfx/passos/betao_09.ogg",
+   "grupo": "som",
+   "bytes": 5943
+  },
+  {
+   "f": "assets/audio/sfx/passos/betao_10.ogg",
+   "grupo": "som",
+   "bytes": 6398
+  },
+  {
+   "f": "assets/audio/sfx/passos/corrida_terra_loop.ogg",
+   "grupo": "som",
+   "bytes": 179595
+  },
+  {
+   "f": "assets/audio/sfx/passos/gravilha_01.ogg",
+   "grupo": "som",
+   "bytes": 6664
+  },
+  {
+   "f": "assets/audio/sfx/passos/gravilha_02.ogg",
+   "grupo": "som",
+   "bytes": 6049
+  },
+  {
+   "f": "assets/audio/sfx/passos/gravilha_03.ogg",
+   "grupo": "som",
+   "bytes": 6605
+  },
+  {
+   "f": "assets/audio/sfx/passos/gravilha_04.ogg",
+   "grupo": "som",
+   "bytes": 5369
+  },
+  {
+   "f": "assets/audio/sfx/passos/gravilha_05.ogg",
+   "grupo": "som",
+   "bytes": 6933
+  },
+  {
+   "f": "assets/audio/sfx/passos/gravilha_06.ogg",
+   "grupo": "som",
+   "bytes": 6154
+  },
+  {
+   "f": "assets/audio/sfx/passos/gravilha_07.ogg",
+   "grupo": "som",
+   "bytes": 5051
+  },
+  {
+   "f": "assets/audio/sfx/passos/gravilha_08.ogg",
+   "grupo": "som",
+   "bytes": 5047
+  },
+  {
+   "f": "assets/audio/sfx/passos/gravilha_09.ogg",
+   "grupo": "som",
+   "bytes": 5420
+  },
+  {
+   "f": "assets/audio/sfx/passos/gravilha_10.ogg",
+   "grupo": "som",
+   "bytes": 5843
+  },
+  {
+   "f": "assets/audio/sfx/passos/metal_01.ogg",
+   "grupo": "som",
+   "bytes": 9607
+  },
+  {
+   "f": "assets/audio/sfx/passos/metal_02.ogg",
+   "grupo": "som",
+   "bytes": 9184
+  },
+  {
+   "f": "assets/audio/sfx/passos/metal_03.ogg",
+   "grupo": "som",
+   "bytes": 5158
+  },
+  {
+   "f": "assets/audio/sfx/passos/metal_04.ogg",
+   "grupo": "som",
+   "bytes": 5385
+  },
+  {
+   "f": "assets/audio/sfx/passos/metal_05.ogg",
+   "grupo": "som",
+   "bytes": 5254
+  },
+  {
+   "f": "assets/audio/sfx/passos/metal_06.ogg",
+   "grupo": "som",
+   "bytes": 7091
+  },
+  {
+   "f": "assets/audio/sfx/passos/metal_07.ogg",
+   "grupo": "som",
+   "bytes": 5172
+  },
+  {
+   "f": "assets/audio/sfx/passos/metal_08.ogg",
+   "grupo": "som",
+   "bytes": 5891
+  },
+  {
+   "f": "assets/audio/sfx/passos/terra_01.ogg",
+   "grupo": "som",
+   "bytes": 10253
+  },
+  {
+   "f": "assets/audio/sfx/passos/terra_02.ogg",
+   "grupo": "som",
+   "bytes": 9961
+  },
+  {
+   "f": "assets/audio/sfx/passos/terra_03.ogg",
+   "grupo": "som",
+   "bytes": 8314
+  },
+  {
+   "f": "assets/audio/sfx/passos/terra_04.ogg",
+   "grupo": "som",
+   "bytes": 7719
+  },
+  {
+   "f": "assets/audio/sfx/passos/terra_05.ogg",
+   "grupo": "som",
+   "bytes": 8481
+  },
+  {
+   "f": "assets/audio/sfx/passos/terra_06.ogg",
+   "grupo": "som",
+   "bytes": 6688
+  },
+  {
+   "f": "assets/audio/sfx/passos/terra_07.ogg",
+   "grupo": "som",
+   "bytes": 7924
+  },
+  {
+   "f": "assets/audio/sfx/passos/terra_08.ogg",
+   "grupo": "som",
+   "bytes": 9401
+  },
+  {
+   "f": "assets/audio/sfx/passos/terra_09.ogg",
+   "grupo": "som",
+   "bytes": 8665
+  },
+  {
+   "f": "assets/audio/sfx/passos/terra_10.ogg",
+   "grupo": "som",
+   "bytes": 9106
+  },
+  {
+   "f": "assets/audio/sfx/sobrenatural/alma_aproxima.ogg",
+   "grupo": "som",
+   "bytes": 21483
+  },
+  {
+   "f": "assets/audio/sfx/sobrenatural/coracao_lento_loop.ogg",
+   "grupo": "som",
+   "bytes": 12508
+  },
+  {
+   "f": "assets/audio/sfx/sobrenatural/coracao_rapido_loop.ogg",
+   "grupo": "som",
+   "bytes": 21091
+  },
+  {
+   "f": "assets/audio/sfx/sobrenatural/impacto_imagem_choque.ogg",
+   "grupo": "som",
+   "bytes": 13201
+  },
+  {
+   "f": "assets/audio/sfx/sobrenatural/sussurros_almas_loop.ogg",
+   "grupo": "som",
+   "bytes": 433773
+  },
+  {
+   "f": "assets/audio/sfx/sobrenatural/susto_rosto_custodio.ogg",
+   "grupo": "som",
+   "bytes": 38294
+  },
+  {
+   "f": "assets/audio/sfx/sobrenatural/toque_da_alma_morte.ogg",
+   "grupo": "som",
+   "bytes": 19359
+  }
+ ]
+}

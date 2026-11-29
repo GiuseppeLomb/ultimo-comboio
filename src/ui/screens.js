@@ -121,6 +121,8 @@ export function createScreens(TXT, settings, ENDINGS) {
     ending.classList.add('on');
     document.body.classList.add('out');
     card.hidden = true;
+    // todas as imagens do final preparadas no Worker logo à entrada: a troca de diapositivo não espera nem congela
+    for (const s of slides) if (s.img) filteredImage(s.img);
     for (const s of slides) {
       img.textContent = '';
       if (s.img) { const c = await filteredImage(s.img); img.appendChild(c); }

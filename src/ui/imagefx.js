@@ -1,10 +1,14 @@
 // Imagens das interações com o mesmo filtro do 3D: gradação verde-azulada, pretos esmagados,
 // cor de 15 bits com dithering Bayer 4x4. As imagens em falta dão um placeholder escuro com o id.
+// As imagens vêm em WebP já no tamanho do ecrã (tools/pipeline/imagens.mjs) e o passo de 15 bits
+// corre num Worker (imagefx.worker.js); sem Worker com OffscreenCanvas, corre aqui (como no protótipo).
 import { GRADE_K } from '../render/ps1.js';
+import { displaySize, drawCover, dither15 } from './dither.js';
 
-const BAYER = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5];
 const cache = new Map();
 let manifest = null;
+// absolutos: dentro do Worker os caminhos relativos resolvem a partir de src/ui/
+const urlsFor = (id) => ['assets/imagens/web/' + id + '.webp', 'assets/imagens/' + id + '.png'].map((u) => new URL(u, document.baseURI).href);
 
 // Lista das imagens que existem (assets/imagens/existentes.json), para não pedir ficheiros que faltam.
 export async function loadImageManifest() {
@@ -26,6 +30,26 @@ export function gradeRGB(r, g, b) {
   return [cl(r, 0), cl(g, 1), cl(b, 2)];
 }
 
+// ---------- Worker ----------
+let worker = null, seq = 0;
+const waiting = new Map();
+function getWorker() {
+  if (worker !== null) return worker;
+  worker = false;
+  if (typeof Worker === 'undefined' || typeof OffscreenCanvas === 'undefined' || typeof createImageBitmap === 'undefined') return worker;
+  try {
+    worker = new Worker(new URL('./imagefx.worker.js', import.meta.url), { type: 'module' });
+    worker.onmessage = (e) => { const w = waiting.get(e.data.n); if (w) { waiting.delete(e.data.n); w(e.data); } };
+    worker.onerror = () => { worker = false; for (const w of waiting.values()) w({ ok: false, dead: true }); waiting.clear(); };
+  } catch (e) { worker = false; }
+  return worker;
+}
+function viaWorker(id, gore) {
+  const w = getWorker();
+  if (!w) return Promise.resolve(null);
+  return new Promise((res) => { const n = ++seq; waiting.set(n, res); w.postMessage({ n, urls: urlsFor(id), gore }); });
+}
+
 function loadImg(src) {
   return new Promise((res) => {
     const im = new Image();
@@ -35,53 +59,68 @@ function loadImg(src) {
   });
 }
 
-// opts: { gore: 0..1 (gore reduzido: pixeliza e escurece) }
-export async function filteredImage(id, opts = {}) {
-  const key = id + '|' + (opts.gore || 0);
-  if (cache.has(key)) return cache.get(key);
-  if (!manifest) await loadImageManifest();
-  const im = manifest.has(id) ? await loadImg('assets/imagens/' + id + '.png') : null;
-  // proporção da imagem real (as referências podem vir em 16:9 mesmo sendo retratos); placeholder pelo id
-  const portrait = im ? im.height > im.width : id.startsWith('ret_');
-  const W = portrait ? 640 : 960, H = portrait ? 800 : 540;
-  const c = document.createElement('canvas');
-  c.width = W; c.height = H;
+// no fio principal (sem Worker): o mesmo resultado, mais lento
+async function mainThread(id, gore) {
+  let im = null;
+  for (const u of urlsFor(id)) { im = await loadImg(u); if (im) break; }
+  if (!im) return null;
+  const [W, H] = displaySize(im.height > im.width);
+  const c = document.createElement('canvas'); c.width = W; c.height = H;
   const g = c.getContext('2d', { willReadFrequently: true });
-  if (im) {
-    const s = Math.max(W / im.width, H / im.height);
-    const dw = im.width * s, dh = im.height * s;
-    g.imageSmoothingEnabled = true;
-    if (opts.gore) {
-      const p = 8; // pixelizar
-      g.drawImage(im, (W - dw) / 2 / p, (H - dh) / 2 / p, dw / p, dh / p);
-      g.imageSmoothingEnabled = false;
-      g.drawImage(c, 0, 0, W / p, H / p, 0, 0, W, H);
-    } else g.drawImage(im, (W - dw) / 2, (H - dh) / 2, dw, dh);
-  } else {
-    // placeholder: escuro, com vinheta e o id em letra pequena
-    const gr = g.createRadialGradient(W / 2, H / 2, 10, W / 2, H / 2, W * 0.7);
-    gr.addColorStop(0, '#1d2320'); gr.addColorStop(1, '#050706');
-    g.fillStyle = gr; g.fillRect(0, 0, W, H);
-    g.strokeStyle = 'rgba(120,135,125,0.25)'; g.strokeRect(6.5, 6.5, W - 13, H - 13);
-    g.font = '13px VT323, monospace'; g.fillStyle = '#6f7a72'; g.textAlign = 'right'; g.textBaseline = 'bottom';
-    g.fillText(id, W - 12, H - 10);
-  }
-  const d = g.getImageData(0, 0, W, H), px = d.data;
-  const dark = opts.gore ? 0.55 : 1;
-  for (let y = 0; y < H; y++)
-    for (let x = 0; x < W; x++) {
-      const i = (y * W + x) * 4;
-      // as imagens reais já vêm filtradas (tools/filtro_imagens.mjs): só 15 bits + Bayer; o placeholder leva a gradação
-      let r = (px[i] / 255) * dark, gg = (px[i + 1] / 255) * dark, b = (px[i + 2] / 255) * dark;
-      if (!im) [r, gg, b] = gradeRGB(r, gg, b);
-      const t = (BAYER[(y & 3) * 4 + (x & 3)] / 16 - 0.5) / 31;
-      px[i] = Math.round(Math.min(1, Math.max(0, r + t)) * 31) * 8.226;
-      px[i + 1] = Math.round(Math.min(1, Math.max(0, gg + t)) * 31) * 8.226;
-      px[i + 2] = Math.round(Math.min(1, Math.max(0, b + t)) * 31) * 8.226;
-    }
+  drawCover(g, im, W, H, gore);
+  const d = g.getImageData(0, 0, W, H);
+  dither15(d.data, W, H, gore ? 0.55 : 1);
   g.putImageData(d, 0, 0);
-  cache.set(key, c);
   return c;
+}
+
+function placeholder(id) {
+  const [W, H] = displaySize(id.startsWith('ret_'));
+  const c = document.createElement('canvas'); c.width = W; c.height = H;
+  const g = c.getContext('2d', { willReadFrequently: true });
+  const gr = g.createRadialGradient(W / 2, H / 2, 10, W / 2, H / 2, W * 0.7);
+  gr.addColorStop(0, '#1d2320'); gr.addColorStop(1, '#050706');
+  g.fillStyle = gr; g.fillRect(0, 0, W, H);
+  g.strokeStyle = 'rgba(120,135,125,0.25)'; g.strokeRect(6.5, 6.5, W - 13, H - 13);
+  g.font = '13px VT323, monospace'; g.fillStyle = '#6f7a72'; g.textAlign = 'right'; g.textBaseline = 'bottom';
+  g.fillText(id, W - 12, H - 10);
+  const d = g.getImageData(0, 0, W, H);
+  dither15(d.data, W, H, 1, gradeRGB);
+  g.putImageData(d, 0, 0);
+  return c;
+}
+
+// opts: { gore: 0..1 (gore reduzido: pixeliza e escurece) }. Devolve um canvas (guardado em cache).
+export function filteredImage(id, opts = {}) {
+  const key = id + '|' + (opts.gore || 0);
+  if (!cache.has(key)) cache.set(key, build(id, opts.gore ? 1 : 0).catch(() => placeholder(id)));
+  return cache.get(key);
+}
+async function build(id, gore) {
+  if (!manifest) await loadImageManifest();
+  if (!manifest.has(id)) return placeholder(id);
+  const r = await viaWorker(id, gore);
+  if (r && r.ok) {
+    const c = document.createElement('canvas'); c.width = r.W; c.height = r.H;
+    c.getContext('2d').drawImage(r.bmp, 0, 0); r.bmp.close();
+    return c;
+  }
+  return (await mainThread(id, gore)) || placeholder(id);
+}
+
+// Pré-carrega (só os bytes, para a cache do browser) as imagens que podem aparecer em breve, uma de cada vez.
+const fetched = new Set();
+let queue = [], busy = false;
+export function prefetchImages(ids) {
+  for (const id of ids) if (!fetched.has(id) && (!manifest || manifest.has(id))) { fetched.add(id); queue.push(id); }
+  if (!busy) pump();
+}
+function pump() {
+  const id = queue.shift();
+  if (!id) { busy = false; return; }
+  busy = true;
+  const idle = window.requestIdleCallback || ((f) => setTimeout(f, 50));
+  idle(() => { fetch(urlsFor(id)[0], { priority: 'low' }).then((r) => r.blob()).catch(() => {}).finally(pump); });
 }
 
 // Textura de grão para pôr por cima das imagens (animada em CSS).

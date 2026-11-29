@@ -24,15 +24,20 @@ export function createStory(K) {
   // cenas já desenhadas: as variantes de texto com "scene" só valem quando estão aqui (ver run.variantFor)
   const ready = new Set(['custodio_sentado', 'custodio_de_pe', 'relogio_para_tras', 'telefone_toca', 'estacao_apodrece', 'horario_alvorada']);
 
-  // ---------- troca de texturas por volta (copia o desenho para a mesma textura: serve a todos os materiais) ----------
+  // ---------- troca de texturas por volta: a textura passa a usar a fonte da variante (serve a todos os materiais).
+  // As variantes têm os mesmos parâmetros e vão para a GPU no pré-aquecimento (main.js), por isso trocar
+  // não desenha nem reenvia nada (auditoria D04).
+  const SWAPS = [[Tex.signSantaLuzia, Tex.signSantaLuziaRot], [Tex.horario, Tex.horarioAlv], [Tex.trainSeat, Tex.trainSeatTorn], [Tex.trainGlass, Tex.trainGlassBroken]];
+  for (const [a, b] of SWAPS) {
+    for (const k of ['wrapS', 'wrapT', 'magFilter', 'minFilter', 'anisotropy', 'colorSpace', 'generateMipmaps', 'flipY', 'premultiplyAlpha', 'format', 'type', 'unpackAlignment']) b[k] = a[k];
+    b.needsUpdate = true;
+  }
   const orig = new Map();
   function swapTex(tex, src) {
-    const c = tex.image;
-    if (!orig.has(tex)) { const o = document.createElement('canvas'); o.width = c.width; o.height = c.height; o.getContext('2d').drawImage(c, 0, 0); orig.set(tex, o); }
-    const g = c.getContext('2d');
-    g.clearRect(0, 0, c.width, c.height);
-    g.drawImage(src ? src.image : orig.get(tex), 0, 0, c.width, c.height);
-    tex.needsUpdate = true;
+    if (!orig.has(tex)) orig.set(tex, tex.source);
+    const s = src ? src.source : orig.get(tex);
+    if (tex.source === s) return;
+    tex.source = s; tex.needsUpdate = true;
   }
 
   // ---------- estação a apodrecer (V4+): poças ----------

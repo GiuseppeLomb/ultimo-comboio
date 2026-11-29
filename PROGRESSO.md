@@ -3,7 +3,7 @@
 Jogar: https://giuseppelomb.github.io/ultimo-comboio/ · Modo de teste: `?debug=1`
 Fonte de verdade da história, estilo e mecânicas: **GUIAO.md** (manda sobre o enunciado original).
 Testes da lógica: `node --test tests/logic.test.mjs`. Calibração de personagens: `tests/actors.html`.
-Depois de pôr imagens em `assets/imagens/<id>.png`: `node tools/listar-imagens.mjs` (atualiza `existentes.json`; o jogo só pede as imagens listadas, as outras dão placeholder sem erros na consola).
+Depois de pôr imagens em `assets/imagens/<id>.png`: `node tools/listar-imagens.mjs` (atualiza `existentes.json`; o jogo só pede as imagens listadas, as outras dão placeholder sem erros na consola) e `node tools/pipeline/imagens.mjs <id>` (o WebP que o jogo descarrega; o `npm test` avisa se faltar).
 
 ## Estado
 | Fase | Estado |
@@ -17,7 +17,10 @@ Depois de pôr imagens em `assets/imagens/<id>.png`: `node tools/listar-imagens.
 | 4 Conteúdo V1–V6 | **feita** |
 | 5 Finais, título, créditos (incluir `assets/CREDITOS_AUDIO.md` no ecrã de créditos) | **feita** |
 | 6 Polimento, telemóvel, desempenho, acessibilidade | **feita** |
-| 7 Testes e versão final | **feita** (versão 1.0) |
+| 7 Testes e versão final | **feita** (versão 1.0, agora o protótipo em `/prototipo/`) |
+| Produto P1 Pipeline | **feita** (KTX2 à espera do KTX-Software instalado) |
+| Produto P2 Look L3 | por fazer |
+| Produto: cena de teste | por fazer (para aprovação antes de P3–P5) |
 
 ## Feito na fase 1b
 - **Personagens CC0 animadas** (Quaternius): Nuno (casaco cinzento, ganga), Custódio deitado no banco (pose de "Death", de costas, um braço de fora com a chave triangular, jornais por cima), alma de teste (fato, jornal amarrotado colado à cara, anda aos solavancos: a animação só avança a cada passo). Animações: Idle, Walk, Run, HitRecieve (susto), Death, Interact. Shader PS1 com skinning, normais suaves (Gouraud), texturas pintadas por código (tecido gasto com sujidade, pele com manchas, cabelo).
@@ -119,6 +122,15 @@ Depois de pôr imagens em `assets/imagens/<id>.png`: `node tools/listar-imagens.
 - **Finais** (`TXT.endingSlides`): cena em diapositivos (imagem com o filtro, texto à máquina, clique/Espaço avança) e cartão com o título do final, "Final N de 4", finais encontrados, Créditos / Voltar ao título. Final 3 com a Inês acrescenta "Saímos dois. Às 23:59 ela ainda acorda a gritar." Final 4: luz branca, almas com rosto, os seis nomes um a um, o Custódio com rosto ("Obrigado. Sai na próxima."), amanhecer em Santa Luzia com o comboio normal e o maquinista a acenar, "Às 23:59, nenhum comboio voltou a parar em Santa Luzia." Música `final_alvorada` no 4, `final_desfazer` nos outros.
 - Testado no browser (1280×720 e 390×844, consola sem erros): aviso, título com e sem progresso, confirmação, créditos até ao fim, Definições a partir do título, finais 3 (com Inês) e 4 até ao cartão e de volta ao título com o final marcado, final 2 a partir do jogo.
 - Limitação: `img_final_troca` e `img_final_alvorada_1` ainda não existem (aparecem o marcador escuro e, no 4, a luz branca).
+
+## Produto — P1: pipeline
+- **Ferramentas:** Blender 5.3 encontrado (`C:\Program Files\Blender Foundation\Blender 5.3\blender.exe`, fora do PATH; os scripts usam o caminho completo). **KTX-Software em falta:** a pasta `KTX-Software-5.0.0-rc2` é só o código-fonte, sem `toktx`/`ktx`. É preciso o instalador `KTX-Software-4.4.2-Windows-x64.exe` (versão estável) da página Releases do GitHub da Khronos, com "Add to PATH". Até lá, `modelos.mjs` avisa e deixa as texturas como estão (os modelos atuais não têm texturas).
+- **Modelos** (`tools/pipeline/blender_limpar.py` + `tools/pipeline/modelos.mjs`): limpeza no Blender por linha de comandos (escala para a altura pedida, também nas animações, origem nos pés, redução de polígonos, materiais repetidos), testada com `base_anim.glb` (8 animações e esqueleto intactos); depois glTF-Transform e meshoptimizer (MIT). Fontes em `assets/modelos/fontes/`; no jogo, 464 KB → 295 KB, com o descodificador meshopt (`vendor/three/addons/libs/`). Personagens iguais antes e depois (capturas lado a lado).
+- **Imagens** (`tools/pipeline/imagens.mjs`): os PNG mestres passam a WebP no tamanho do ecrã (960×540 ou 640×800), 57,5 MB → 6,4 MB. Depois do passo de 15 bits a diferença média é de 2–3 em 255 (um degrau de cor do jogo é 8) e não se distingue lado a lado a 1:1. O passo de 15 bits corre num Worker (`src/ui/imagefx.worker.js`, com a mesma função de `src/ui/dither.js`); sem Worker, corre no fio principal como antes.
+- **Carregamento por cena:** as imagens que podem aparecer em cada volta são pré-carregadas em segundo plano (só os bytes); nos finais, todas as imagens do final são preparadas à entrada. Pré-aquecimento no carregamento: shaders de tudo (também do que só aparece noutras voltas), texturas na GPU, um render de tudo para um alvo pequeno e a camada de grão do overlay. As texturas por volta trocam de fonte em vez de serem redesenhadas e reenviadas. Os sons de ambiente arrancam um grupo por fotograma.
+- **Picos (D03 e D04), maior fotograma com a CPU 4×, antes → depois:** entrar na abertura 50 → 29 ms; abrir o jornal pela 1.ª vez 129 → 21 ms; abrir o horário 121 → 17 ms; mudar para a V4 42 → 21 ms; 1.º diapositivo de um final 150 → 17 ms. Todos abaixo de 33 ms.
+- **Orçamentos como testes** (`tests/orcamento.test.mjs`, `tools/pipeline/manifesto.mjs` → `assets/manifesto.json`): arranque 3,4 MB (máx. 15), total 17,3 MB (máx. 60; antes ~69 MB com os PNG); cada imagem tem WebP no tamanho certo e feito a partir do PNG atual; todos os modelos com meshopt e com fonte. 50 testes.
+- **Limitações:** KTX2 por testar até o KTX-Software estar instalado. O three.js continua não minificado (o npm já não traz a versão minificada; o GitHub Pages serve-o com gzip). O protótipo em `/prototipo/` não mudou.
 
 ## Produto — passo 2: plano aprovado com alterações
 - [PLANO_PRODUTO.md](PLANO_PRODUTO.md) marcado como aprovado (look L3), com as alterações em "Aprovado:": verde-água + uma luz âmbar forte + pretos esmagados (~12%), com o passe final a preservar o âmbar nas luzes e no que elas tocam; origem dos assets (GLB das personagens e dos objetos principais fornecidos por ti, almas com Universal Base Characters, estrutura de modelos CC0/CC-BY existentes ou kit modular, nunca caixas lisas); cena de teste depois de P2, com paragem para aprovação; gore na morte antes de `img_morte` e sangue no chão até ao fim da volta; Universal Animation Library 2 só na versão gratuita.
