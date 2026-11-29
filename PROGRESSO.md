@@ -120,6 +120,10 @@ Depois de pôr imagens em `assets/imagens/<id>.png`: `node tools/listar-imagens.
 - Testado no browser (1280×720 e 390×844, consola sem erros): aviso, título com e sem progresso, confirmação, créditos até ao fim, Definições a partir do título, finais 3 (com Inês) e 4 até ao cartão e de volta ao título com o final marcado, final 2 a partir do jogo.
 - Limitação: `img_final_troca` e `img_final_alvorada_1` ainda não existem (aparecem o marcador escuro e, no 4, a luz branca).
 
+## Produto — passo 1: imagens-alvo
+- Três imagens-alvo aprovadas em `docs/plano/`: `alvo_estacao_v1.png`, `alvo_carruagem_v3.png`, `alvo_estacao_v4.png` (1344×752, geradas no Higgsfield). O letreiro delas diz outro nome; no jogo é SANTA LUZIA.
+- Servem, com as referências de `assets/imagens`, para as comparações lado a lado de P2 e da cena de teste.
+
 ## Produto — passo 0: nomes novos
 - Apeadeiro da Ermida passa a **Apeadeiro de Santa Luzia** (letreiro "SANTA LUZIA") e Abílio Queirós passa a **Custódio Queirós** (iniciais "C.Q." no banco; "Para a Irene, que me espera sempre." fica). Mudou tudo o que o jogador vê: textos, caderno, notícias da TV, intercomunicador, finais, letreiro 3D (mais largo, 3 m, e na V4 com letras caídas "SANT LUZ A"), placa da estrada, painel de azulejo, cartaz da romaria (Santa Luzia, 13 de dezembro), mapa da linha e créditos.
 - Ids e ficheiros: `ret_custodio_*`, `face_custodio_novo`, `img_fotografia_custodio`, cenas `custodio_sentado`/`custodio_de_pe`, facto `rosto_custodio`, som `susto_rosto_custodio` (só mudou o nome do ficheiro, o som é o mesmo). As gravações antigas são convertidas ao carregar (`migrateNames` em `src/logic/meta.js`, com teste).
