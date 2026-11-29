@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="pt-PT">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Último Comboio — cena de teste</title>
+  <style>
+    @font-face { font-family: 'VT323'; src: url('../fonts/VT323-Regular.ttf') format('truetype'); }
+    html, body { margin: 0; height: 100%; background: #000; overflow: hidden; }
+    #stage { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center; }
+    #view { display: block; image-rendering: pixelated; }
+    #info { position: fixed; left: 10px; bottom: 10px; font: 15px VT323, monospace; color: #9fb8b0; background: rgba(0, 0, 0, .55); padding: 6px 10px; }
+    #info a { color: #e8c070; margin-right: 8px; }
+  </style>
+  <script type="importmap">{ "imports": { "three": "../vendor/three/three.module.js", "three/addons/": "../vendor/three/addons/" } }</script>
+</head>
+<body>
+  <div id="stage"><canvas id="view"></canvas></div>
+  <div id="info">Cena de teste (look L3) ·
+    <a href="?v=1">V1</a><a href="?v=4">V4</a> · câmara:
+    <a href="?v=1&cam=alvo">alvo</a><a href="?v=1&cam=perto">perto do banco</a><a href="?v=1&cam=jogo">do jogo</a></div>
+  <script type="module" src="../src/teste/cena.js"></script>
+</body>
+</html>

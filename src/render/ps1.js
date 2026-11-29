@@ -139,10 +139,10 @@ void main() {
       float dist = length(d);
       float a = clamp(1.0 - dist / (uLightRange[i] * 1.7), 0.0, 1.0);
       vec3 H = normalize(d / max(dist, 0.001) + V);
-      S += uLightCol[i] * pow(max(dot(N, H), 0.0), 30.0) * a;
+      S += uLightCol[i] * pow(max(dot(N, H), 0.0), 60.0) * a;
     }
-    c = c * (1.0 - 0.3 * wet) + S * wet * (0.35 + t.rgb) * 1.5;
-    lc += S * wet * 1.5;
+    c = c * (1.0 - 0.3 * wet) + S * wet * (0.35 + t.rgb) * 0.8;
+    lc += S * wet * 0.8;
   }
   float a = uAlpha * t.a;
   if (uBlend < 0.5) {
@@ -154,7 +154,7 @@ void main() {
   // L3: quanto da luz é âmbar (0 fria, 1 âmbar), no alfa do alvo de render, invertido (o fundo limpo fica frio).
   // Assim o passe final mantém o âmbar onde a luz quente toca e não nas texturas castanhas ou laranja.
   if (uUnlit > 0.5) lc = c;
-  float lw = clamp((lc.r - lc.b * 1.5) / max(lc.r, 0.05), 0.0, 1.0) * smoothstep(0.18, 0.6, lc.r) * (1.0 - vFog);
+  float lw = smoothstep(0.35, 0.75, (lc.r - lc.b) / max(lc.r, 0.05)) * smoothstep(0.15, 0.5, lc.r) * (1.0 - vFog);
   if (uBlend < 0.5) gl_FragColor = vec4(c, 1.0 - lw);
   else if (uAdd > 0.5) gl_FragColor = vec4(c * a, lw * a); // mistura própria: soma a cor, subtrai ao alfa
   else gl_FragColor = vec4(c, a); // transparente: o alfa do alvo fica como está
@@ -238,7 +238,7 @@ vec3 rampPal(float t) {
 }
 vec3 rampAmb(float t) {
   t = clamp(t, 0.0, 1.0);
-  return (t < 0.5 ? mix(vec3(40.0, 18.0, 4.0), vec3(176.0, 92.0, 24.0), t * 2.0) : mix(vec3(176.0, 92.0, 24.0), vec3(255.0, 196.0, 110.0), t * 2.0 - 1.0)) / 255.0;
+  return (t < 0.5 ? mix(vec3(40.0, 18.0, 4.0), vec3(176.0, 92.0, 24.0), t * 2.0) : mix(vec3(176.0, 92.0, 24.0), vec3(240.0, 158.0, 64.0), t * 2.0 - 1.0)) / 255.0; // topo laranja, não branco
 }
 vec3 lookL3(vec2 uv, vec3 cc) {
   vec3 c = median9(uv);

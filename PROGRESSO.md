@@ -20,7 +20,7 @@ Depois de pôr imagens em `assets/imagens/<id>.png`: `node tools/listar-imagens.
 | 7 Testes e versão final | **feita** (versão 1.0, agora o protótipo em `/prototipo/`) |
 | Produto P1 Pipeline | **feita** (KTX2 ativo desde a cena de teste) |
 | Produto P2 Look L3 | **feita** (o protótipo continua em `?look=L1`) |
-| Produto: cena de teste | **parada**: faltam os GLB do Nuno e do Custódio (e do banco do Custódio) |
+| Produto: cena de teste | **feita**, à espera de aprovação antes de P3–P5 |
 
 ## Feito na fase 1b
 - **Personagens CC0 animadas** (Quaternius): Nuno (casaco cinzento, ganga), Custódio deitado no banco (pose de "Death", de costas, um braço de fora com a chave triangular, jornais por cima), alma de teste (fato, jornal amarrotado colado à cara, anda aos solavancos: a animação só avança a cada passo). Animações: Idle, Walk, Run, HitRecieve (susto), Death, Interact. Shader PS1 com skinning, normais suaves (Gouraud), texturas pintadas por código (tecido gasto com sujidade, pele com manchas, cabelo).
@@ -123,6 +123,16 @@ Depois de pôr imagens em `assets/imagens/<id>.png`: `node tools/listar-imagens.
 - Testado no browser (1280×720 e 390×844, consola sem erros): aviso, título com e sem progresso, confirmação, créditos até ao fim, Definições a partir do título, finais 3 (com Inês) e 4 até ao cartão e de volta ao título com o final marcado, final 2 a partir do jogo.
 - Limitação: `img_final_troca` e `img_final_alvorada_1` ainda não existem (aparecem o marcador escuro e, no 4, a luz branca).
 
+## Produto — cena de teste, passo 4: a cena (à espera de aprovação)
+- **Cena:** [`teste/cena.html`](https://giuseppelomb.github.io/ultimo-comboio/teste/cena.html) (`?v=1` ou `?v=4`, `&cam=alvo|perto|jogo`), com o renderizador e o look L3 do jogo: 10 m de plataforma (betão fotográfico, rebordo, via com balastro, muro com o painel SANTA LUZIA), o candeeiro de sódio âmbar com cone, o banco do Custódio, o Nuno parado com o isqueiro e o Custódio — **V1** deitado no banco debaixo dos jornais, **V4** de pé na beira a balançar, com poças e sangue. As poses usam `src/render/poses.js`; a cena valida-as ao carregar (deitado sem atravessar o assento, pés no chão).
+- **Ajustes ao L3 que saíram da cena** (também no jogo): o reflexo molhado ficou mais fino e mais fraco (estourava num disco), o âmbar decide-se pela cromaticidade da luz e o topo da rampa âmbar é laranja (não quase branco); o candeeiro de sódio desceu de 2,2 para 1,8.
+- **Comparações** (em `docs/plano/`):
+  - [`cena_teste_v1.jpg`](docs/plano/cena_teste_v1.jpg) (alvo_estacao_v1): **bate** o verde-água com uma só luz âmbar forte e a poça âmbar no chão molhado, os pretos e o grão, o muro de estuque a apanhar o âmbar, o painel de azulejo, o banco velho de madeira e ferro, e o Nuno e o Custódio com as texturas geradas e à escala (1,78 e 1,74 m). **Falta:** telhado com mãos-francesas e fachada com porta e janela (P5); o Custódio "debaixo dos jornais" ainda não convence (a pose deitada da UAL é de costas com um braço levantado, e os jornais são folhas soltas: precisa de uma pose de lado com o braço caído e de jornais em malha a cair sobre o corpo, P3); reflexos nítidos nas poças; caixote do lixo, placa, vegetação e vedação (P5); nevoeiro mais denso ao fundo; a chama do isqueiro do Nuno quase não se vê a esta distância.
+  - [`cena_teste_v4.jpg`](docs/plano/cena_teste_v4.jpg) (alvo_estacao_v4): **bate** o Custódio de pé na beira, de farda e boné, a balançar, o sangue vermelho no chão e o tom. **Falta:** sangue e marcas de mãos nas paredes (P7), jornais espalhados e encharcados, telhado partido, poças com reflexo (P5), e o Custódio virado para o Nuno com o rosto à vista (P3).
+  - [`cena_teste_jornais.jpg`](docs/plano/cena_teste_jornais.jpg) (ret_custodio_jornais): **bate** o corpo deitado ao comprido no assento do banco certo. **Falta:** a pose e os jornais a cobrir o corpo (como acima) e a mão caída com a chave.
+  - [`cena_teste_jogo.jpg`](docs/plano/cena_teste_jogo.jpg): a mesma cena com a câmara do jogo; o Nuno lê-se bem à luz do candeeiro.
+- **Próximo passo: parar para aprovação antes de P3–P5.**
+
 ## Produto — cena de teste, passo 3: animações e teste das mãos e dos pés
 - **Universal Animation Library 1 e 2, versões gratuitas** (Quaternius, CC0, do OpenGameArt; em cache em `tools/pipeline/_cache/`, fora do git). As seis pedidas existem na gratuita: **Parado** (Idle_Loop), **Andar** (Walk_Loop), **Correr** (Jog_Fwd_Loop), **Sentado** (Sitting_Idle_Loop), **Deitado** (primeiro fotograma de LayToIdle, da UAL2) e **Balancar**, de pé a balançar (Zombie_Idle_Loop, da UAL2). Nenhuma precisou da versão paga.
 - **Retarget no Blender** (`tools/pipeline/blender_animar.py`, configurado em `animacoes.json`, chamado pelo `modelos.mjs`): 22 ossos mapeados; rotação em mundo relativa ao repouso, com as direções de repouso alinhadas (pose T da biblioteca contra a pose das personagens); a anca leva a translação; os pés ficam no chão em cada fotograma, medidos na malha deformada.
@@ -140,7 +150,7 @@ Depois de pôr imagens em `assets/imagens/<id>.png`: `node tools/listar-imagens.
 ## Produto — cena de teste, passo 2: modelos limpos
 - Nuno, Custódio e o banco do Custódio (gerados no Higgsfield) em `assets/modelos/fontes/` (originais) e as imagens de origem em `docs/plano/fontes_3d/`. Registados em `assets/modelos/LICENCA.md`, no README e nos créditos do jogo.
 - `tools/pipeline/modelos.mjs` + `modelos.json`: Blender por linha de comandos (`blender_limpar.py`) e depois glTF-Transform. Resultado: Nuno 1,78 m, 8 000 triângulos, 240 KB; Custódio 1,74 m, 8 000 triângulos, 271 KB; banco 1,9 m, 2 000 triângulos, 217 KB. Só a textura de cor, a 1024 px em KTX2 (as de normais e metal/rugosidade não são usadas pelo shader); de frente para +Z; origem nos pés.
-- **Problema nos rigs gerados, corrigido:** o esqueleto vinha encaixado 90° rodado em relação à malha, com pesos por proximidade (o osso `LeftUpLeg` apanhava a frente das duas coxas). Em repouso não se nota; ao dobrar um joelho, a perna ia para o lado. O script deteta pela geometria (ombros e pés), roda a malha para coincidir com o esqueleto e recalcula os pesos com a ponderação automática do Blender, com a malha ligada nas costuras das UV. Também tira a "Icosphere" de 1 m que o rig traz (contava na altura).
+- **Problemas nos rigs gerados:** (corrigido no passo 3; a primeira leitura, de um esqueleto rodado 90°, estava errada) as articulações da anca estão quase no mesmo ponto e o osso da mão apanhava vértices longe do braço; ver o passo 3. O script também tira a "Icosphere" de 1 m que o rig traz (contava na altura) e, nas personagens, vira-as de frente para +Z pela posição dos pés.
 - **Limitação:** pesos automáticos numa malha gerada não são perfeitos: o casaco comprido do Custódio estica quando o joelho dobra muito. Confere-se no teste das mãos e dos pés com as animações.
 
 ## Produto — cena de teste, passo 1: KTX2 ativo

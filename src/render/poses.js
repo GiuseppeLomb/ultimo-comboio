@@ -43,9 +43,9 @@ export function sentar(o, banco, M, x = 0) {
   if (low < M.seatY) o.position.y += M.seatY - low;
 }
 
-// Deitado: ao comprido no assento (cabeça para −X ou +X), costas no assento
+// Deitado: ao comprido no assento (a pose 'Deitado' já está ao longo de X; cabeca escolhe o lado), costas no assento
 export function deitar(o, banco, M, cabeca = -1) {
-  o.rotation.set(0, cabeca < 0 ? -Math.PI / 2 : Math.PI / 2, 0);
+  o.rotation.set(0, cabeca < 0 ? 0 : Math.PI, 0);
   o.position.set(0, 0, 0);
   const b = caixa(o);
   o.position.set((M.x0 + M.x1) / 2 - (b.min.x + b.max.x) / 2, M.seatY - b.min.y + 0.01, M.cz - (b.min.z + b.max.z) / 2);

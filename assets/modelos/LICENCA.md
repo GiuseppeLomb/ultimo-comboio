@@ -20,7 +20,8 @@ Gerados por Giuseppe Teles Lombardo no **Higgsfield** (Tripo H3.1 + rigging), a 
 - custodio_rig.glb (Custódio) — gerado no Higgsfield: https://d8j0ntlcm91z4.cloudfront.net/user_3FepwBz9rNTYb5pSxSUT3pLdzGc/hf_20261129_153421_ffe36d9d-52ea-471d-a3a7-4f3ce7730119.glb (imagem de origem: custodio_corpo.png)
 - banco_custodio.glb (banco do Custódio) — gerado no Higgsfield: https://d8j0ntlcm91z4.cloudfront.net/user_3FepwBz9rNTYb5pSxSUT3pLdzGc/hf_20261129_153232_f70cbef1-8a86-4422-ba5a-de10ead052c9.glb (imagem de origem: banco.png)
 
-Alterações (`tools/pipeline/modelos.json`): malha rodada para coincidir com o esqueleto e pesos recalculados no Blender
-(o rig gerado vinha com o esqueleto rodado 90° em relação à malha), sem as animações do rigging, de frente para +Z,
+Alterações (`tools/pipeline/modelos.json`): pesos do braço reparados e pontes mão–anca/pernas cortadas no Blender
+(o rig gerado deixava vértices longe do braço com pesos da mão), animações da Universal Animation Library (CC0)
+no lugar das do rigging, de frente para +Z,
 altura real (Nuno 1,78 m, Custódio 1,74 m; banco com 1,9 m de comprimento), origem nos pés, ~8 000 triângulos por
 personagem e 2 000 no banco, só a textura de cor a 1024 px em KTX2, geometria meshopt.
