@@ -4,7 +4,7 @@
   "type": "module",
   "description": "Último Comboio — terror sobrenatural em loop, estilo PS1. Sem passo de build.",
   "scripts": {
-    "test": "node --test tests/syntax.test.mjs tests/logic.test.mjs tests/contrast.test.mjs"
+    "test": "node --test tests/syntax.test.mjs tests/logic.test.mjs tests/contrast.test.mjs tests/endings.test.mjs"
   },
   "devDependencies": {
     "@napi-rs/canvas": "^1.2.1"

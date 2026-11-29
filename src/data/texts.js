@@ -19,7 +19,7 @@ export const TXT = {
     ['Ferramentas', ['@napi-rs/canvas (MIT) para as montagens das imagens.', 'ffmpeg (via ffmpeg-static) só para converter o som para .m4a; não vai no jogo.', 'Playwright (Apache 2.0) para os testes no browser.']],
   ],
   title: 'ÚLTIMO COMBOIO',
-  phase: 'Versão de teste · fase 6',
+  phase: 'Versão 1.0',
   enter: 'Entrar',
   skip: 'Saltar',
   intro: ['23:56.', 'Perdeste o último autocarro.', 'O último comboio sai da Ermida às 23:59.'],

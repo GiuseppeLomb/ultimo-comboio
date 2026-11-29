@@ -151,6 +151,11 @@ export function createScreens(TXT, settings, ENDINGS) {
     card.querySelector('.ed-credits').textContent = TXT.menuCredits;
     card.querySelector('.ed-title-btn').textContent = TXT.toTitle;
     card.hidden = false;
+    // os botões só aceitam toque/tecla passado um instante: o Espaço que avançou a última imagem não salta o cartão
+    const cardBtns = card.querySelectorAll('button');
+    cardBtns.forEach((x) => { x.disabled = true; });
+    await new Promise((r) => setTimeout(r, 1200));
+    cardBtns.forEach((x) => { x.disabled = false; });
     card.querySelector('.ed-title-btn').focus({ preventScroll: true });
     const choice = await new Promise((res) => {
       card.querySelector('.ed-credits').onclick = () => res('creditos');

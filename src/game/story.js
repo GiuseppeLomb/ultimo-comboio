@@ -444,7 +444,7 @@ export function createStory(K) {
         game.tunnelDoors = true;
         A.play('objetos/alavanca_grande', { vol: 1 });
         setTimeout(() => A.play('comboio/portas_abrir', { vol: 0.9 }), 700);
-        return { text: res.text };
+        return { text: res.text, img: 'img_tunel_portas' };
       case 'decalque':
         K.record('mapa_decalque', { img: 'img_mapa_decalque', text: 'Ermida — ALVORADA — Curva da Senhora — Vila Fria', loop: r.loop }, ['alvorada']);
         A.play('objetos/giz_risco', { vol: 0.8 });

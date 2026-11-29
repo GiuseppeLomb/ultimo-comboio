@@ -17,7 +17,7 @@ Depois de pôr imagens em `assets/imagens/<id>.png`: `node tools/listar-imagens.
 | 4 Conteúdo V1–V6 | **feita** |
 | 5 Finais, título, créditos (incluir `assets/CREDITOS_AUDIO.md` no ecrã de créditos) | **feita** |
 | 6 Polimento, telemóvel, desempenho, acessibilidade | **feita** |
-| 7 Testes e versão final | por fazer |
+| 7 Testes e versão final | **feita** (versão 1.0) |
 
 ## Feito na fase 1b
 - **Personagens CC0 animadas** (Quaternius): Nuno (casaco cinzento, ganga), Abílio deitado no banco (pose de "Death", de costas, um braço de fora com a chave triangular, jornais por cima), alma de teste (fato, jornal amarrotado colado à cara, anda aos solavancos: a animação só avança a cada passo). Animações: Idle, Walk, Run, HitRecieve (susto), Death, Interact. Shader PS1 com skinning, normais suaves (Gouraud), texturas pintadas por código (tecido gasto com sujidade, pele com manchas, cabelo).
@@ -91,8 +91,9 @@ Depois de pôr imagens em `assets/imagens/<id>.png`: `node tools/listar-imagens.
 - Imagens só são pedidas se estiverem em `existentes.json` (evita 404 na consola).
 - O som segue o LEIA-ME à letra; nada em `assets/audio` foi alterado.
 
-## Falta (próximas fases)
-- Fase 4: conteúdo V1–V6, almas (6, com retratos), Inês, telejornais 2 e 3, decisões morais, choques.
+## Falta (depois da versão 1.0)
+- Imagens por gerar/entregar (aparecem como marcador escuro com o id): `ret_abilio_sentado`, `ret_abilio_rosto`, `ret_ines`, `ret_ines_medo`, `ret_alma_joaquim`, `ret_alma_rita`, `ret_alma_padre`, `ret_alma_fernando`, `ret_alma_laura`, `img_ines_levada`, `img_final_troca`, `img_final_alvorada_1`; e as que vão ser substituídas (`img_poca_reflexo`, `img_gaveta`, `img_gancho_farol`, `img_final_alvorada_2`, `img_sinal_giz`). Basta pô-las em `assets/imagens/<id>.png` e acrescentar o id a `existentes.json`.
+- Confirmar em aparelhos reais: Firefox, Safari no iPhone (incluindo o som), Chrome no Android, fluidez num telemóvel médio.
 
 ## Bugs / limitações conhecidas
 - Som no iPhone: a confirmar num aparelho real (ver 1c).
@@ -118,6 +119,16 @@ Depois de pôr imagens em `assets/imagens/<id>.png`: `node tools/listar-imagens.
 - **Finais** (`TXT.endingSlides`): cena em diapositivos (imagem com o filtro, texto à máquina, clique/Espaço avança) e cartão com o título do final, "Final N de 4", finais encontrados, Créditos / Voltar ao título. Final 3 com a Inês acrescenta "Saímos dois. Às 23:59 ela ainda acorda a gritar." Final 4: luz branca, almas com rosto, os seis nomes um a um, o Abílio com rosto ("Obrigado. Sai na próxima."), amanhecer na Ermida com o comboio normal e o maquinista a acenar, "Às 23:59, nenhum comboio voltou a parar na Ermida." Música `final_alvorada` no 4, `final_desfazer` nos outros.
 - Testado no browser (1280×720 e 390×844, consola sem erros): aviso, título com e sem progresso, confirmação, créditos até ao fim, Definições a partir do título, finais 3 (com Inês) e 4 até ao cartão e de volta ao título com o final marcado, final 2 a partir do jogo.
 - Limitação: `img_final_troca` e `img_final_alvorada_1` ainda não existem (aparecem o marcador escuro e, no 4, a luz branca).
+
+## Fase 7 — testes e versão final (1.0)
+- **Testes de percurso** (`tests/endings.test.mjs`, só lógica pura e os dados reais): cada final pelo caminho do GUIÃO — 1 (chave, cabine, lanterna na mão ao terceiro apito; e fim da V6), 2 (lanterna e "Segura isto um segundo." à Inês a partir da V3), 3 (giz e chave quadrada, alavanca no túnel parado da V3, signo no chão, comboio volta a andar), 4 (seis nomes, fotografia no suporte, lanterna no gancho, ALVORADA, apito, exatamente 4 fósforos). Bloqueios: sem nomes a lanterna volta à mão; apito fora de ordem não abre; na V4 não dá; com um fósforo gasto antes falha; lanterna pousada pára os apitos. Reinício: morrer repõe a tentativa e guarda o caderno e os finais; "Novo jogo" apaga caderno e finais mas não as definições. Fósforos: 4 por volta, 5 depois de tapar a cara do Abílio, mala +2. Pistas: todos os objetos têm texto em todas as voltas (com e sem luz); cada id de imagem do GUIÃO §11 é usado pelo jogo.
+- O teste das imagens encontrou `img_tunel_portas` sem uso: passa a aparecer quando a alavanca abre as portas no túnel.
+- **Consola** (sessão completa por script: aviso, título, créditos, definições, novo jogo, estação, objeto, inventário, caderno, pausa, comboio, viagem, túnel, morte, final, título): zero erros e zero avisos no Edge (motor Chromium, 1280×720) e na WebKit (motor do Safari, 390×844).
+- A sessão mostrou um problema de uso: o Espaço que avançava a última imagem de um final carregava logo em "Voltar ao título" e saltava o cartão "Final N de 4". Os botões do cartão só aceitam toque/tecla passado 1,2 s.
+- **Capturas** a 390×844, 768×1024 e 1440×900 (título, jogo, objeto, inventário, caderno, definições, rolo, final) e das duas sessões em `docs/capturas/`.
+- **Versão 1.0**: ecrã inicial "Versão 1.0", README com controlo, testes e créditos.
+- 46 testes no `npm test`.
+- **Limitações**: Firefox não testado — o Windows bloqueou o Firefox do Playwright ("Permission denied", provavelmente o antivírus ou o controlo de aplicações; não mexi em definições de segurança); Chrome Android e Safari iOS só por emulação (motores Chromium e WebKit), não em aparelhos reais; som no iPhone por confirmar num aparelho; imagens ainda em falta aparecem como marcador escuro (`ret_abilio_sentado`, `ret_abilio_rosto`, `ret_ines`, `ret_ines_medo`, 5 retratos de almas, `img_ines_levada`, `img_final_troca`, `img_final_alvorada_1`).
 
 ## Fase 6 — telemóvel, desempenho, acessibilidade
 - **Esquema 360–1920 px** (capturas a 360×640, 360×640 com texto "Muito grande", 640×360, 844×390, 768×1024, 1920×1080): em ecrãs estreitos o HUD passa para baixo dos botões do canto (antes os fósforos e o gás ficavam tapados) e o aviso "Usar: …" também desce; o HUD só cresce até 1,2× com o tamanho de texto; ecrãs com scroll quando não cabem (`justify-content: safe center`); título e menu compactos em paisagem baixa (menu em duas colunas); as 8 rodas do rolo cabem numa linha a 360 px; as opções de tamanho de texto quebram linha; inventário em duas colunas na paisagem e sem sair do painel com texto grande.
