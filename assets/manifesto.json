@@ -4,10 +4,10 @@
   "total": 60000000
  },
  "resumo": {
-  "arranque": 8785572,
+  "arranque": 5133216,
   "imagens": 6217682,
   "som": 7734836,
-  "total": 22738090
+  "total": 19085734
  },
  "ficheiros": [
   {
@@ -644,11 +644,6 @@
    "f": "assets/imagens/web/vitimas_1983.webp",
    "grupo": "imagens",
    "bytes": 50494
-  },
-  {
-   "f": "assets/modelos/_t_original.glb",
-   "grupo": "modelos",
-   "bytes": 3652356
   },
   {
    "f": "assets/modelos/adventurer.glb",

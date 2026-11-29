@@ -3,3 +3,4 @@ node_modules/
 *.log
 folhas/
 tools/pipeline/_cache/
+__pycache__/
