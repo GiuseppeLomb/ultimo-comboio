@@ -93,7 +93,7 @@ Depois de pôr imagens em `assets/imagens/<id>.png`: `node tools/listar-imagens.
 
 ## Falta (depois da versão 1.0)
 - Confirmar em aparelhos reais: Firefox, Safari no iPhone (incluindo o som), Chrome no Android, fluidez num telemóvel médio.
-- Produto (gráficos): ver AUDITORIA.md e PLANO_PRODUTO.md (só depois de aprovado).
+- Produto (gráficos): AUDITORIA.md e PLANO_PRODUTO.md prontos; começa só depois de aprovado.
 
 ## Bugs / limitações conhecidas
 - Som no iPhone: a confirmar num aparelho real (ver 1c).
@@ -119,6 +119,16 @@ Depois de pôr imagens em `assets/imagens/<id>.png`: `node tools/listar-imagens.
 - **Finais** (`TXT.endingSlides`): cena em diapositivos (imagem com o filtro, texto à máquina, clique/Espaço avança) e cartão com o título do final, "Final N de 4", finais encontrados, Créditos / Voltar ao título. Final 3 com a Inês acrescenta "Saímos dois. Às 23:59 ela ainda acorda a gritar." Final 4: luz branca, almas com rosto, os seis nomes um a um, o Abílio com rosto ("Obrigado. Sai na próxima."), amanhecer na Ermida com o comboio normal e o maquinista a acenar, "Às 23:59, nenhum comboio voltou a parar na Ermida." Música `final_alvorada` no 4, `final_desfazer` nos outros.
 - Testado no browser (1280×720 e 390×844, consola sem erros): aviso, título com e sem progresso, confirmação, créditos até ao fim, Definições a partir do título, finais 3 (com Inês) e 4 até ao cartão e de volta ao título com o final marcado, final 2 a partir do jogo.
 - Limitação: `img_final_troca` e `img_final_alvorada_1` ainda não existem (aparecem o marcador escuro e, no 4, a luz branca).
+
+## Protótipo — passo 3: plano do produto (só plano)
+- [PLANO_PRODUTO.md](PLANO_PRODUTO.md):
+  - a) direção de arte, com três looks em maquete lado a lado com as referências (`docs/plano/look_estacao.jpg`, `docs/plano/look_carruagem.jpg`); recomendado L3 "Pintura fotográfica";
+  - b) ambiente: fontes CC0 comparadas, regras de variação, Blender necessário;
+  - c) personagens Universal Base Characters com a Universal Animation Library 1 e 2 (CC0) e a lista de animações por personagem;
+  - d) fluidez e orçamentos (60 fps, download até 15 MB no arranque e até 60 MB no total, KTX2/meshopt/WebP);
+  - e) gore no 3D por momento e técnica, com "Gore reduzido" e sem flashes brancos;
+  - f) fases P1–P8 com critérios de "feito".
+- Nada construído: à espera de aprovação.
 
 ## Protótipo — passo 2: congelado
 - Tag `v1.0-prototipo` e cópia jogável em `/prototipo/` (https://giuseppelomb.github.io/ultimo-comboio/prototipo/): página, estilos, código, bibliotecas, letra e assets versionados, tal como estão. Só mudam o título da página e a chave da gravação (`uc_meta_prototipo`), para o caderno e os finais do protótipo não se misturarem com os do produto. Ver `prototipo/LEIA-ME.md`.
