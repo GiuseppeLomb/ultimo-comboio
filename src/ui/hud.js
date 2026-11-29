@@ -12,7 +12,7 @@ export function createHud(TXT, touch) {
   els.help.querySelector('h2').textContent = TXT.helpTitle;
   els.help.querySelector('dl').innerHTML = (touch ? TXT.helpTouch : TXT.helpDesk).map(([a, b]) => `<dt>${a}</dt><dd>${b}</dd>`).join('');
   els.help.querySelector('button').textContent = TXT.close;
-  let msgTimer = 0, queue = [], lastMatches = -1, tw = null;
+  let msgTimer = 0, queue = [], lastMatches = -1, tw = null, lastClock = '';
 
   const setHelp = (on) => {
     els.help.classList.toggle('on', on);
@@ -52,7 +52,8 @@ export function createHud(TXT, touch) {
         if (msgTimer <= 0.5) els.msg.classList.remove('on');
         if (msgTimer <= 0) next();
       } else if (!els.msg.classList.contains('on')) els.tip.classList.remove('held');
-      els.clock.innerHTML = s.clock.replace(':', `<i class="${Math.floor(s.t * 1) % 2 ? 'off' : ''}">:</i>`);
+      const ck = s.clock + (Math.floor(s.t) % 2); // só mexe no DOM quando muda (antes era a cada fotograma)
+      if (ck !== lastClock) { lastClock = ck; els.clock.innerHTML = s.clock.replace(':', `<i class="${Math.floor(s.t) % 2 ? 'off' : ''}">:</i>`); }
       els.loop.textContent = `${TXT.loop} ${s.loop}`;
       if (s.matches !== lastMatches) {
         lastMatches = s.matches;

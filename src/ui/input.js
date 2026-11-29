@@ -5,7 +5,7 @@ export function createInput(canvas, els) {
   const PREVENT = ['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Space'];
   window.addEventListener('keydown', (e) => {
     if (e.target && e.target.tagName === 'INPUT') return;
-    if (PREVENT.includes(e.code)) e.preventDefault();
+    if (PREVENT.includes(e.code) && !(e.target && e.target.closest && e.target.closest('button, input, select, textarea, summary'))) e.preventDefault();
     if (!e.repeat && e.code === 'KeyF') st.toggleLighter = true;
     keys.add(e.code);
   });

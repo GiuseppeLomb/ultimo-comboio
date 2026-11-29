@@ -67,7 +67,7 @@ export function createNotebook(TXT, PHRASES, ENDINGS, getMeta, onClue) {
   });
   return {
     get open() { return !!resolve; },
-    show(t) { if (t) tab = t; el.classList.add('on'); draw(); return new Promise((r) => { resolve = r; }); },
+    show(t) { if (t) tab = t; el.classList.add('on'); draw(); const b = el.querySelector('.nb-tabs button[aria-selected=true]') || el.querySelector('button'); if (b) b.focus({ preventScroll: true }); return new Promise((r) => { resolve = r; }); },
     close,
   };
 }

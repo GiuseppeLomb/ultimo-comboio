@@ -113,6 +113,7 @@ export function sitPose(a, headDrop = 0) {
   if (headDrop) { rotBody(a, 'Neck', AX, headDrop * 0.5); rotBody(a, 'Head', AX, headDrop * 0.6); }
   a.root.updateMatrixWorld(true);
   const hip = a.bones.Hips.getWorldPosition(new THREE.Vector3());
+  a.touch();
   return hip.y - a.root.position.y;
 }
 
@@ -120,6 +121,7 @@ export function sitPose(a, headDrop = 0) {
 export function standPose(a, headDrop = 0) {
   a.pose('Idle', 0.2);
   if (headDrop) rotBody(a, 'Head', AX, headDrop);
+  a.touch();
 }
 
 export function makeInes(lib, M) {

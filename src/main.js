@@ -234,7 +234,9 @@ async function boot() {
     dbg = createDebug(game);
     window.__uc = { game, player, pLocal, soul, lighter, toggleLighter, intro, A, music, overlay, CONFIG, meta, inventory, notebook, menu, story, tr, HL, hud,
       openId: (id) => { const c = clickables.find((q) => q.o.id === id); return c && openObject(c.o); },
-      useId: (item, id) => { const c = clickables.find((q) => q.o.id === id); return c && useOn(item, c.o); } };
+      useId: (item, id) => { const c = clickables.find((q) => q.o.id === id); return c && useOn(item, c.o); },
+      setUse: (id) => setUse(id),
+      screenOf: (id) => { const c = clickables.find((q) => q.o.id === id); const v = c.box.getWorldPosition(new THREE.Vector3()).project(camera); const r = canvas.getBoundingClientRect(); return [r.left + (v.x + 1) / 2 * r.width, r.top + (1 - v.y) / 2 * r.height]; } };
   }
 
   function placeSoul() {
@@ -369,7 +371,17 @@ async function boot() {
     if (e.code === 'Escape') { if (game.useItem) setUse(null); else menu.show(); }
     else if (e.code === 'KeyI' || e.code === 'Tab') { e.preventDefault(); openInventory(); }
     else if (e.code === 'KeyC') openNotebook();
+    else if (e.code === 'KeyE') examineNearest(); // sem rato: examinar o que está mais perto
   });
+  function examineNearest() {
+    let best = null, bd = 2.4;
+    for (const c of clickables) {
+      if (!c.active) continue;
+      const w = objWorld(c.o), d = Math.hypot(player.x - w[0], player.z - w[2]);
+      if (d < bd) { bd = d; best = c.o; }
+    }
+    if (best) openObject(best); else hud.say(TXT.nothingNear, 1.6);
+  }
   canvas.addEventListener('contextmenu', () => setUse(null));
   document.addEventListener('visibilitychange', () => A.resume());
 
@@ -407,7 +419,38 @@ async function boot() {
   function setUse(id) {
     game.useItem = id;
     useChip.classList.toggle('on', !!id);
-    if (id) useChip.textContent = TXT.using.replace('{x}', ITEMS[id].nome);
+    if (id) useChip.textContent = (touch || input.touchUsed ? TXT.usingTouch : TXT.using).replace('{x}', ITEMS[id].nome);
+  }
+  // no telemóvel (e também com o rato): arrastar o aviso "Usar: ..." até ao objeto
+  {
+    let drag = null;
+    useChip.addEventListener('pointerdown', (e) => {
+      if (!game.useItem) return;
+      e.preventDefault();
+      useChip.setPointerCapture(e.pointerId);
+      drag = { id: e.pointerId, x0: e.clientX, y0: e.clientY, moved: false };
+      useChip.classList.add('drag');
+    });
+    useChip.addEventListener('pointermove', (e) => {
+      if (!drag || e.pointerId !== drag.id) return;
+      const dx = e.clientX - drag.x0, dy = e.clientY - drag.y0;
+      if (Math.hypot(dx, dy) > 6) drag.moved = true;
+      useChip.style.transform = `translate(calc(-50% + ${dx}px), ${dy}px)`;
+      input.hover = { x: e.clientX, y: e.clientY }; // o objeto por baixo do dedo brilha
+    });
+    const end = (e) => {
+      if (!drag || e.pointerId !== drag.id) return;
+      useChip.classList.remove('drag');
+      useChip.style.transform = '';
+      if (drag.moved && e.type === 'pointerup') {
+        const o = pickObject(e.clientX, e.clientY);
+        if (o) input.clicks.push({ x: e.clientX, y: e.clientY }); // o mesmo caminho de um clique: vai até lá e usa
+        else hud.say(TXT.notHere, 1.4);
+      }
+      drag = null;
+    };
+    useChip.addEventListener('pointerup', end);
+    useChip.addEventListener('pointercancel', end);
   }
   // caderno: pista + factos + frases vistas
   function record(id, entry, facts, frases) {
@@ -926,7 +969,7 @@ async function boot() {
 
     // clicáveis: brilho ao aproximar ou com o cursor por cima; cursor diferente
     hoverObj = null;
-    if (game.state === 'play' && !paused && input.hover && !touch) hoverObj = pickObject(input.hover.x, input.hover.y);
+    if (game.state === 'play' && !paused && input.hover && (!touch || useChip.classList.contains('drag'))) hoverObj = pickObject(input.hover.x, input.hover.y);
     canvas.classList.toggle('over-obj', !!hoverObj);
     hitBoxes = [];
     const RF = game.run.flags, RL = game.run.loop;

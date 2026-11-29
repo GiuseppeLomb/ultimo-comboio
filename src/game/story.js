@@ -107,7 +107,7 @@ export function createStory(K) {
   scene.add(inesSh);
   const inesSeat = seatOf(2, 10);
   const ines = { st: 'off', p: createPlayer(0, 0), repath: 0, dark: 0, talked: 0, seated: false, cueGone: false };
-  function inesSit() { const hip = sitPose(inesA); ines.sitY = 0.52 - hip; ines.seated = true; ines.p.x = inesSeat.x; ines.p.z = inesSeat.z; setPath(ines.p, null); }
+  function inesSit() { const hip = sitPose(inesA); ines.sitY = 0.52 - hip; ines.seated = true; inesA.frozen = true; ines.p.x = inesSeat.x; ines.p.z = inesSeat.z; setPath(ines.p, null); }
   function inesStand() { if (ines.seated) { ines.seated = false; inesA.pose('Idle', 0); inesA.frozen = false; inesA.play('Idle', 0); } }
 
   // ---------- lanterna ----------
@@ -156,6 +156,7 @@ export function createStory(K) {
       HL.papers.visible = false;
     }
     a.frozen = true;
+    a.touch();
     a.key.visible = !f.roubou_chave;
     if (f.tapou_cara && !HL.face) { HL.face = newspaperFaceMesh(M); a.attach(HL.face, 'Head', a.boneLocal('Head').clone().add(new THREE.Vector3(0, 0.1, 0.13))); }
     if (HL.face) HL.face.visible = !!f.tapou_cara;

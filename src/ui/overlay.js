@@ -9,6 +9,7 @@ export function createOverlay(TXT, settings) {
   el.id = 'ov';
   el.setAttribute('role', 'dialog');
   el.setAttribute('aria-modal', 'true');
+  el.tabIndex = -1;
   el.innerHTML = `<div class="ov-img"><div class="ov-zoom"></div><div class="ov-grain"></div></div>
     <div class="ov-box"><p class="ov-text"></p>
       <div class="ov-input" hidden></div>
@@ -60,6 +61,8 @@ export function createOverlay(TXT, settings) {
     if (digits && digits.letters && /^Key[A-Z]$/.test(e.code)) { e.preventDefault(); digits.type(e.code.slice(-1)); return; }
     if (digits && e.code === 'Backspace') { digits.back(); return; }
     if (digits && e.code === 'Enter') { digits.ok(); return; }
+    // Espaço/Enter num botão focado (ação, Ler mais, rodas) ativam o botão; fora disso avançam o texto
+    if ((e.code === 'Space' || e.code === 'Enter') && e.target && e.target.closest && e.target.closest('#ov button')) return;
     if (e.code === 'Space' || e.code === 'Enter') { e.preventDefault(); advance(); }
     else if (e.code === 'Escape') { e.preventDefault(); if (performance.now() >= minUntil) close(); }
   });
@@ -89,6 +92,9 @@ export function createOverlay(TXT, settings) {
     moreBtn.hidden = !o.more;
     el.classList.toggle('shock', !!o.shock);
     el.classList.add('on');
+    // leitores de ecrã: o diálogo leva o texto inteiro (o texto à máquina não é anunciado letra a letra)
+    el.setAttribute('aria-label', [o.text, o.more].filter(Boolean).join(' '));
+    el.focus({ preventScroll: true });
     minUntil = performance.now() + (o.minTime || 0) * 1000;
     renderActions(o.actions);
     setText(o.text);

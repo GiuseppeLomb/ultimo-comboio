@@ -115,12 +115,13 @@ export function createInventory(TXT, ITEMS) {
   btns.close.onclick = () => done();
   window.addEventListener('keydown', (e) => {
     if (!resolve) return;
-    if (e.code === 'Escape' || e.code === 'KeyI' || e.code === 'Tab') { e.preventDefault(); done(); }
+    if (e.code === 'Escape' || e.code === 'KeyI') { e.preventDefault(); done(); }
+    else if (e.code === 'Tab') return; // Tab anda pelos botões (Usar, Combinar, Examinar, Fechar)
     else if (e.code === 'ArrowRight') { sel = Math.min(items.length - 1, sel + 1); draw(); }
     else if (e.code === 'ArrowLeft') { sel = Math.max(0, sel - 1); draw(); }
     else if (e.code === 'ArrowDown') { sel = Math.min(items.length - 1, sel + 4); draw(); }
     else if (e.code === 'ArrowUp') { sel = Math.max(0, sel - 4); draw(); }
-    else if (e.code === 'Enter' && items[sel]) done({ use: items[sel] });
+    else if (e.code === 'Enter' && items[sel] && !(e.target && e.target.closest && e.target.closest('button'))) done({ use: items[sel] });
   });
   return {
     get open() { return !!resolve; },
@@ -128,6 +129,8 @@ export function createInventory(TXT, ITEMS) {
       items = [...inv]; sel = 0; combineFrom = null;
       el.classList.add('on');
       draw();
+      const first = el.querySelector('.slot:not(:disabled)') || btns.close;
+      if (first) first.focus({ preventScroll: true });
       raf = requestAnimationFrame(loop);
       return new Promise((r) => { resolve = r; });
     },

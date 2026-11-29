@@ -99,7 +99,29 @@ export class Actor {
     this.model.traverse((o) => { if (o.isBone) this.bones[o.name] = o; });
     this.cur = 'Idle';
     this.frozen = false;
+    // Desempenho: uma personagem parada (frozen) só recalcula os ossos e só envia a textura dos ossos para a GPU
+    // quando a pose muda (pose, passo, rotação de ossos) ou quando ela própria se mexe no mundo (ex.: o comboio anda).
+    this.dirty = true;
+    const mu = this.mixer.update.bind(this.mixer);
+    this.mixer.update = (dt) => { this.dirty = true; return mu(dt); };
+    const actor = this, model = this.model, last = new THREE.Matrix4(), mw = model.updateMatrixWorld.bind(model);
+    let fresh = 0;
+    model.updateMatrixWorld = function (force) {
+      if (actor.frozen && !actor.dirty && model.parent && model.parent.matrixWorld.equals(last)) return;
+      if (model.parent) last.copy(model.parent.matrixWorld);
+      actor.dirty = false;
+      fresh = 2; // os esqueletos enviam na próxima renderização
+      mw(true);
+    };
+    model.traverse((o) => {
+      if (!o.isSkinnedMesh) return;
+      const sk = o.skeleton, up = sk.update.bind(sk);
+      sk.update = function () { if (!actor.frozen || fresh > 0) up(); };
+      o.onAfterRender = () => { if (fresh > 0) fresh--; };
+    });
   }
+  // marcar a pose como alterada (rotações de ossos feitas à mão)
+  touch() { this.dirty = true; }
 
   play(name, fade = 0.25, { once = false, speed = 1 } = {}) {
     const a = this.actions[name];
@@ -156,6 +178,7 @@ export class Actor {
     const m = new THREE.Matrix4().copy(bone.matrixWorld).invert().multiply(want);
     m.decompose(obj.position, obj.quaternion, obj.scale);
     bone.add(obj);
+    this.dirty = true;
   }
 
   boneLocal(name) {

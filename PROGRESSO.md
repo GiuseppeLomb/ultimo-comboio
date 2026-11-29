@@ -16,7 +16,7 @@ Depois de pôr imagens em `assets/imagens/<id>.png`: `node tools/listar-imagens.
 | 3 Comboio | **feita** |
 | 4 Conteúdo V1–V6 | **feita** |
 | 5 Finais, título, créditos (incluir `assets/CREDITOS_AUDIO.md` no ecrã de créditos) | **feita** |
-| 6 Polimento, telemóvel, desempenho, acessibilidade | por fazer |
+| 6 Polimento, telemóvel, desempenho, acessibilidade | **feita** |
 | 7 Testes e versão final | por fazer |
 
 ## Feito na fase 1b
@@ -118,6 +118,14 @@ Depois de pôr imagens em `assets/imagens/<id>.png`: `node tools/listar-imagens.
 - **Finais** (`TXT.endingSlides`): cena em diapositivos (imagem com o filtro, texto à máquina, clique/Espaço avança) e cartão com o título do final, "Final N de 4", finais encontrados, Créditos / Voltar ao título. Final 3 com a Inês acrescenta "Saímos dois. Às 23:59 ela ainda acorda a gritar." Final 4: luz branca, almas com rosto, os seis nomes um a um, o Abílio com rosto ("Obrigado. Sai na próxima."), amanhecer na Ermida com o comboio normal e o maquinista a acenar, "Às 23:59, nenhum comboio voltou a parar na Ermida." Música `final_alvorada` no 4, `final_desfazer` nos outros.
 - Testado no browser (1280×720 e 390×844, consola sem erros): aviso, título com e sem progresso, confirmação, créditos até ao fim, Definições a partir do título, finais 3 (com Inês) e 4 até ao cartão e de volta ao título com o final marcado, final 2 a partir do jogo.
 - Limitação: `img_final_troca` e `img_final_alvorada_1` ainda não existem (aparecem o marcador escuro e, no 4, a luz branca).
+
+## Fase 6 — telemóvel, desempenho, acessibilidade
+- **Esquema 360–1920 px** (capturas a 360×640, 360×640 com texto "Muito grande", 640×360, 844×390, 768×1024, 1920×1080): em ecrãs estreitos o HUD passa para baixo dos botões do canto (antes os fósforos e o gás ficavam tapados) e o aviso "Usar: …" também desce; o HUD só cresce até 1,2× com o tamanho de texto; ecrãs com scroll quando não cabem (`justify-content: safe center`); título e menu compactos em paisagem baixa (menu em duas colunas); as 8 rodas do rolo cabem numa linha a 360 px; as opções de tamanho de texto quebram linha; inventário em duas colunas na paisagem e sem sair do painel com texto grande.
+- **Desempenho** (Edge, 390×844, sem limite de fotogramas, CPU 4× mais lenta como aproximação a um telemóvel médio): antes, ~100 fps na estação e ~59 fps com o comboio (p95 32 ms); depois, ~143 fps na estação e 81–91 fps com o comboio e as almas (p95 ~14 ms). Causa: as personagens paradas recalculavam os ossos e reenviavam a textura dos ossos para a GPU a cada fotograma (~4800 envios por segundo); agora só quando a pose ou a posição mudam (`Actor.dirty`, `src/render/actors.js`). O relógio do HUD deixou de reescrever o DOM a cada fotograma.
+- **Acessibilidade**: foco visível em todos os botões; Espaço e Enter ativam o botão focado (antes eram apanhados pelo jogo e uma ação escolhida com Tab não funcionava); o inventário já não fecha com Tab (Tab anda pelos botões), e o inventário e o caderno abrem com o foco no primeiro elemento; a camada de imagem recebe o foco e leva o texto inteiro para leitores de ecrã; **E** examina o objeto mais perto (jogar sem rato); contraste AA nas cores de texto (frases sem sentido do caderno e finais por encontrar passam de 3,4:1 para 5,4:1), com teste automático (`tests/contrast.test.mjs`).
+- **Telemóvel**: usar um item num objeto arrastando — depois de "Usar" no inventário, o aviso "Usar: …" arrasta-se até ao objeto (o objeto por baixo do dedo brilha); tocar no objeto continua a funcionar.
+- 35 testes no `npm test` (lógica, sintaxe/imports, contraste).
+- **Limitações**: o desempenho foi medido com CPU emulada (a GPU não é abrandada); falta confirmar num telemóvel real, e o som no iPhone continua por confirmar num aparelho. O mundo 3D não é acessível a leitores de ecrã (menus, textos e imagens são). O som não mudou nesta fase (já estava ligado; os ficheiros não se alteram).
 
 ## Pós-fase 5
 - Aviso de conteúdo: a linha das Definições passa ao tamanho mínimo do texto do jogo (`--fs-min`, 22 px × tamanho do texto) e a uma cor secundária legível (`--dim-text` #aab3a0, contraste 9,2:1 sobre #060807; WCAG AA pede 4,5:1). A lista de finais encontrados no título usa o mesmo. Visto em 1280×720 e 390×844.
