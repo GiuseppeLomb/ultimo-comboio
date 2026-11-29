@@ -120,6 +120,11 @@ Depois de pôr imagens em `assets/imagens/<id>.png`: `node tools/listar-imagens.
 - Testado no browser (1280×720 e 390×844, consola sem erros): aviso, título com e sem progresso, confirmação, créditos até ao fim, Definições a partir do título, finais 3 (com Inês) e 4 até ao cartão e de volta ao título com o final marcado, final 2 a partir do jogo.
 - Limitação: `img_final_troca` e `img_final_alvorada_1` ainda não existem (aparecem o marcador escuro e, no 4, a luz branca).
 
+## Protótipo — passo 2: congelado
+- Tag `v1.0-prototipo` e cópia jogável em `/prototipo/` (https://giuseppelomb.github.io/ultimo-comboio/prototipo/): página, estilos, código, bibliotecas, letra e assets versionados, tal como estão. Só mudam o título da página e a chave da gravação (`uc_meta_prototipo`), para o caderno e os finais do protótipo não se misturarem com os do produto. Ver `prototipo/LEIA-ME.md`.
+- O ecrã inicial passa a dizer "Protótipo · versão 1.0" (na raiz até o produto começar).
+- No git a cópia quase não pesa (os ficheiros iguais partilham o mesmo conteúdo); no site ocupa mais ~79 MB.
+
 ## Protótipo — passo 1: auditoria gráfica
 - [AUDITORIA.md](AUDITORIA.md): só diagnóstico, nada corrigido. 31 problemas com id, onde, volta, captura, causa no código, gravidade e o que resolve no produto: personagens (A01–A08), cenário e objetos (B01–B12), clicáveis sem nada visível (C01–C04) e fluidez/transições (D01–D09). Capturas em `docs/auditoria/`.
 - Principais causas: animações do esqueleto masculino aplicadas sem retarget aos modelos femininos (braços para trás), pose sentada feita à mão, transparência pontilhada na bilheteira, cortes secos para preto nas mudanças estação/viagem, congelamentos de ~140 ms ao filtrar imagens no fio principal.

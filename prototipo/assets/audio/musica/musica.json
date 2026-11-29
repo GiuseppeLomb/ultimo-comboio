@@ -1,0 +1,218 @@
+{
+ "bpm": 110,
+ "tempos_por_loop": 32,
+ "duracao_loop_s": 17.4545,
+ "compasso_s": 2.1818,
+ "acordes_por_compasso": [
+  "i",
+  "i",
+  "v",
+  "v",
+  "i",
+  "i",
+  "v",
+  "v"
+ ],
+ "acordes": {
+  "i": "ré menor com sexta (D F A B)",
+  "v": "dó maior com sétima (C E G B)"
+ },
+ "celulas_melodia": {
+  "i": [
+   [
+    {
+     "tempo": 0,
+     "nota": "A3",
+     "duracao": 2
+    },
+    {
+     "tempo": 2,
+     "nota": "D4",
+     "duracao": 2
+    },
+    {
+     "tempo": 4,
+     "nota": "F4",
+     "duracao": 4
+    }
+   ],
+   [
+    {
+     "tempo": 0,
+     "nota": "D4",
+     "duracao": 2
+    },
+    {
+     "tempo": 2,
+     "nota": "F4",
+     "duracao": 1
+    },
+    {
+     "tempo": 3,
+     "nota": "E4",
+     "duracao": 1
+    },
+    {
+     "tempo": 4,
+     "nota": "D4",
+     "duracao": 4
+    }
+   ],
+   [
+    {
+     "tempo": 0,
+     "nota": "F4",
+     "duracao": 3
+    },
+    {
+     "tempo": 3,
+     "nota": "E4",
+     "duracao": 1
+    },
+    {
+     "tempo": 4,
+     "nota": "D4",
+     "duracao": 2
+    },
+    {
+     "tempo": 6,
+     "nota": "A3",
+     "duracao": 2
+    }
+   ],
+   [
+    {
+     "tempo": 2,
+     "nota": "B3",
+     "duracao": 2
+    },
+    {
+     "tempo": 4,
+     "nota": "D4",
+     "duracao": 4
+    }
+   ]
+  ],
+  "v": [
+   [
+    {
+     "tempo": 0,
+     "nota": "E4",
+     "duracao": 2
+    },
+    {
+     "tempo": 2,
+     "nota": "G4",
+     "duracao": 2
+    },
+    {
+     "tempo": 4,
+     "nota": "B3",
+     "duracao": 4
+    }
+   ],
+   [
+    {
+     "tempo": 0,
+     "nota": "C4",
+     "duracao": 2
+    },
+    {
+     "tempo": 2,
+     "nota": "E4",
+     "duracao": 2
+    },
+    {
+     "tempo": 4,
+     "nota": "D4",
+     "duracao": 2
+    },
+    {
+     "tempo": 6,
+     "nota": "B3",
+     "duracao": 2
+    }
+   ],
+   [
+    {
+     "tempo": 0,
+     "nota": "G3",
+     "duracao": 2
+    },
+    {
+     "tempo": 2,
+     "nota": "C4",
+     "duracao": 2
+    },
+    {
+     "tempo": 4,
+     "nota": "B3",
+     "duracao": 4
+    }
+   ],
+   [
+    {
+     "tempo": 4,
+     "nota": "E4",
+     "duracao": 4
+    }
+   ]
+  ]
+ },
+ "regras_camada_variavel": {
+  "nao_repetir_celula_seguida": true,
+  "silencio_prob": 0.15,
+  "nunca_dois_silencios_seguidos": true,
+  "humanizar_ms": 7,
+  "velocidade": "0.85 +-0.1, +0.08 no tempo 1"
+ },
+ "como_tocar_uma_nota": "Tocar o ficheiro da nota no instante certo; ao fim da duração da célula (em tempos), aplicar fade-out de 0,35 s. Variação: velocidade 0.85±0.1 (+0.08 no tempo 1 da célula), atraso aleatório ±7 ms.",
+ "volume": "Fundo e notas já estão equilibrados entre si: tocar ambos com ganho 1.0 (ajustar só o volume geral).",
+ "etapas": {
+  "menu": {
+   "fundo": "loops/tema_fundo.ogg",
+   "camada": "guitarra",
+   "notas": "instrumentos/guitarra/<NOTA>_curta.ogg se a nota dura 1 tempo, senão <NOTA>_tremulo.ogg",
+   "silencio_prob": 0.15
+  },
+  "abertura_corrida": {
+   "fundo": "loops/abertura.ogg",
+   "camada": null
+  },
+  "estacao_voltas_1_2": {
+   "fundo": "loops/tema_fundo.ogg",
+   "camada": "piano",
+   "notas": "instrumentos/piano/<NOTA>.ogg",
+   "silencio_prob": 0.15
+  },
+  "comboio_em_viagem": {
+   "fundo": "loops/comboio_rodas.ogg",
+   "camada": "clarinete",
+   "notas": "instrumentos/clarinete/<NOTA>_oitava_abaixo.ogg",
+   "silencio_prob": 0.24
+  },
+  "voltas_3_4": {
+   "fundo": "loops/voltas_3_4_grau_<1..4>.ogg (sobe 1 grau a cada loop, fica no 4)",
+   "camada": "guitarra",
+   "silencio_prob": "0.30 no grau 1 até 0.60 no grau 4",
+   "desafinar_notas_semitons": "±0.3 × grau/4 (playbackRate)"
+  },
+  "voltas_5_6_e_tunel": {
+   "fundo": "loops/voltas_5_6_tunel_drone.ogg",
+   "camada": "clarinete solto",
+   "regra": "a cada 6–14 s, uma nota ao acaso entre A3,B3,C4,D4,F4 (ficheiros _oitava_abaixo), duração 2,5–4,5 s"
+  },
+  "imagem_de_choque": {
+   "unico": "unicos/choque.ogg",
+   "com_sfx": "sfx/sobrenatural/impacto_imagem_choque.ogg",
+   "regra": "baixar a música da etapa para 20% durante 6 s"
+  },
+  "final_alvorada": {
+   "unico": "unicos/final_alvorada.ogg"
+  },
+  "finais_maquinista_troca_fora_da_linha": {
+   "unico": "unicos/final_desfazer.ogg"
+  }
+ },
+ "transicoes": "Trocar de etapa sempre no início de um compasso, com crossfade de 2 compassos. Os loops encaixam sem emenda: tocar com loop=true."
+}

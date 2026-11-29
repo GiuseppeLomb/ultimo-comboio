@@ -1,0 +1,137 @@
+{
+ "estado": "aprovadas como referência de estilo; descarregar e guardar nesta pasta com estes nomes",
+ "imagens": [
+  {
+   "nome": "ref_sem_abrigo_banco.png",
+   "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3FepwBz9rNTYb5pSxSUT3pLdzGc/hf_20261128_071836_0648a318-ad7b-4e57-9b54-9222a6e48a22.png",
+   "nota": "gerada no Higgsfield, GPT Image 2.6"
+  },
+  {
+   "nome": "ref_cabine_vazia.png",
+   "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3FepwBz9rNTYb5pSxSUT3pLdzGc/hf_20261128_071836_4f724bb1-94f3-4b4b-a898-95ffa5418050.png",
+   "nota": "gerada no Higgsfield, GPT Image 2.6"
+  },
+  {
+   "nome": "ref_alma_jornal.png",
+   "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3FepwBz9rNTYb5pSxSUT3pLdzGc/hf_20261128_071836_dcc8ce27-3d4e-4d72-92d1-0b2de60aa284.png",
+   "nota": "gerada no Higgsfield, GPT Image 2.6"
+  },
+  {
+   "nome": "face_abilio_novo.png",
+   "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3FepwBz9rNTYb5pSxSUT3pLdzGc/hf_20261128_183620_2fdcc843-b298-4af0-809e-faccd3affbf5.png",
+   "nota": "gerada no Higgsfield, GPT Image 2.6",
+   "uso": "fonte para montagens (img_fotografia_abilio, img_cartao_maquinista); não aparece sozinha"
+  },
+  {
+   "nome": "face_nuno.png",
+   "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3FepwBz9rNTYb5pSxSUT3pLdzGc/hf_20261128_183619_4d76d341-33f2-4bbc-8390-4df3fac24cc5.png",
+   "nota": "gerada no Higgsfield, GPT Image 2.6",
+   "uso": "fonte para montagens (img_tv_3); não aparece sozinha"
+  },
+  {
+   "nome": "vitimas_1983.png",
+   "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3FepwBz9rNTYb5pSxSUT3pLdzGc/hf_20261128_183619_f3efc6a2-2d19-4d04-b45d-32539adf55ee.png",
+   "nota": "gerada no Higgsfield, GPT Image 2.6",
+   "uso": "fonte para montagens (img_jornal_lista, grelha 3x2); não aparece sozinha"
+  },
+  {
+   "nome": "img_morte.png",
+   "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3FepwBz9rNTYb5pSxSUT3pLdzGc/hf_20261128_183619_4c224ee3-d979-4c3b-8fd5-681ee451d46a.png",
+   "nota": "gerada no Higgsfield, GPT Image 2.6",
+   "uso": "usada tal como está (substitui a montagem)"
+  },
+  {
+   "nome": "ret_abilio_sentado.png",
+   "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3FepwBz9rNTYb5pSxSUT3pLdzGc/hf_20261129_025833_9af018f9-5e44-4175-8661-6e9fa0da1bfc.png",
+   "nota": "gerada no Higgsfield; usada tal como está"
+  },
+  {
+   "nome": "ret_abilio_rosto.png",
+   "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3FepwBz9rNTYb5pSxSUT3pLdzGc/hf_20261129_030139_25c22adc-1c9f-4a89-92f6-7c97d4ce0e4d.png",
+   "nota": "gerada no Higgsfield (FLUX); passada pelo filtro do jogo (tools/filtro_imagens.mjs)"
+  },
+  {
+   "nome": "ret_ines.png",
+   "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3FepwBz9rNTYb5pSxSUT3pLdzGc/hf_20261129_025832_c49c9258-6597-4873-89a6-bf4462085827.png",
+   "nota": "gerada no Higgsfield; usada tal como está"
+  },
+  {
+   "nome": "ret_ines_medo.png",
+   "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3FepwBz9rNTYb5pSxSUT3pLdzGc/hf_20261129_030140_3de86345-372c-47e6-83f8-4da03e9b1369.png",
+   "nota": "gerada no Higgsfield; usada tal como está"
+  },
+  {
+   "nome": "ret_alma_joaquim.png",
+   "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3FepwBz9rNTYb5pSxSUT3pLdzGc/hf_20261129_025933_7ff472ba-d6c2-47a8-8d30-8ef8b5d705d5.png",
+   "nota": "gerada no Higgsfield; usada tal como está"
+  },
+  {
+   "nome": "ret_alma_rita.png",
+   "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3FepwBz9rNTYb5pSxSUT3pLdzGc/hf_20261129_025933_4493a42e-908f-457d-b14a-b650e18d7c4c.png",
+   "nota": "gerada no Higgsfield; usada tal como está"
+  },
+  {
+   "nome": "ret_alma_padre.png",
+   "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3FepwBz9rNTYb5pSxSUT3pLdzGc/hf_20261129_025933_c58e18c9-4cf1-4fe8-8012-43eaeb65448d.png",
+   "nota": "gerada no Higgsfield; usada tal como está"
+  },
+  {
+   "nome": "ret_alma_fernando.png",
+   "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3FepwBz9rNTYb5pSxSUT3pLdzGc/hf_20261129_030254_53d861ab-a4d7-4d5d-81f0-019b6baf93a2.png",
+   "nota": "gerada no Higgsfield; usada tal como está"
+  },
+  {
+   "nome": "ret_alma_laura.png",
+   "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3FepwBz9rNTYb5pSxSUT3pLdzGc/hf_20261129_030037_4c7db40b-f1a2-493e-9a7a-92ba85984c54.png",
+   "nota": "gerada no Higgsfield; usada tal como está"
+  },
+  {
+   "nome": "img_ines_levada.png",
+   "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3FepwBz9rNTYb5pSxSUT3pLdzGc/hf_20261129_030347_7bbd66e5-9ebb-461e-8d7a-8440c130def1.png",
+   "nota": "gerada no Higgsfield (FLUX); passada pelo filtro do jogo (tools/filtro_imagens.mjs)"
+  },
+  {
+   "nome": "img_final_troca.png",
+   "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3FepwBz9rNTYb5pSxSUT3pLdzGc/hf_20261129_030228_6a0ac917-e09b-4bd0-97a3-208e96e4a0b3.png",
+   "nota": "gerada no Higgsfield; usada tal como está"
+  },
+  {
+   "nome": "img_final_alvorada_1.png",
+   "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3FepwBz9rNTYb5pSxSUT3pLdzGc/hf_20261129_030140_3439f7c0-ef16-449f-b61b-ab3e3def3112.png",
+   "nota": "gerada no Higgsfield; usada tal como está"
+  },
+  {
+   "nome": "img_poca_reflexo.png",
+   "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3FepwBz9rNTYb5pSxSUT3pLdzGc/hf_20261129_025832_6532bbb0-6d78-49f6-801d-c7d24d455e66.png",
+   "nota": "gerada no Higgsfield; usada tal como está",
+   "uso": "substitui a montagem com fotografias CC0; tools/montagens.mjs não a refaz"
+  },
+  {
+   "nome": "img_gaveta.png",
+   "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3FepwBz9rNTYb5pSxSUT3pLdzGc/hf_20261129_030037_cee91204-36e2-4a73-b118-af2b1f88417d.png",
+   "nota": "gerada no Higgsfield; usada tal como está",
+   "uso": "substitui a montagem com fotografias CC0; tools/montagens.mjs não a refaz"
+  },
+  {
+   "nome": "img_gancho_farol.png",
+   "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3FepwBz9rNTYb5pSxSUT3pLdzGc/hf_20261129_030037_e27620ca-7da6-4feb-a012-a3f472c8e600.png",
+   "nota": "gerada no Higgsfield; usada tal como está",
+   "uso": "substitui a montagem com fotografias CC0; tools/montagens.mjs não a refaz"
+  },
+  {
+   "nome": "img_final_alvorada_2.png",
+   "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3FepwBz9rNTYb5pSxSUT3pLdzGc/hf_20261129_030038_b6cecdec-4ac9-42b9-91d5-323c18d89b7a.png",
+   "nota": "gerada no Higgsfield; usada tal como está",
+   "uso": "substitui a montagem com fotografias CC0; tools/montagens.mjs não a refaz"
+  },
+  {
+   "nome": "img_sinal_giz.png",
+   "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3FepwBz9rNTYb5pSxSUT3pLdzGc/hf_20261129_030228_03486f78-d557-4234-ad10-1abf9d263169.png",
+   "nota": "gerada no Higgsfield (FLUX); passada pelo filtro do jogo (tools/filtro_imagens.mjs)",
+   "uso": "substitui a montagem com fotografias CC0; tools/montagens.mjs não a refaz"
+  }
+ ],
+ "estilo": "Fotografia real transformada por um filtro macabro: quase monocromático verde-azulado, pretos esmagados, tons posterizados, grão de película e dithering, pintura digital por cima das caras, ar analógico dos anos 90, uma única luz quente âmbar. Caras de frente, imóveis, naturais mas 'erradas'. Sem texto nem logótipos.",
+ "texto_base_do_pedido": "<CENA>. Style: a real photograph transformed by a heavy macabre filter - near-monochrome teal-cyan and deep green palette, crushed blacks, posterized tones, coarse film grain and ordered dithering, smeared digital paint-over, lo-fi 1990s analog feel, uncanny stillness. No text, no logos.",
+ "modelo": "Higgsfield gpt_image_2_6, qualidade high, 1k; 16:9 para cenas, 4:5 para retratos"
+}

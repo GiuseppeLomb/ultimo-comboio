@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="pt-PT">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+  <meta name="theme-color" content="#1e2420">
+  <title>Último Comboio — protótipo v1.0</title>
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="style.css">
+  <script type="importmap">{ "imports": { "three": "./vendor/three/three.module.js", "three/addons/": "./vendor/three/addons/" } }</script>
+</head>
+<body class="out">
+  <div id="stage"><canvas id="view"></canvas></div>
+
+  <div id="letterbox" aria-hidden="true"><i></i><i></i></div>
+  <p id="caption" aria-live="polite"></p>
+  <button id="btnSkip" type="button" hidden></button>
+
+  <div id="hud" class="hidden">
+    <div id="hudTop">
+      <div id="hudClock" aria-label="Hora"></div>
+      <div id="hudLoop"></div>
+      <div id="hudMatches" role="img"></div>
+      <div id="gas" aria-hidden="true"><span>GÁS</span><i><b id="gasFill"></b></i></div>
+    </div>
+    <div id="msg" role="status" aria-live="polite"></div>
+    <div id="tip" aria-live="polite"><p></p></div>
+    <button id="btnLighter" type="button">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2c1 4 5 6 5 11a5 5 0 0 1-10 0c0-3 2-4 2-7 1 1 2 2 2 4 1-2 1-5 1-8z"/></svg>
+    </button>
+    <div id="joy"><div id="joyKnob"></div></div>
+  </div>
+  <div id="topBtns">
+    <button id="btnNotebook" type="button" class="tb"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h12a2 2 0 0 1 2 2v16H7a2 2 0 0 1-2-2zM7 17h10M9 7h6M9 10h6"/></svg></button>
+    <button id="btnInv" type="button" class="tb"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h16v12H4zM9 8V5h6v3M4 12h16"/></svg></button>
+    <button id="btnPause" type="button" class="tb"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14M16 5v14"/></svg></button>
+    <button id="btnHelp" type="button" class="tb" aria-expanded="false" aria-controls="help">?</button>
+  </div>
+  <div id="useChip" role="status"></div>
+  <div id="help" role="dialog" aria-modal="false"><h2></h2><dl></dl><button type="button" class="big"></button></div>
+
+  <div id="warnScreen" class="screen" role="dialog" aria-modal="true">
+    <p class="ws-t"></p>
+    <p class="ws-s sub"></p>
+    <button id="wsOk" type="button" class="big"></button>
+  </div>
+
+  <div id="start" class="screen off">
+    <div id="stBg" aria-hidden="true"></div><div id="stFog" aria-hidden="true"></div><div id="stLights" aria-hidden="true"><i></i><i></i></div>
+    <h1 id="stTitle"></h1>
+    <p id="stPhase" class="sub"></p>
+    <nav id="stMenu">
+      <button id="stContinue" type="button" class="big" hidden></button>
+      <button id="stEnter" type="button" class="big"></button>
+      <button id="stSettings" type="button" class="big"></button>
+      <button id="stCredits" type="button" class="big"></button>
+    </nav>
+    <div id="stEndings" aria-live="polite"></div>
+  </div>
+
+  <div id="confirm" role="alertdialog" aria-modal="true"><p></p><div class="row"><button type="button" class="big cf-yes"></button><button type="button" class="big cf-no"></button></div></div>
+
+  <div id="credits" class="screen off" role="dialog" aria-modal="true"><div class="cr-scroll"></div><button type="button" class="big cr-back"></button></div>
+
+  <div id="ending" role="dialog" aria-modal="true">
+    <div class="ed-img"></div>
+    <div class="ed-text" aria-live="polite"></div>
+    <div class="ed-card" hidden>
+      <h2 class="ed-title"></h2><p class="ed-n"></p><p class="ed-found sub"></p>
+      <div class="row"><button type="button" class="big ed-credits"></button><button type="button" class="big ed-title-btn"></button></div>
+    </div>
+  </div>
+
+  <noscript>Este jogo precisa de JavaScript.</noscript>
+  <script type="module" src="src/main.js"></script>
+</body>
+</html>

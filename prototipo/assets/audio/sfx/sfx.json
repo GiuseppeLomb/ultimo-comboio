@@ -1,0 +1,1568 @@
+[
+ {
+  "ficheiro": "assets/audio/sfx/passos/betao_01.ogg",
+  "categoria": "passos",
+  "descricao": "Passo em betão (plataforma, bilheteira)",
+  "loop": false,
+  "duracao_s": 0.6,
+  "fonte": "ESC-50/Freesound: Footsteps in Factory Hall on Wood and Concrete.wav — RutgerMuller",
+  "licenca": "CC0 (domínio público)"
+ },
+ {
+  "ficheiro": "assets/audio/sfx/passos/betao_02.ogg",
+  "categoria": "passos",
+  "descricao": "Passo em betão (plataforma, bilheteira)",
+  "loop": false,
+  "duracao_s": 0.58,
+  "fonte": "ESC-50/Freesound: Footsteps in Factory Hall on Wood and Concrete.wav — RutgerMuller",
+  "licenca": "CC0 (domínio público)"
+ },
+ {
+  "ficheiro": "assets/audio/sfx/passos/betao_03.ogg",
+  "categoria": "passos",
+  "descricao": "Passo em betão (plataforma, bilheteira)",
+  "loop": false,
+  "duracao_s": 0.13,
+  "fonte": "ESC-50/Freesound: Footsteps in Factory Hall on Wood and Concrete.wav — RutgerMuller",
+  "licenca": "CC0 (domínio público)"
+ },
+ {
+  "ficheiro": "assets/audio/sfx/passos/betao_04.ogg",
+  "categoria": "passos",
+  "descricao": "Passo em betão (plataforma, bilheteira)",
+  "loop": false,
+  "duracao_s": 0.15,
+  "fonte": "ESC-50/Freesound: Footsteps in Factory Hall on Wood and Concrete.wav — RutgerMuller",
+  "licenca": "CC0 (domínio público)"
+ },
+ {
+  "ficheiro": "assets/audio/sfx/passos/betao_05.ogg",
+  "categoria": "passos",
+  "descricao": "Passo em betão (plataforma, bilheteira)",
+  "loop": false,
+  "duracao_s": 0.56,
+  "fonte": "ESC-50/Freesound: Footsteps in Factory Hall on Wood and Concrete.wav — RutgerMuller",
+  "licenca": "CC0 (domínio público)"
+ },
+ {
+  "ficheiro": "assets/audio/sfx/passos/betao_06.ogg",
+  "categoria": "passos",
+  "descricao": "Passo em betão (plataforma, bilheteira)",
+  "loop": false,
+  "duracao_s": 0.14,
+  "fonte": "ESC-50/Freesound: Footsteps in Factory Hall on Wood and Concrete.wav — RutgerMuller",
+  "licenca": "CC0 (domínio público)"
+ },
+ {
+  "ficheiro": "assets/audio/sfx/passos/betao_07.ogg",
+  "categoria": "passos",
+  "descricao": "Passo em betão (plataforma, bilheteira)",
+  "loop": false,
+  "duracao_s": 0.34,
+  "fonte": "ESC-50/Freesound: Footsteps in Factory Hall on Wood and Concrete.wav — RutgerMuller",
+  "licenca": "CC0 (domínio público)"
+ },
+ {
+  "ficheiro": "assets/audio/sfx/passos/betao_08.ogg",
+  "categoria": "passos",
+  "descricao": "Passo em betão (plataforma, bilheteira)",
+  "loop": false,
+  "duracao_s": 0.13,
+  "fonte": "ESC-50/Freesound: Footsteps in Factory Hall on Wood and Concrete.wav — RutgerMuller",
+  "licenca": "CC0 (domínio público)"
+ },
+ {
+  "ficheiro": "assets/audio/sfx/passos/betao_09.ogg",
+  "categoria": "passos",
+  "descricao": "Passo em betão (plataforma, bilheteira)",
+  "loop": false,
+  "duracao_s": 0.2,
+  "fonte": "ESC-50/Freesound: Footsteps in Factory Hall on Wood and Concrete.wav — RutgerMuller",
+  "licenca": "CC0 (domínio público)"
+ },
+ {
+  "ficheiro": "assets/audio/sfx/passos/betao_10.ogg",
+  "categoria": "passos",
+  "descricao": "Passo em betão (plataforma, bilheteira)",
+  "loop": false,
+  "duracao_s": 0.21,
+  "fonte": "ESC-50/Freesound: Footsteps in Factory Hall on Wood and Concrete.wav — RutgerMuller",
+  "licenca": "CC0 (domínio público)"
+ },
+ {
+  "ficheiro": "assets/audio/sfx/passos/gravilha_01.ogg",
+  "categoria": "passos",
+  "descricao": "Passo em gravilha (junto à linha)",
+  "loop": false,
+  "duracao_s": 0.29,
+  "fonte": "ESC-50/Freesound: Fotsteg p\\xe5 grus.wav — Ryding",
+  "licenca": "CC0 (domínio público)"
+ },
+ {
+  "ficheiro": "assets/audio/sfx/passos/gravilha_02.ogg",
+  "categoria": "passos",
+  "descricao": "Passo em gravilha (junto à linha)",
+  "loop": false,
+  "duracao_s": 0.24,
+  "fonte": "ESC-50/Freesound: Fotsteg p\\xe5 grus.wav — Ryding",
+  "licenca": "CC0 (domínio público)"
+ },
+ {
+  "ficheiro": "assets/audio/sfx/passos/gravilha_03.ogg",
+  "categoria": "passos",
+  "descricao": "Passo em gravilha (junto à linha)",
+  "loop": false,
+  "duracao_s": 0.27,
+  "fonte": "ESC-50/Freesound: Fotsteg p\\xe5 grus.wav — Ryding",
+  "licenca": "CC0 (domínio público)"
+ },
+ {
+  "ficheiro": "assets/audio/sfx/passos/gravilha_04.ogg",
+  "categoria": "passos",
+  "descricao": "Passo em gravilha (junto à linha)",
+  "loop": false,
+  "duracao_s": 0.14,
+  "fonte": "ESC-50/Freesound: Fotsteg p\\xe5 grus.wav — Ryding",
+  "licenca": "CC0 (domínio público)"
+ },
+ {
+  "ficheiro": "assets/audio/sfx/passos/gravilha_05.ogg",
+  "categoria": "passos",
+  "descricao": "Passo em gravilha (junto à linha)",
+  "loop": false,
+  "duracao_s": 0.35,
+  "fonte": "ESC-50/Freesound: Fotsteg p\\xe5 grus.wav — Ryding",
+  "licenca": "CC0 (domínio público)"
+ },
+ {
+  "ficheiro": "assets/audio/sfx/passos/gravilha_06.ogg",
+  "categoria": "passos",
+  "descricao": "Passo em gravilha (junto à linha)",
+  "loop": false,
+  "duracao_s": 0.2,
+  "fonte": "ESC-50/Freesound: Fotsteg p\\xe5 grus.wav — Ryding",
+  "licenca": "CC0 (domínio público)"
+ },
+ {
+  "ficheiro": "assets/audio/sfx/passos/gravilha_07.ogg",
+  "categoria": "passos",
+  "descricao": "Passo em gravilha (junto à linha)",
+  "loop": false,
+  "duracao_s": 0.13,
+  "fonte": "ESC-50/Freesound: Fotsteg p\\xe5 grus.wav — Ryding",
+  "licenca": "CC0 (domínio público)"
+ },
+ {
+  "ficheiro": "assets/audio/sfx/passos/gravilha_08.ogg",
+  "categoria": "passos",
+  "descricao": "Passo em gravilha (junto à linha)",
+  "loop": false,
+  "duracao_s": 0.13,
+  "fonte": "ESC-50/Freesound: Fotsteg p\\xe5 grus.wav — Ryding",
+  "licenca": "CC0 (domínio público)"
+ },
+ {
+  "ficheiro": "assets/audio/sfx/passos/gravilha_09.ogg",
+  "categoria": "passos",
+  "descricao": "Passo em gravilha (junto à linha)",
+  "loop": false,
+  "duracao_s": 0.16,
+  "fonte": "ESC-50/Freesound: Fotsteg p\\xe5 grus.wav — Ryding",
+  "licenca": "CC0 (domínio público)"
+ },
+ {
+  "ficheiro": "assets/audio/sfx/passos/gravilha_10.ogg",
+  "categoria": "passos",
+  "descricao": "Passo em gravilha (junto à linha)",
+  "loop": false,
+  "duracao_s": 0.24,
+  "fonte": "ESC-50/Freesound: footsteps - gravel pavement.wav — soundmary",
+  "licenca": "CC0 (domínio público)"
+ },
+ {
+  "ficheiro": "assets/audio/sfx/passos/terra_01.ogg",
+  "categoria": "passos",
+  "descricao": "Passo em terra (estrada da abertura)",
+  "loop": false,
+  "duracao_s": 0.69,
+  "fonte": "FilmCow: footstep dirt 1.wav",
+  "licenca": "FilmCow SFX (royalty-free, sem créditos obrigatórios)"
+ },
+ {
+  "ficheiro": "assets/audio/sfx/passos/terra_02.ogg",
+  "categoria": "passos",
+  "descricao": "Passo em terra (estrada da abertura)",
+  "loop": false,
+  "duracao_s": 0.65,
+  "fonte": "FilmCow: footstep dirt 10.wav",
+  "licenca": "FilmCow SFX (royalty-free, sem créditos obrigatórios)"
+ },
+ {
+  "ficheiro": "assets/audio/sfx/passos/terra_03.ogg",
+  "categoria": "passos",
+  "descricao": "Passo em terra (estrada da abertura)",
+  "loop": false,
+  "duracao_s": 0.49,
+  "fonte": "FilmCow: footstep dirt 11.wav",
+  "licenca": "FilmCow SFX (royalty-free, sem créditos obrigatórios)"
+ },
+ {
+  "ficheiro": "assets/audio/sfx/passos/terra_04.ogg",
+  "categoria": "passos",
+  "descricao": "Passo em terra (estrada da abertura)",
+  "loop": false,
+  "duracao_s": 0.44,
+  "fonte": "FilmCow: footstep dirt 12.wav",
+  "licenca": "FilmCow SFX (royalty-free, sem créditos obrigatórios)"
+ },
+ {
+  "ficheiro": "assets/audio/sfx/passos/terra_05.ogg",
+  "categoria": "passos",
+  "descricao": "Passo em terra (estrada da abertura)",
+  "loop": false,
+  "duracao_s": 0.47,
+  "fonte": "FilmCow: footstep dirt 13.wav",
+  "licenca": "FilmCow SFX (royalty-free, sem créditos obrigatórios)"
+ },
+ {
+  "ficheiro": "assets/audio/sfx/passos/terra_06.ogg",
+  "categoria": "passos",
+  "descricao": "Passo em terra (estrada da abertura)",
+  "loop": false,
+  "duracao_s": 0.33,
+  "fonte": "FilmCow: footstep dirt 14.wav",
+  "licenca": "FilmCow SFX (royalty-free, sem créditos obrigatórios)"
+ },
+ {
+  "ficheiro": "assets/audio/sfx/passos/terra_07.ogg",
+  "categoria": "passos",
+  "descricao": "Passo em terra (estrada da abertura)",
+  "loop": false,
+  "duracao_s": 0.45,
+  "fonte": "FilmCow: footstep dirt 15.wav",
+  "licenca": "FilmCow SFX (royalty-free, sem créditos obrigatórios)"
+ },
+ {
+  "ficheiro": "assets/audio/sfx/passos/terra_08.ogg",
+  "categoria": "passos",
+  "descricao": "Passo em terra (estrada da abertura)",
+  "loop": false,
+  "duracao_s": 0.61,
+  "fonte": "FilmCow: footstep dirt 16.wav",
+  "licenca": "FilmCow SFX (royalty-free, sem créditos obrigatórios)"
+ },
+ {
+  "ficheiro": "assets/audio/sfx/passos/terra_09.ogg",
+  "categoria": "passos",
+  "descricao": "Passo em terra (estrada da abertura)",
+  "loop": false,
+  "duracao_s": 0.53,
+  "fonte": "FilmCow: footstep dirt 17.wav",
+  "licenca": "FilmCow SFX (royalty-free, sem créditos obrigatórios)"
+ },
+ {
+  "ficheiro": "assets/audio/sfx/passos/terra_10.ogg",
+  "categoria": "passos",
+  "descricao": "Passo em terra (estrada da abertura)",
+  "loop": false,
+  "duracao_s": 0.54,
+  "fonte": "FilmCow: footstep dirt 18.wav",
+  "licenca": "FilmCow SFX (royalty-free, sem créditos obrigatórios)"
+ },
+ {
+  "ficheiro": "assets/audio/sfx/passos/metal_01.ogg",
+  "categoria": "passos",
+  "descricao": "Passo no chão metálico da carruagem",
+  "loop": false,
+  "duracao_s": 0.6,
+  "fonte": "ESC-50 + FilmCow (mistura)",
+  "licenca": "CC0 (domínio público) + FilmCow SFX (royalty-free, sem créditos obrigatórios)"
+ },
+ {
+  "ficheiro": "assets/audio/sfx/passos/metal_02.ogg",
+  "categoria": "passos",
+  "descricao": "Passo no chão metálico da carruagem",
+  "loop": false,
+  "duracao_s": 0.58,
+  "fonte": "ESC-50 + FilmCow (mistura)",
+  "licenca": "CC0 (domínio público) + FilmCow SFX (royalty-free, sem créditos obrigatórios)"
+ },
+ {
+  "ficheiro": "assets/audio/sfx/passos/metal_03.ogg",
+  "categoria": "passos",
+  "descricao": "Passo no chão metálico da carruagem",
+  "loop": false,
+  "duracao_s": 0.13,
+  "fonte": "ESC-50 + FilmCow (mistura)",
+  "licenca": "CC0 (domínio público) + FilmCow SFX (royalty-free, sem créditos obrigatórios)"
+ },
+ {
+  "ficheiro": "assets/audio/sfx/passos/metal_04.ogg",
+  "categoria": "passos",
+  "descricao": "Passo no chão metálico da carruagem",
+  "loop": false,
+  "duracao_s": 0.15,
+  "fonte": "ESC-50 + FilmCow (mistura)",
+  "licenca": "CC0 (domínio público) + FilmCow SFX (royalty-free, sem créditos obrigatórios)"
+ },
+ {
+  "ficheiro": "assets/audio/sfx/passos/metal_05.ogg",
+  "categoria": "passos",
+  "descricao": "Passo no chão metálico da carruagem",
+  "loop": false,
+  "duracao_s": 0.14,
+  "fonte": "ESC-50 + FilmCow (mistura)",
+  "licenca": "CC0 (domínio público) + FilmCow SFX (royalty-free, sem créditos obrigatórios)"
+ },
+ {
+  "ficheiro": "assets/audio/sfx/passos/metal_06.ogg",
+  "categoria": "passos",
+  "descricao": "Passo no chão metálico da carruagem",
+  "loop": false,
+  "duracao_s": 0.34,
+  "fonte": "ESC-50 + FilmCow (mistura)",
+  "licenca": "CC0 (domínio público) + FilmCow SFX (royalty-free, sem créditos obrigatórios)"
+ },
+ {
+  "ficheiro": "assets/audio/sfx/passos/metal_07.ogg",
+  "categoria": "passos",
+  "descricao": "Passo no chão metálico da carruagem",
+  "loop": false,
+  "duracao_s": 0.13,
+  "fonte": "ESC-50 + FilmCow (mistura)",
+  "licenca": "CC0 (domínio público) + FilmCow SFX (royalty-free, sem créditos obrigatórios)"
+ },
+ {
+  "ficheiro": "assets/audio/sfx/passos/metal_08.ogg",
+  "categoria": "passos",
+  "descricao": "Passo no chão metálico da carruagem",
+  "loop": false,
+  "duracao_s": 0.2,
+  "fonte": "ESC-50 + FilmCow (mistura)",
+  "licenca": "CC0 (domínio público) + FilmCow SFX (royalty-free, sem créditos obrigatórios)"
+ },
+ {
+  "ficheiro": "assets/audio/sfx/passos/corrida_terra_loop.ogg",
+  "categoria": "passos",
+  "descricao": "Corrida em terra (abertura), em loop",
+  "loop": true,
+  "duracao_s": 19.87,
+  "fonte": "FilmCow: footsteps dirt running.wav",
+  "licenca": "FilmCow SFX (royalty-free, sem créditos obrigatórios)"
+ },
+ {
+  "ficheiro": "assets/audio/sfx/comboio/chegada_e_paragem.ogg",
+  "categoria": "comboio",
+  "descricao": "O comboio chega à Ermida e pára, com travões e ar no fim",
+  "loop": false,
+  "duracao_s": 7.0,
+  "fonte": "ESC-50 (passagem + paragem) + FilmCow (ar)",
+  "licenca": "CC0 (domínio público) + FilmCow SFX (royalty-free, sem créditos obrigatórios)"
+ },
+ {
+  "ficheiro": "assets/audio/sfx/comboio/passa_sem_parar.ogg",
+  "categoria": "comboio",
+  "descricao": "Comboio a passar sem parar",
+  "loop": false,
+  "duracao_s": 10.0,
+  "fonte": "ESC-50/Freesound: Train passing by in the desert. Close recording. (California, USA) — felix.blume + ESC-50/Freesound: Brussels Train Station (Gare de Schaerbeek). Train are passing by without stopping. — felix.blume",
+  "licenca": "CC0 (domínio público)"
+ },
+ {
+  "ficheiro": "assets/audio/sfx/comboio/partida.ogg",
+  "categoria": "comboio",
+  "descricao": "O comboio arranca devagar (exterior)",
+  "loop": false,
+  "duracao_s": 5.0,
+  "fonte": "ESC-50/Freesound: Train moving slowly (recorded between two cars) — avakas",
+  "licenca": "CC0 (domínio público)"
+ },
+ {
+  "ficheiro": "assets/audio/sfx/comboio/travagem_interior.ogg",
+  "categoria": "comboio",
+  "descricao": "Travagem até parar, ouvida dentro",
+  "loop": false,
+  "duracao_s": 5.0,
+  "fonte": "ESC-50/Freesound: Train coming to a stop (recorded between two cars) — avakas",
+  "licenca": "CC0 (domínio público)"
+ },
+ {
+  "ficheiro": "assets/audio/sfx/comboio/portas_abrir_01.ogg",
+  "categoria": "comboio",
+  "descricao": "Portas do comboio a abrir (pneumáticas)",
+  "loop": false,
+  "duracao_s": 2.86,
+  "fonte": "FilmCow: porta de correr + fuga de ar",
+  "licenca": "FilmCow SFX (royalty-free, sem créditos obrigatórios)"
+ },
+ {
+  "ficheiro": "assets/audio/sfx/comboio/portas_abrir_02.ogg",
+  "categoria": "comboio",
+  "descricao": "Portas do comboio a abrir (pneumáticas)",
+  "loop": false,
+  "duracao_s": 2.83,
+  "fonte": "FilmCow: porta de correr + fuga de ar",
+  "licenca": "FilmCow SFX (royalty-free, sem créditos obrigatórios)"
+ },
+ {
+  "ficheiro": "assets/audio/sfx/comboio/portas_fechar_01.ogg",
+  "categoria": "comboio",
+  "descricao": "Aviso e portas a fechar",
+  "loop": false,
+  "duracao_s": 5.25,
+  "fonte": "FilmCow: porta de correr + aviso sonoro criado",
+  "licenca": "FilmCow SFX (royalty-free, sem créditos obrigatórios) + Criado para o jogo (sem direitos de terceiros)"
+ },
+ {
+  "ficheiro": "assets/audio/sfx/comboio/portas_fechar_02.ogg",
+  "categoria": "comboio",
+  "descricao": "Aviso e portas a fechar",
+  "loop": false,
+  "duracao_s": 3.96,
+  "fonte": "FilmCow: porta de correr + aviso sonoro criado",
+  "licenca": "FilmCow SFX (royalty-free, sem créditos obrigatórios) + Criado para o jogo (sem direitos de terceiros)"
+ },
+ {
+  "ficheiro": "assets/audio/sfx/comboio/interior_em_andamento_loop.ogg",
+  "categoria": "comboio",
+  "descricao": "Dentro da carruagem em andamento (rodas, rangidos), em loop",
+  "loop": true,
+  "duracao_s": 28.8,
+  "fonte": "ESC-50/Freesound: Inside a train in Buenos Aires (regional train inside the city) — felix.blume + ESC-50/Freesound: On a train in Argentina, between two wagons. Door is knocking — felix.blume",
+  "licenca": "CC0 (domínio público)"
+ },
+ {
+  "ficheiro": "assets/audio/sfx/comboio/rangido_metal_01.ogg",
+  "categoria": "comboio",
+  "descricao": "Rangido metálico entre carruagens",
+  "loop": false,
+  "duracao_s": 5.0,
+  "fonte": "ESC-50/Freesound: On a train in Argentina, between two wagons. Metal pieces are squeaking — felix.blume",
+  "licenca": "CC0 (domínio público)"
+ },
+ {
+  "ficheiro": "assets/audio/sfx/comboio/rangido_metal_02.ogg",
+  "categoria": "comboio",
+  "descricao": "Rangido metálico entre carruagens",
+  "loop": false,
+  "duracao_s": 5.0,
+  "fonte": "ESC-50/Freesound: On a train in Argentina, between two wagons. Metal pieces are squeaking — felix.blume",
+  "licenca": "CC0 (domínio público)"
+ },
+ {
+  "ficheiro": "assets/audio/sfx/comboio/porta_entre_carruagens_bate.ogg",
+  "categoria": "comboio",
+  "descricao": "Porta entre carruagens a bater",
+  "loop": false,
+  "duracao_s": 5.0,
+  "fonte": "ESC-50/Freesound: On a train in Argentina, between two wagons. Door is knocking — felix.blume",
+  "licenca": "CC0 (domínio público)"
+ },
+ {
+  "ficheiro": "assets/audio/sfx/comboio/apito_longe.ogg",
+  "categoria": "comboio",
+  "descricao": "Apito ao longe (V5–V6 e final secreto)",
+  "loop": false,
+  "duracao_s": 1.99,
+  "fonte": "OpenSFX: Locomotive 1 Distant horn — patchen / Janis Lukss",
+  "licenca": "CC BY 3.0 (créditos obrigatórios)"
+ },
+ {
+  "ficheiro": "assets/audio/sfx/comboio/apito_perto.ogg",
+  "categoria": "comboio",
+  "descricao": "Apito de perto (cabine)",
+  "loop": false,
+  "duracao_s": 1.99,
+  "fonte": "OpenSFX (versão próxima, equalizada)",
+  "licenca": "CC BY 3.0 (créditos obrigatórios)"
+ },
+ {
+  "ficheiro": "assets/audio/sfx/comboio/passagem_de_nivel_sino_loop.ogg",
+  "categoria": "comboio",
+  "descricao": "Sino da passagem de nível, em loop",
+  "loop": true,
+  "duracao_s": 2.6,
+  "fonte": "OpenSFX: RRCrossing — Mark_Ian / Wuzzy",
+  "licenca": "CC0 (domínio público)"
+ },
+ {
+  "ficheiro": "assets/audio/sfx/ambiente/vento_loop.ogg",
+  "categoria": "ambiente",
+  "descricao": "Vento de nevoeiro, em loop",
+  "loop": true,
+  "duracao_s": 39.0,
+  "fonte": "ESC-50: vento (vários)",
+  "licenca": "CC0 (domínio público)"
+ },
+ {
+  "ficheiro": "assets/audio/sfx/ambiente/chuva_leve_loop.ogg",
+  "categoria": "ambiente",
+  "descricao": "Chuva miúda, em loop",
+  "loop": true,
+  "duracao_s": 40.8,
+  "fonte": "ESC-50: chuva (vários)",
+  "licenca": "CC0 (domínio público)"
+ },
+ {
+  "ficheiro": "assets/audio/sfx/ambiente/caes_ao_longe_01.ogg",
+  "categoria": "ambiente",
+  "descricao": "Cão a ladrar ao longe (distância simulada)",
+  "loop": false,
+  "duracao_s": 5.0,
+  "fonte": "ESC-50/Freesound: Dog barking at night (nice reflection).wav — rickyjezz",
+  "licenca": "CC0 (domínio público)"
+ },
+ {
+  "ficheiro": "assets/audio/sfx/ambiente/caes_ao_longe_02.ogg",
+  "categoria": "ambiente",
+  "descricao": "Cão a ladrar ao longe (distância simulada)",
+  "loop": false,
+  "duracao_s": 5.0,
+  "fonte": "ESC-50/Freesound: Dog barking at night (nice reflection).wav — rickyjezz",
+  "licenca": "CC0 (domínio público)"
+ },
+ {
+  "ficheiro": "assets/audio/sfx/ambiente/caes_ao_longe_03.ogg",
+  "categoria": "ambiente",
+  "descricao": "Cão a ladrar ao longe (distância simulada)",
+  "loop": false,
+  "duracao_s": 4.84,
+  "fonte": "ESC-50/Freesound: Dog barking outside — magnus589",
+  "licenca": "CC0 (domínio público)"
+ },
+ {
+  "ficheiro": "assets/audio/sfx/ambiente/caes_ao_longe_04.ogg",
+  "categoria": "ambiente",
+  "descricao": "Cão a ladrar ao longe (distância simulada)",
+  "loop": false,
+  "duracao_s": 5.0,
+  "fonte": "ESC-50/Freesound: Dog Barking — Jace",
+  "licenca": "CC0 (domínio público)"
+ },
+ {
+  "ficheiro": "assets/audio/sfx/ambiente/tunel_gotas_loop.ogg",
+  "categoria": "ambiente",
+  "descricao": "Túnel: gotas a cair e ronco grave, em loop",
+  "loop": true,
+  "duracao_s": 39.0,
+  "fonte": "ESC-50 (gotas) + FilmCow (ronco)",
+  "licenca": "CC0 (domínio público) + FilmCow SFX (royalty-free, sem créditos obrigatórios)"
+ },
+ {
+  "ficheiro": "assets/audio/sfx/ambiente/trovao_longe_01.ogg",
+  "categoria": "ambiente",
+  "descricao": "Trovão distante (voltas 4–6)",
+  "loop": false,
+  "duracao_s": 5.0,
+  "fonte": "ESC-50/Freesound: thunderstorm.wav — raoul_slayer",
+  "licenca": "CC0 (domínio público)"
+ },
+ {
+  "ficheiro": "assets/audio/sfx/ambiente/trovao_longe_02.ogg",
+  "categoria": "ambiente",
+  "descricao": "Trovão distante (voltas 4–6)",
+  "loop": false,
+  "duracao_s": 5.0,
+  "fonte": "ESC-50/Freesound: thunderstorm.wav — raoul_slayer",
+  "licenca": "CC0 (domínio público)"
+ },
+ {
+  "ficheiro": "assets/audio/sfx/ambiente/trovao_longe_03.ogg",
+  "categoria": "ambiente",
+  "descricao": "Trovão distante (voltas 4–6)",
+  "loop": false,
+  "duracao_s": 5.0,
+  "fonte": "ESC-50/Freesound: Thunder.wav — chrscrwfrd18",
+  "licenca": "CC0 (domínio público)"
+ },
+ {
+  "ficheiro": "assets/audio/sfx/ambiente/candeeiro_zumbido_loop.ogg",
+  "categoria": "ambiente",
+  "descricao": "Zumbido do candeeiro de sódio, em loop",
+  "loop": true,
+  "duracao_s": 29.0,
+  "fonte": "Criado + FilmCow (ventilação)",
+  "licenca": "Criado para o jogo (sem direitos de terceiros) + FilmCow SFX (royalty-free, sem créditos obrigatórios)"
+ },
+ {
+  "ficheiro": "assets/audio/sfx/ambiente/candeeiro_falha_01.ogg",
+  "categoria": "ambiente",
+  "descricao": "Candeeiro a falhar (estalido do balastro)",
+  "loop": false,
+  "duracao_s": 1.36,
+  "fonte": "FilmCow: switch press",
+  "licenca": "FilmCow SFX (royalty-free, sem créditos obrigatórios)"
+ },
+ {
+  "ficheiro": "assets/audio/sfx/ambiente/candeeiro_falha_02.ogg",
+  "categoria": "ambiente",
+  "descricao": "Candeeiro a falhar (estalido do balastro)",
+  "loop": false,
+  "duracao_s": 1.33,
+  "fonte": "FilmCow: switch press",
+  "licenca": "FilmCow SFX (royalty-free, sem créditos obrigatórios)"
+ },
+ {
+  "ficheiro": "assets/audio/sfx/ambiente/candeeiro_falha_03.ogg",
+  "categoria": "ambiente",
+  "descricao": "Candeeiro a falhar (estalido do balastro)",
+  "loop": false,
+  "duracao_s": 1.1,
+  "fonte": "FilmCow: switch press",
+  "licenca": "FilmCow SFX (royalty-free, sem créditos obrigatórios)"
+ },
+ {
+  "ficheiro": "assets/audio/sfx/ambiente/candeeiro_falha_04.ogg",
+  "categoria": "ambiente",
+  "descricao": "Candeeiro a falhar (estalido do balastro)",
+  "loop": false,
+  "duracao_s": 0.86,
+  "fonte": "FilmCow: switch press",
+  "licenca": "FilmCow SFX (royalty-free, sem créditos obrigatórios)"
+ },
+ {
+  "ficheiro": "assets/audio/sfx/ambiente/relogio_estacao_tique_loop.ogg",
+  "categoria": "ambiente",
+  "descricao": "Relógio de parede da estação (1 tique por segundo), loop de 8 s",
+  "loop": true,
+  "duracao_s": 8.0,
+  "fonte": "ESC-50/Freesound: TicTac of a wall clock — felix.blume",
+  "licenca": "CC0 (domínio público)"
+ },
+ {
+  "ficheiro": "assets/audio/sfx/objetos/fosforo_riscar_01.ogg",
+  "categoria": "objetos",
+  "descricao": "Fósforo a riscar e acender",
+  "loop": false,
+  "duracao_s": 1.63,
+  "fonte": "FilmCow: match 1.wav",
+  "licenca": "FilmCow SFX (royalty-free, sem créditos obrigatórios)"
+ },
+ {
+  "ficheiro": "assets/audio/sfx/objetos/fosforo_riscar_02.ogg",
+  "categoria": "objetos",
+  "descricao": "Fósforo a riscar e acender",
+  "loop": false,
+  "duracao_s": 2.96,
+  "fonte": "FilmCow: match 10.wav",
+  "licenca": "FilmCow SFX (royalty-free, sem créditos obrigatórios)"
+ },
+ {
+  "ficheiro": "assets/audio/sfx/objetos/fosforo_riscar_03.ogg",
+  "categoria": "objetos",
+  "descricao": "Fósforo a riscar e acender",
+  "loop": false,
+  "duracao_s": 1.75,
+  "fonte": "FilmCow: match 2.wav",
+  "licenca": "FilmCow SFX (royalty-free, sem créditos obrigatórios)"
+ },
+ {
+  "ficheiro": "assets/audio/sfx/objetos/fosforo_riscar_04.ogg",
+  "categoria": "objetos",
+  "descricao": "Fósforo a riscar e acender",
+  "loop": false,
+  "duracao_s": 1.68,
+  "fonte": "FilmCow: match 3.wav",
+  "licenca": "FilmCow SFX (royalty-free, sem créditos obrigatórios)"
+ },
+ {
+  "ficheiro": "assets/audio/sfx/objetos/fosforo_falha_01.ogg",
+  "categoria": "objetos",
+  "descricao": "Fósforo que não acende",
+  "loop": false,
+  "duracao_s": 3.69,
+  "fonte": "FilmCow: match lighting unsuccessful.wav",
+  "licenca": "FilmCow SFX (royalty-free, sem créditos obrigatórios)"
+ },
+ {
+  "ficheiro": "assets/audio/sfx/objetos/caixa_fosforos_01.ogg",
+  "categoria": "objetos",
+  "descricao": "Caixa de fósforos",
+  "loop": false,
+  "duracao_s": 0.83,
+  "fonte": "FilmCow: matchbox 1.wav",
+  "licenca": "FilmCow SFX (royalty-free, sem créditos obrigatórios)"
+ },
+ {
+  "ficheiro": "assets/audio/sfx/objetos/caixa_fosforos_02.ogg",
+  "categoria": "objetos",
+  "descricao": "Caixa de fósforos",
+  "loop": false,
+  "duracao_s": 0.7,
+  "fonte": "FilmCow: matchbox 2.wav",
+  "licenca": "FilmCow SFX (royalty-free, sem créditos obrigatórios)"
+ },
+ {
+  "ficheiro": "assets/audio/sfx/objetos/caixa_fosforos_03.ogg",
+  "categoria": "objetos",
+  "descricao": "Caixa de fósforos",
+  "loop": false,
+  "duracao_s": 0.87,
+  "fonte": "FilmCow: matchbox 3.wav",
+  "licenca": "FilmCow SFX (royalty-free, sem créditos obrigatórios)"
+ },
+ {
+  "ficheiro": "assets/audio/sfx/objetos/isqueiro_acender_01.ogg",
+  "categoria": "objetos",
+  "descricao": "Isqueiro: pedra, faísca e chama",
+  "loop": false,
+  "duracao_s": 1.66,
+  "fonte": "FilmCow (clique + gás) + faísca criada",
+  "licenca": "FilmCow SFX (royalty-free, sem créditos obrigatórios) + Criado para o jogo (sem direitos de terceiros)"
+ },
+ {
+  "ficheiro": "assets/audio/sfx/objetos/isqueiro_acender_02.ogg",
+  "categoria": "objetos",
+  "descricao": "Isqueiro: pedra, faísca e chama",
+  "loop": false,
+  "duracao_s": 1.67,
+  "fonte": "FilmCow (clique + gás) + faísca criada",
+  "licenca": "FilmCow SFX (royalty-free, sem créditos obrigatórios) + Criado para o jogo (sem direitos de terceiros)"
+ },
+ {
+  "ficheiro": "assets/audio/sfx/objetos/isqueiro_acender_03.ogg",
+  "categoria": "objetos",
+  "descricao": "Isqueiro: pedra, faísca e chama",
+  "loop": false,
+  "duracao_s": 1.55,
+  "fonte": "FilmCow (clique + gás) + faísca criada",
+  "licenca": "FilmCow SFX (royalty-free, sem créditos obrigatórios) + Criado para o jogo (sem direitos de terceiros)"
+ },
+ {
+  "ficheiro": "assets/audio/sfx/objetos/isqueiro_acender_04.ogg",
+  "categoria": "objetos",
+  "descricao": "Isqueiro: pedra, faísca e chama",
+  "loop": false,
+  "duracao_s": 1.75,
+  "fonte": "FilmCow (clique + gás) + faísca criada",
+  "licenca": "FilmCow SFX (royalty-free, sem créditos obrigatórios) + Criado para o jogo (sem direitos de terceiros)"
+ },
+ {
+  "ficheiro": "assets/audio/sfx/objetos/isqueiro_chama_loop.ogg",
+  "categoria": "objetos",
+  "descricao": "Chama do isqueiro acesa, em loop",
+  "loop": true,
+  "duracao_s": 5.5,
+  "fonte": "FilmCow: gas leak (filtrado)",
+  "licenca": "FilmCow SFX (royalty-free, sem créditos obrigatórios)"
+ },
+ {
+  "ficheiro": "assets/audio/sfx/objetos/telefone_tocar_01.ogg",
+  "categoria": "objetos",
+  "descricao": "Telefone antigo a tocar (bilheteira, V3)",
+  "loop": false,
+  "duracao_s": 3.04,
+  "fonte": "FilmCow: old phone ring 1.wav",
+  "licenca": "FilmCow SFX (royalty-free, sem créditos obrigatórios)"
+ },
+ {
+  "ficheiro": "assets/audio/sfx/objetos/telefone_tocar_02.ogg",
+  "categoria": "objetos",
+  "descricao": "Telefone antigo a tocar (bilheteira, V3)",
+  "loop": false,
+  "duracao_s": 2.88,
+  "fonte": "FilmCow: old phone ring 2.wav",
+  "licenca": "FilmCow SFX (royalty-free, sem créditos obrigatórios)"
+ },
+ {
+  "ficheiro": "assets/audio/sfx/objetos/telefone_atender_01.ogg",
+  "categoria": "objetos",
+  "descricao": "Levantar o auscultador",
+  "loop": false,
+  "duracao_s": 0.77,
+  "fonte": "FilmCow: landline phone pick up 1.wav",
+  "licenca": "FilmCow SFX (royalty-free, sem créditos obrigatórios)"
+ },
+ {
+  "ficheiro": "assets/audio/sfx/objetos/telefone_atender_02.ogg",
+  "categoria": "objetos",
+  "descricao": "Levantar o auscultador",
+  "loop": false,
+  "duracao_s": 0.32,
+  "fonte": "FilmCow: landline phone pick up 2.wav",
+  "licenca": "FilmCow SFX (royalty-free, sem créditos obrigatórios)"
+ },
+ {
+  "ficheiro": "assets/audio/sfx/objetos/telefone_pousar_01.ogg",
+  "categoria": "objetos",
+  "descricao": "Pousar o auscultador",
+  "loop": false,
+  "duracao_s": 0.35,
+  "fonte": "FilmCow: landline phone hang up 1.wav",
+  "licenca": "FilmCow SFX (royalty-free, sem créditos obrigatórios)"
+ },
+ {
+  "ficheiro": "assets/audio/sfx/objetos/telefone_pousar_02.ogg",
+  "categoria": "objetos",
+  "descricao": "Pousar o auscultador",
+  "loop": false,
+  "duracao_s": 0.44,
+  "fonte": "FilmCow: landline phone hang up 2.wav",
+  "licenca": "FilmCow SFX (royalty-free, sem créditos obrigatórios)"
+ },
+ {
+  "ficheiro": "assets/audio/sfx/objetos/jornal_01.ogg",
+  "categoria": "objetos",
+  "descricao": "Mexer num jornal",
+  "loop": false,
+  "duracao_s": 1.17,
+  "fonte": "FilmCow: paper handled 1.wav",
+  "licenca": "FilmCow SFX (royalty-free, sem créditos obrigatórios)"
+ },
+ {
+  "ficheiro": "assets/audio/sfx/objetos/jornal_02.ogg",
+  "categoria": "objetos",
+  "descricao": "Mexer num jornal",
+  "loop": false,
+  "duracao_s": 1.19,
+  "fonte": "FilmCow: paper handled 10.wav",
+  "licenca": "FilmCow SFX (royalty-free, sem créditos obrigatórios)"
+ },
+ {
+  "ficheiro": "assets/audio/sfx/objetos/jornal_03.ogg",
+  "categoria": "objetos",
+  "descricao": "Mexer num jornal",
+  "loop": false,
+  "duracao_s": 1.29,
+  "fonte": "FilmCow: paper handled 2.wav",
+  "licenca": "FilmCow SFX (royalty-free, sem créditos obrigatórios)"
+ },
+ {
+  "ficheiro": "assets/audio/sfx/objetos/jornal_04.ogg",
+  "categoria": "objetos",
+  "descricao": "Mexer num jornal",
+  "loop": false,
+  "duracao_s": 1.45,
+  "fonte": "FilmCow: paper handled 3.wav",
+  "licenca": "FilmCow SFX (royalty-free, sem créditos obrigatórios)"
+ },
+ {
+  "ficheiro": "assets/audio/sfx/objetos/jornal_amarrotar_01.ogg",
+  "categoria": "objetos",
+  "descricao": "Jornal a amarrotar",
+  "loop": false,
+  "duracao_s": 1.16,
+  "fonte": "FilmCow: paper crunchy 1.wav",
+  "licenca": "FilmCow SFX (royalty-free, sem créditos obrigatórios)"
+ },
+ {
+  "ficheiro": "assets/audio/sfx/objetos/jornal_amarrotar_02.ogg",
+  "categoria": "objetos",
+  "descricao": "Jornal a amarrotar",
+  "loop": false,
+  "duracao_s": 0.71,
+  "fonte": "FilmCow: paper crunchy 2.wav",
+  "licenca": "FilmCow SFX (royalty-free, sem créditos obrigatórios)"
+ },
+ {
+  "ficheiro": "assets/audio/sfx/objetos/jornal_amarrotar_03.ogg",
+  "categoria": "objetos",
+  "descricao": "Jornal a amarrotar",
+  "loop": false,
+  "duracao_s": 0.97,
+  "fonte": "FilmCow: paper crunchy 3.wav",
+  "licenca": "FilmCow SFX (royalty-free, sem créditos obrigatórios)"
+ },
+ {
+  "ficheiro": "assets/audio/sfx/objetos/papel_apanhar_01.ogg",
+  "categoria": "objetos",
+  "descricao": "Apanhar papel/bilhete/página",
+  "loop": false,
+  "duracao_s": 0.82,
+  "fonte": "FilmCow: paper picked up 1.wav",
+  "licenca": "FilmCow SFX (royalty-free, sem créditos obrigatórios)"
+ },
+ {
+  "ficheiro": "assets/audio/sfx/objetos/papel_apanhar_02.ogg",
+  "categoria": "objetos",
+  "descricao": "Apanhar papel/bilhete/página",
+  "loop": false,
+  "duracao_s": 1.46,
+  "fonte": "FilmCow: paper picked up 10.wav",
+  "licenca": "FilmCow SFX (royalty-free, sem créditos obrigatórios)"
+ },
+ {
+  "ficheiro": "assets/audio/sfx/objetos/papel_apanhar_03.ogg",
+  "categoria": "objetos",
+  "descricao": "Apanhar papel/bilhete/página",
+  "loop": false,
+  "duracao_s": 0.83,
+  "fonte": "FilmCow: paper picked up 11.wav",
+  "licenca": "FilmCow SFX (royalty-free, sem créditos obrigatórios)"
+ },
+ {
+  "ficheiro": "assets/audio/sfx/objetos/livro_de_servico_01.ogg",
+  "categoria": "objetos",
+  "descricao": "Livro de serviço a abrir e folhear",
+  "loop": false,
+  "duracao_s": 2.62,
+  "fonte": "FilmCow: book handled 1.wav",
+  "licenca": "FilmCow SFX (royalty-free, sem créditos obrigatórios)"
+ },
+ {
+  "ficheiro": "assets/audio/sfx/objetos/livro_de_servico_02.ogg",
+  "categoria": "objetos",
+  "descricao": "Livro de serviço a abrir e folhear",
+  "loop": false,
+  "duracao_s": 1.84,
+  "fonte": "FilmCow: book handled 10.wav",
+  "licenca": "FilmCow SFX (royalty-free, sem créditos obrigatórios)"
+ },
+ {
+  "ficheiro": "assets/audio/sfx/objetos/livro_de_servico_03.ogg",
+  "categoria": "objetos",
+  "descricao": "Livro de serviço a abrir e folhear",
+  "loop": false,
+  "duracao_s": 2.09,
+  "fonte": "FilmCow: book handled 11.wav",
+  "licenca": "FilmCow SFX (royalty-free, sem créditos obrigatórios)"
+ },
+ {
+  "ficheiro": "assets/audio/sfx/objetos/alavanca_grande_01.ogg",
+  "categoria": "objetos",
+  "descricao": "Alavanca de emergência / quadro de alavancas",
+  "loop": false,
+  "duracao_s": 0.6,
+  "fonte": "FilmCow: lever big 1.wav",
+  "licenca": "FilmCow SFX (royalty-free, sem créditos obrigatórios)"
+ },
+ {
+  "ficheiro": "assets/audio/sfx/objetos/alavanca_grande_02.ogg",
+  "categoria": "objetos",
+  "descricao": "Alavanca de emergência / quadro de alavancas",
+  "loop": false,
+  "duracao_s": 0.3,
+  "fonte": "FilmCow: lever big 2.wav",
+  "licenca": "FilmCow SFX (royalty-free, sem créditos obrigatórios)"
+ },
+ {
+  "ficheiro": "assets/audio/sfx/objetos/alavanca_grande_03.ogg",
+  "categoria": "objetos",
+  "descricao": "Alavanca de emergência / quadro de alavancas",
+  "loop": false,
+  "duracao_s": 0.39,
+  "fonte": "FilmCow: lever big 3.wav",
+  "licenca": "FilmCow SFX (royalty-free, sem créditos obrigatórios)"
+ },
+ {
+  "ficheiro": "assets/audio/sfx/objetos/alavanca_01.ogg",
+  "categoria": "objetos",
+  "descricao": "Manípulo / alavanca pequena",
+  "loop": false,
+  "duracao_s": 1.01,
+  "fonte": "FilmCow: lever 1.wav",
+  "licenca": "FilmCow SFX (royalty-free, sem créditos obrigatórios)"
+ },
+ {
+  "ficheiro": "assets/audio/sfx/objetos/alavanca_02.ogg",
+  "categoria": "objetos",
+  "descricao": "Manípulo / alavanca pequena",
+  "loop": false,
+  "duracao_s": 0.81,
+  "fonte": "FilmCow: lever 2.wav",
+  "licenca": "FilmCow SFX (royalty-free, sem créditos obrigatórios)"
+ },
+ {
+  "ficheiro": "assets/audio/sfx/objetos/alavanca_03.ogg",
+  "categoria": "objetos",
+  "descricao": "Manípulo / alavanca pequena",
+  "loop": false,
+  "duracao_s": 0.33,
+  "fonte": "FilmCow: lever 3.wav",
+  "licenca": "FilmCow SFX (royalty-free, sem créditos obrigatórios)"
+ },
+ {
+  "ficheiro": "assets/audio/sfx/objetos/trinco_metal_01.ogg",
+  "categoria": "objetos",
+  "descricao": "Cadeado, trinco de metal",
+  "loop": false,
+  "duracao_s": 0.63,
+  "fonte": "FilmCow: metal latch 1.wav",
+  "licenca": "FilmCow SFX (royalty-free, sem créditos obrigatórios)"
+ },
+ {
+  "ficheiro": "assets/audio/sfx/objetos/trinco_metal_02.ogg",
+  "categoria": "objetos",
+  "descricao": "Cadeado, trinco de metal",
+  "loop": false,
+  "duracao_s": 0.43,
+  "fonte": "FilmCow: metal latch 2.wav",
+  "licenca": "FilmCow SFX (royalty-free, sem créditos obrigatórios)"
+ },
+ {
+  "ficheiro": "assets/audio/sfx/objetos/trinco_metal_03.ogg",
+  "categoria": "objetos",
+  "descricao": "Cadeado, trinco de metal",
+  "loop": false,
+  "duracao_s": 0.29,
+  "fonte": "FilmCow: metal latch 3.wav",
+  "licenca": "FilmCow SFX (royalty-free, sem créditos obrigatórios)"
+ },
+ {
+  "ficheiro": "assets/audio/sfx/objetos/escotilha_metal_01.ogg",
+  "categoria": "objetos",
+  "descricao": "Porta metálica da cabine",
+  "loop": false,
+  "duracao_s": 1.28,
+  "fonte": "FilmCow: metal hatch 1.wav",
+  "licenca": "FilmCow SFX (royalty-free, sem créditos obrigatórios)"
+ },
+ {
+  "ficheiro": "assets/audio/sfx/objetos/escotilha_metal_02.ogg",
+  "categoria": "objetos",
+  "descricao": "Porta metálica da cabine",
+  "loop": false,
+  "duracao_s": 2.65,
+  "fonte": "FilmCow: metal hatch 2.wav",
+  "licenca": "FilmCow SFX (royalty-free, sem créditos obrigatórios)"
+ },
+ {
+  "ficheiro": "assets/audio/sfx/objetos/caixa_metal_abrir_01.ogg",
+  "categoria": "objetos",
+  "descricao": "Cofre a abrir / caixa de metal",
+  "loop": false,
+  "duracao_s": 1.1,
+  "fonte": "FilmCow: metal case opened 1.wav",
+  "licenca": "FilmCow SFX (royalty-free, sem créditos obrigatórios)"
+ },
+ {
+  "ficheiro": "assets/audio/sfx/objetos/caixa_metal_abrir_02.ogg",
+  "categoria": "objetos",
+  "descricao": "Cofre a abrir / caixa de metal",
+  "loop": false,
+  "duracao_s": 1.13,
+  "fonte": "FilmCow: metal case opened 2.wav",
+  "licenca": "FilmCow SFX (royalty-free, sem créditos obrigatórios)"
+ },
+ {
+  "ficheiro": "assets/audio/sfx/objetos/cofre_rodar_01.ogg",
+  "categoria": "objetos",
+  "descricao": "Roda do cofre a girar (cliques)",
+  "loop": false,
+  "duracao_s": 2.82,
+  "fonte": "FilmCow: knob clicky turn 1.wav",
+  "licenca": "FilmCow SFX (royalty-free, sem créditos obrigatórios)"
+ },
+ {
+  "ficheiro": "assets/audio/sfx/objetos/cofre_rodar_02.ogg",
+  "categoria": "objetos",
+  "descricao": "Roda do cofre a girar (cliques)",
+  "loop": false,
+  "duracao_s": 1.36,
+  "fonte": "FilmCow: knob clicky turn 10.wav",
+  "licenca": "FilmCow SFX (royalty-free, sem créditos obrigatórios)"
+ },
+ {
+  "ficheiro": "assets/audio/sfx/objetos/cofre_rodar_03.ogg",
+  "categoria": "objetos",
+  "descricao": "Roda do cofre a girar (cliques)",
+  "loop": false,
+  "duracao_s": 2.09,
+  "fonte": "FilmCow: knob clicky turn 11.wav",
+  "licenca": "FilmCow SFX (royalty-free, sem créditos obrigatórios)"
+ },
+ {
+  "ficheiro": "assets/audio/sfx/objetos/cofre_rodar_04.ogg",
+  "categoria": "objetos",
+  "descricao": "Roda do cofre a girar (cliques)",
+  "loop": false,
+  "duracao_s": 1.35,
+  "fonte": "FilmCow: knob clicky turn 12.wav",
+  "licenca": "FilmCow SFX (royalty-free, sem créditos obrigatórios)"
+ },
+ {
+  "ficheiro": "assets/audio/sfx/objetos/porta_abrir_01.ogg",
+  "categoria": "objetos",
+  "descricao": "Porta de madeira a abrir (bilheteira, WC)",
+  "loop": false,
+  "duracao_s": 0.87,
+  "fonte": "FilmCow: door open 1.wav",
+  "licenca": "FilmCow SFX (royalty-free, sem créditos obrigatórios)"
+ },
+ {
+  "ficheiro": "assets/audio/sfx/objetos/porta_abrir_02.ogg",
+  "categoria": "objetos",
+  "descricao": "Porta de madeira a abrir (bilheteira, WC)",
+  "loop": false,
+  "duracao_s": 0.84,
+  "fonte": "FilmCow: door open 10.wav",
+  "licenca": "FilmCow SFX (royalty-free, sem créditos obrigatórios)"
+ },
+ {
+  "ficheiro": "assets/audio/sfx/objetos/porta_abrir_03.ogg",
+  "categoria": "objetos",
+  "descricao": "Porta de madeira a abrir (bilheteira, WC)",
+  "loop": false,
+  "duracao_s": 0.94,
+  "fonte": "FilmCow: door open 11.wav",
+  "licenca": "FilmCow SFX (royalty-free, sem créditos obrigatórios)"
+ },
+ {
+  "ficheiro": "assets/audio/sfx/objetos/porta_abrir_04.ogg",
+  "categoria": "objetos",
+  "descricao": "Porta de madeira a abrir (bilheteira, WC)",
+  "loop": false,
+  "duracao_s": 0.52,
+  "fonte": "FilmCow: door open 12.wav",
+  "licenca": "FilmCow SFX (royalty-free, sem créditos obrigatórios)"
+ },
+ {
+  "ficheiro": "assets/audio/sfx/objetos/porta_fechar_01.ogg",
+  "categoria": "objetos",
+  "descricao": "Porta de madeira a fechar",
+  "loop": false,
+  "duracao_s": 1.06,
+  "fonte": "FilmCow: door close 1.wav",
+  "licenca": "FilmCow SFX (royalty-free, sem créditos obrigatórios)"
+ },
+ {
+  "ficheiro": "assets/audio/sfx/objetos/porta_fechar_02.ogg",
+  "categoria": "objetos",
+  "descricao": "Porta de madeira a fechar",
+  "loop": false,
+  "duracao_s": 1.1,
+  "fonte": "FilmCow: door close 10.wav",
+  "licenca": "FilmCow SFX (royalty-free, sem créditos obrigatórios)"
+ },
+ {
+  "ficheiro": "assets/audio/sfx/objetos/porta_fechar_03.ogg",
+  "categoria": "objetos",
+  "descricao": "Porta de madeira a fechar",
+  "loop": false,
+  "duracao_s": 0.92,
+  "fonte": "FilmCow: door close 11.wav",
+  "licenca": "FilmCow SFX (royalty-free, sem créditos obrigatórios)"
+ },
+ {
+  "ficheiro": "assets/audio/sfx/objetos/porta_fechar_04.ogg",
+  "categoria": "objetos",
+  "descricao": "Porta de madeira a fechar",
+  "loop": false,
+  "duracao_s": 0.8,
+  "fonte": "FilmCow: door close 12.wav",
+  "licenca": "FilmCow SFX (royalty-free, sem créditos obrigatórios)"
+ },
+ {
+  "ficheiro": "assets/audio/sfx/objetos/gaveta_abrir_01.ogg",
+  "categoria": "objetos",
+  "descricao": "Gaveta a abrir",
+  "loop": false,
+  "duracao_s": 0.97,
+  "fonte": "FilmCow: wood drawer opened 1.wav",
+  "licenca": "FilmCow SFX (royalty-free, sem créditos obrigatórios)"
+ },
+ {
+  "ficheiro": "assets/audio/sfx/objetos/gaveta_abrir_02.ogg",
+  "categoria": "objetos",
+  "descricao": "Gaveta a abrir",
+  "loop": false,
+  "duracao_s": 1.44,
+  "fonte": "FilmCow: wood drawer opened 2.wav",
+  "licenca": "FilmCow SFX (royalty-free, sem créditos obrigatórios)"
+ },
+ {
+  "ficheiro": "assets/audio/sfx/objetos/gaveta_fechar_01.ogg",
+  "categoria": "objetos",
+  "descricao": "Gaveta a fechar",
+  "loop": false,
+  "duracao_s": 1.05,
+  "fonte": "FilmCow: wood drawer closed 1.wav",
+  "licenca": "FilmCow SFX (royalty-free, sem créditos obrigatórios)"
+ },
+ {
+  "ficheiro": "assets/audio/sfx/objetos/gaveta_fechar_02.ogg",
+  "categoria": "objetos",
+  "descricao": "Gaveta a fechar",
+  "loop": false,
+  "duracao_s": 1.19,
+  "fonte": "FilmCow: wood drawer closed 2.wav",
+  "licenca": "FilmCow SFX (royalty-free, sem créditos obrigatórios)"
+ },
+ {
+  "ficheiro": "assets/audio/sfx/objetos/mala_cair_01.ogg",
+  "categoria": "objetos",
+  "descricao": "Mala a cair",
+  "loop": false,
+  "duracao_s": 1.02,
+  "fonte": "FilmCow: suitcase dropped to floor 1.wav",
+  "licenca": "FilmCow SFX (royalty-free, sem créditos obrigatórios)"
+ },
+ {
+  "ficheiro": "assets/audio/sfx/objetos/mala_cair_02.ogg",
+  "categoria": "objetos",
+  "descricao": "Mala a cair",
+  "loop": false,
+  "duracao_s": 0.81,
+  "fonte": "FilmCow: suitcase dropped to floor 2.wav",
+  "licenca": "FilmCow SFX (royalty-free, sem créditos obrigatórios)"
+ },
+ {
+  "ficheiro": "assets/audio/sfx/objetos/mala_abrir_01.ogg",
+  "categoria": "objetos",
+  "descricao": "Mala a abrir",
+  "loop": false,
+  "duracao_s": 1.18,
+  "fonte": "FilmCow: suitcase opened 1.wav",
+  "licenca": "FilmCow SFX (royalty-free, sem créditos obrigatórios)"
+ },
+ {
+  "ficheiro": "assets/audio/sfx/objetos/mala_abrir_02.ogg",
+  "categoria": "objetos",
+  "descricao": "Mala a abrir",
+  "loop": false,
+  "duracao_s": 0.97,
+  "fonte": "FilmCow: suitcase opened 2.wav",
+  "licenca": "FilmCow SFX (royalty-free, sem créditos obrigatórios)"
+ },
+ {
+  "ficheiro": "assets/audio/sfx/objetos/corrente_01.ogg",
+  "categoria": "objetos",
+  "descricao": "Corrente de metal",
+  "loop": false,
+  "duracao_s": 1.36,
+  "fonte": "FilmCow: chain 1.wav",
+  "licenca": "FilmCow SFX (royalty-free, sem créditos obrigatórios)"
+ },
+ {
+  "ficheiro": "assets/audio/sfx/objetos/corrente_02.ogg",
+  "categoria": "objetos",
+  "descricao": "Corrente de metal",
+  "loop": false,
+  "duracao_s": 3.1,
+  "fonte": "FilmCow: chain 10.wav",
+  "licenca": "FilmCow SFX (royalty-free, sem créditos obrigatórios)"
+ },
+ {
+  "ficheiro": "assets/audio/sfx/objetos/tv_ligar_01.ogg",
+  "categoria": "objetos",
+  "descricao": "TV de tubo a ligar (telejornal)",
+  "loop": false,
+  "duracao_s": 2.04,
+  "fonte": "FilmCow: tube tv turn on 1.wav",
+  "licenca": "FilmCow SFX (royalty-free, sem créditos obrigatórios)"
+ },
+ {
+  "ficheiro": "assets/audio/sfx/objetos/tv_ligar_02.ogg",
+  "categoria": "objetos",
+  "descricao": "TV de tubo a ligar (telejornal)",
+  "loop": false,
+  "duracao_s": 1.86,
+  "fonte": "FilmCow: tube tv turn on 2.wav",
+  "licenca": "FilmCow SFX (royalty-free, sem créditos obrigatórios)"
+ },
+ {
+  "ficheiro": "assets/audio/sfx/objetos/tv_desligar_01.ogg",
+  "categoria": "objetos",
+  "descricao": "TV de tubo a desligar",
+  "loop": false,
+  "duracao_s": 0.77,
+  "fonte": "FilmCow: tube tv turn off 1.wav",
+  "licenca": "FilmCow SFX (royalty-free, sem créditos obrigatórios)"
+ },
+ {
+  "ficheiro": "assets/audio/sfx/objetos/tv_desligar_02.ogg",
+  "categoria": "objetos",
+  "descricao": "TV de tubo a desligar",
+  "loop": false,
+  "duracao_s": 0.69,
+  "fonte": "FilmCow: tube tv turn off 2.wav",
+  "licenca": "FilmCow SFX (royalty-free, sem créditos obrigatórios)"
+ },
+ {
+  "ficheiro": "assets/audio/sfx/objetos/chaves_01.ogg",
+  "categoria": "objetos",
+  "descricao": "Chaves a tilintar",
+  "loop": false,
+  "duracao_s": 0.8,
+  "fonte": "FilmCow: silverware (filtrado)",
+  "licenca": "FilmCow SFX (royalty-free, sem créditos obrigatórios)"
+ },
+ {
+  "ficheiro": "assets/audio/sfx/objetos/chaves_02.ogg",
+  "categoria": "objetos",
+  "descricao": "Chaves a tilintar",
+  "loop": false,
+  "duracao_s": 0.8,
+  "fonte": "FilmCow: silverware (filtrado)",
+  "licenca": "FilmCow SFX (royalty-free, sem créditos obrigatórios)"
+ },
+ {
+  "ficheiro": "assets/audio/sfx/objetos/chaves_03.ogg",
+  "categoria": "objetos",
+  "descricao": "Chaves a tilintar",
+  "loop": false,
+  "duracao_s": 0.8,
+  "fonte": "FilmCow: silverware (filtrado)",
+  "licenca": "FilmCow SFX (royalty-free, sem créditos obrigatórios)"
+ },
+ {
+  "ficheiro": "assets/audio/sfx/objetos/giz_risco_01.ogg",
+  "categoria": "objetos",
+  "descricao": "Giz a riscar o chão (sinal-saimão)",
+  "loop": false,
+  "duracao_s": 0.88,
+  "fonte": "FilmCow: arrastar (afinado e filtrado)",
+  "licenca": "FilmCow SFX (royalty-free, sem créditos obrigatórios)"
+ },
+ {
+  "ficheiro": "assets/audio/sfx/objetos/giz_risco_02.ogg",
+  "categoria": "objetos",
+  "descricao": "Giz a riscar o chão (sinal-saimão)",
+  "loop": false,
+  "duracao_s": 0.79,
+  "fonte": "FilmCow: arrastar (afinado e filtrado)",
+  "licenca": "FilmCow SFX (royalty-free, sem créditos obrigatórios)"
+ },
+ {
+  "ficheiro": "assets/audio/sfx/objetos/giz_risco_03.ogg",
+  "categoria": "objetos",
+  "descricao": "Giz a riscar o chão (sinal-saimão)",
+  "loop": false,
+  "duracao_s": 0.58,
+  "fonte": "FilmCow: arrastar (afinado e filtrado)",
+  "licenca": "FilmCow SFX (royalty-free, sem créditos obrigatórios)"
+ },
+ {
+  "ficheiro": "assets/audio/sfx/objetos/giz_risco_04.ogg",
+  "categoria": "objetos",
+  "descricao": "Giz a riscar o chão (sinal-saimão)",
+  "loop": false,
+  "duracao_s": 0.77,
+  "fonte": "FilmCow: arrastar (afinado e filtrado)",
+  "licenca": "FilmCow SFX (royalty-free, sem créditos obrigatórios)"
+ },
+ {
+  "ficheiro": "assets/audio/sfx/objetos/giz_risco_05.ogg",
+  "categoria": "objetos",
+  "descricao": "Giz a riscar o chão (sinal-saimão)",
+  "loop": false,
+  "duracao_s": 0.88,
+  "fonte": "FilmCow: arrastar (afinado e filtrado)",
+  "licenca": "FilmCow SFX (royalty-free, sem créditos obrigatórios)"
+ },
+ {
+  "ficheiro": "assets/audio/sfx/objetos/radio_estatica_loop.ogg",
+  "categoria": "objetos",
+  "descricao": "Rádio da cabine: estática, estalidos e assobio de sintonia, em loop",
+  "loop": true,
+  "duracao_s": 29.0,
+  "fonte": "Criado",
+  "licenca": "Criado para o jogo (sem direitos de terceiros)"
+ },
+ {
+  "ficheiro": "assets/audio/sfx/objetos/intercomunicador_aviso.ogg",
+  "categoria": "objetos",
+  "descricao": "Gongo de aviso do intercomunicador (antes de cada frase)",
+  "loop": false,
+  "duracao_s": 1.8,
+  "fonte": "Criado",
+  "licenca": "Criado para o jogo (sem direitos de terceiros)"
+ },
+ {
+  "ficheiro": "assets/audio/sfx/corpo/respiracao_assustada_01.ogg",
+  "categoria": "corpo",
+  "descricao": "Respiração assustada do Nuno",
+  "loop": false,
+  "duracao_s": 5.0,
+  "fonte": "ESC-50/Freesound: Frightened Breathing.aiff — nickrave",
+  "licenca": "CC0 (domínio público)"
+ },
+ {
+  "ficheiro": "assets/audio/sfx/corpo/respiracao_assustada_02.ogg",
+  "categoria": "corpo",
+  "descricao": "Respiração assustada do Nuno",
+  "loop": false,
+  "duracao_s": 5.0,
+  "fonte": "ESC-50/Freesound: Frightened Breathing.aiff — nickrave",
+  "licenca": "CC0 (domínio público)"
+ },
+ {
+  "ficheiro": "assets/audio/sfx/corpo/respiracao_assustada_03.ogg",
+  "categoria": "corpo",
+  "descricao": "Respiração assustada do Nuno",
+  "loop": false,
+  "duracao_s": 5.0,
+  "fonte": "ESC-50/Freesound: Breathing_scared.wav — Adam_N",
+  "licenca": "CC0 (domínio público)"
+ },
+ {
+  "ficheiro": "assets/audio/sfx/corpo/respiracao_assustada_04.ogg",
+  "categoria": "corpo",
+  "descricao": "Respiração assustada do Nuno",
+  "loop": false,
+  "duracao_s": 5.0,
+  "fonte": "ESC-50/Freesound: Breathing_scared.wav — Adam_N",
+  "licenca": "CC0 (domínio público)"
+ },
+ {
+  "ficheiro": "assets/audio/sfx/corpo/susto_suster_respiracao_01.ogg",
+  "categoria": "corpo",
+  "descricao": "Suster a respiração / inspirar de susto",
+  "loop": false,
+  "duracao_s": 5.0,
+  "fonte": "ESC-50/Freesound: Contained Breath — xavimuse",
+  "licenca": "CC0 (domínio público)"
+ },
+ {
+  "ficheiro": "assets/audio/sfx/corpo/susto_suster_respiracao_02.ogg",
+  "categoria": "corpo",
+  "descricao": "Suster a respiração / inspirar de susto",
+  "loop": false,
+  "duracao_s": 5.0,
+  "fonte": "ESC-50/Freesound: Contained breathing — xavimuse",
+  "licenca": "CC0 (domínio público)"
+ },
+ {
+  "ficheiro": "assets/audio/sfx/corpo/respiracao_corrida_loop.ogg",
+  "categoria": "corpo",
+  "descricao": "Respiração ofegante a correr (abertura), em loop",
+  "loop": true,
+  "duracao_s": 4.6,
+  "fonte": "ESC-50/Freesound: 3_Breath sport.wav — mariiao2",
+  "licenca": "CC0 (domínio público)"
+ },
+ {
+  "ficheiro": "assets/audio/sfx/corpo/roupa_movimento_01.ogg",
+  "categoria": "objetos",
+  "descricao": "Movimento de roupa (gabardine)",
+  "loop": false,
+  "duracao_s": 1.57,
+  "fonte": "FilmCow: clothing movement 1.wav",
+  "licenca": "FilmCow SFX (royalty-free, sem créditos obrigatórios)"
+ },
+ {
+  "ficheiro": "assets/audio/sfx/corpo/roupa_movimento_02.ogg",
+  "categoria": "objetos",
+  "descricao": "Movimento de roupa (gabardine)",
+  "loop": false,
+  "duracao_s": 2.18,
+  "fonte": "FilmCow: clothing movement 10.wav",
+  "licenca": "FilmCow SFX (royalty-free, sem créditos obrigatórios)"
+ },
+ {
+  "ficheiro": "assets/audio/sfx/corpo/roupa_movimento_03.ogg",
+  "categoria": "objetos",
+  "descricao": "Movimento de roupa (gabardine)",
+  "loop": false,
+  "duracao_s": 2.52,
+  "fonte": "FilmCow: clothing movement 11.wav",
+  "licenca": "FilmCow SFX (royalty-free, sem créditos obrigatórios)"
+ },
+ {
+  "ficheiro": "assets/audio/sfx/gore/corpo_cair_01.ogg",
+  "categoria": "objetos",
+  "descricao": "Corpo a cair no chão",
+  "loop": false,
+  "duracao_s": 1.76,
+  "fonte": "FilmCow: body fall with lots of bass 1.wav",
+  "licenca": "FilmCow SFX (royalty-free, sem créditos obrigatórios)"
+ },
+ {
+  "ficheiro": "assets/audio/sfx/gore/corpo_cair_02.ogg",
+  "categoria": "objetos",
+  "descricao": "Corpo a cair no chão",
+  "loop": false,
+  "duracao_s": 2.6,
+  "fonte": "FilmCow: body fall with lots of bass 2.wav",
+  "licenca": "FilmCow SFX (royalty-free, sem créditos obrigatórios)"
+ },
+ {
+  "ficheiro": "assets/audio/sfx/gore/golpe_humido_01.ogg",
+  "categoria": "objetos",
+  "descricao": "Golpe húmido",
+  "loop": false,
+  "duracao_s": 2.78,
+  "fonte": "FilmCow: stabs wet.wav",
+  "licenca": "FilmCow SFX (royalty-free, sem créditos obrigatórios)"
+ },
+ {
+  "ficheiro": "assets/audio/sfx/gore/carne_e_sangue_01.ogg",
+  "categoria": "objetos",
+  "descricao": "Carne e sangue",
+  "loop": false,
+  "duracao_s": 11.67,
+  "fonte": "FilmCow: stabs and gore 1.wav",
+  "licenca": "FilmCow SFX (royalty-free, sem créditos obrigatórios)"
+ },
+ {
+  "ficheiro": "assets/audio/sfx/gore/carne_e_sangue_02.ogg",
+  "categoria": "objetos",
+  "descricao": "Carne e sangue",
+  "loop": false,
+  "duracao_s": 10.17,
+  "fonte": "FilmCow: stabs and gore 2.wav",
+  "licenca": "FilmCow SFX (royalty-free, sem créditos obrigatórios)"
+ },
+ {
+  "ficheiro": "assets/audio/sfx/gore/sangue_salpicos_01.ogg",
+  "categoria": "objetos",
+  "descricao": "Salpicos de sangue na parede",
+  "loop": false,
+  "duracao_s": 7.49,
+  "fonte": "FilmCow: fingers flicking blood.wav",
+  "licenca": "FilmCow SFX (royalty-free, sem créditos obrigatórios)"
+ },
+ {
+  "ficheiro": "assets/audio/sfx/sobrenatural/sussurros_almas_loop.ogg",
+  "categoria": "sobrenatural",
+  "descricao": "Sussurros das almas, em loop (volume sobe com a proximidade)",
+  "loop": true,
+  "duracao_s": 30.0,
+  "fonte": "Criado a partir de respirações (ESC-50) e sons de boca (FilmCow)",
+  "licenca": "CC0 (domínio público) + FilmCow SFX (royalty-free, sem créditos obrigatórios)"
+ },
+ {
+  "ficheiro": "assets/audio/sfx/sobrenatural/coracao_lento_loop.ogg",
+  "categoria": "sobrenatural",
+  "descricao": "Coração calmo (almas longe), em loop",
+  "loop": true,
+  "duracao_s": 7.74,
+  "fonte": "Criado",
+  "licenca": "Criado para o jogo (sem direitos de terceiros)"
+ },
+ {
+  "ficheiro": "assets/audio/sfx/sobrenatural/coracao_rapido_loop.ogg",
+  "categoria": "sobrenatural",
+  "descricao": "Coração acelerado (almas perto), em loop",
+  "loop": true,
+  "duracao_s": 8.14,
+  "fonte": "Criado",
+  "licenca": "Criado para o jogo (sem direitos de terceiros)"
+ },
+ {
+  "ficheiro": "assets/audio/sfx/sobrenatural/alma_aproxima.ogg",
+  "categoria": "sobrenatural",
+  "descricao": "Uma alma avança no escuro",
+  "loop": false,
+  "duracao_s": 4.0,
+  "fonte": "Criado (sussurros + grave)",
+  "licenca": "CC0 (domínio público) + Criado para o jogo (sem direitos de terceiros)"
+ },
+ {
+  "ficheiro": "assets/audio/sfx/sobrenatural/toque_da_alma_morte.ogg",
+  "categoria": "sobrenatural",
+  "descricao": "Uma alma toca-te: morte e reinício",
+  "loop": false,
+  "duracao_s": 2.6,
+  "fonte": "Criado a partir de FilmCow + ESC-50",
+  "licenca": "FilmCow SFX (royalty-free, sem créditos obrigatórios) + CC0 (domínio público)"
+ },
+ {
+  "ficheiro": "assets/audio/sfx/sobrenatural/impacto_imagem_choque.ogg",
+  "categoria": "sobrenatural",
+  "descricao": "Impacto grave para as imagens de choque (por baixo da música 'choque')",
+  "loop": false,
+  "duracao_s": 3.5,
+  "fonte": "Criado + FilmCow (metal)",
+  "licenca": "Criado para o jogo (sem direitos de terceiros) + FilmCow SFX (royalty-free, sem créditos obrigatórios)"
+ },
+ {
+  "ficheiro": "assets/audio/sfx/sobrenatural/susto_rosto_abilio.ogg",
+  "categoria": "sobrenatural",
+  "descricao": "O sem-abrigo vira-se (volta 4)",
+  "loop": false,
+  "duracao_s": 3.7,
+  "fonte": "Criado: metal arrastado ao contrário + inspirar de susto",
+  "licenca": "FilmCow SFX (royalty-free, sem créditos obrigatórios) + CC0 (domínio público)"
+ }
+]

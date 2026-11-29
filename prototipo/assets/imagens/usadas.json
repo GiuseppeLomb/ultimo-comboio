@@ -1,0 +1,86 @@
+{
+ "img_jornal_1983": [
+  "jornal_1",
+  "acidente_2"
+ ],
+ "img_banco_sinal_saimao": [
+  "banco_0"
+ ],
+ "img_grafito_signo": [
+  "parede_3"
+ ],
+ "img_grafito_cara": [
+  "parede_3"
+ ],
+ "img_relogio_2359": [
+  "relogio_1"
+ ],
+ "img_horario": [
+  "papel_3"
+ ],
+ "img_pagina_caixote": [
+  "caixote_0"
+ ],
+ "img_calendario_1983": [
+  "parede_5"
+ ],
+ "img_cofre": [
+  "cofre2_5"
+ ],
+ "img_livro_servico": [
+  "livro_0"
+ ],
+ "img_fotografia_abilio": [
+  "locomotiva_2"
+ ],
+ "img_cartao_maquinista": [
+  "papel_3"
+ ],
+ "img_telefone": [
+  "telefone_3"
+ ],
+ "img_tv_1": [
+  "tv_4",
+  "acidente_2"
+ ],
+ "img_tv_2": [
+  "tv_4",
+  "plataforma_6",
+  "fita_6"
+ ],
+ "img_tv_3": [
+  "tv_4"
+ ],
+ "img_jornal_lista": [
+  "jornal_1"
+ ],
+ "img_espelho_wc": [
+  "espelho_1"
+ ],
+ "img_mala": [
+  "mala_5"
+ ],
+ "img_mapa_linha": [
+  "placa_6"
+ ],
+ "img_lanterna": [
+  "lanterna_1",
+  "jornal_1"
+ ],
+ "img_rolo_destino": [
+  "placa_6"
+ ],
+ "img_tunel_portas": [
+  "tunel_0"
+ ],
+ "img_final_maquinista": [
+  "via_nevoeiro_3",
+  "lanterna_1"
+ ],
+ "img_final_fora": [
+  "tunel_5"
+ ],
+ "img_titulo": [
+  "titulo2_4"
+ ]
+}
