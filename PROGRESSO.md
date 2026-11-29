@@ -110,7 +110,11 @@ Depois de pôr imagens em `assets/imagens/<id>.png`: `node tools/listar-imagens.
 - **Finais ligados** (ecrãs completos na fase 5): 1 lanterna na mão ao terceiro apito ou fim da V6; 2 "Segura isto um segundo." com a lanterna e a Inês (V3+); 3 alavanca no túnel da V3, sair, desenhar o signo (círculo e estrela de 5 pontas, rato ou dedo, validação tolerante) e ficar dentro dele quando o comboio parte (com a Inês: "Saímos dois."); 4 Alvorada na V5/V6 com os 6 nomes, fotografia no suporte, lanterna no gancho, ALVORADA no rolo e apito: exatamente 4 fósforos (se faltar uma peça, "A luz apaga-se. Volta a acender-se na tua mão.").
 - **Testado no browser** (computador e retrato, consola sem erros): finais 2, 3 e 4 do princípio ao fim, morte no túnel, apagão com a Inês, bilhete, Morse, volta 6. 34 testes no `npm test` (lógica + sintaxe/imports).
 - A alma de teste da plataforma só aparece com "Alma para perto" no debug.
-- **Limitações**: imagens ainda em falta aparecem como marcador com o nome (`ret_abilio_sentado`, `ret_abilio_rosto`, `ret_ines`, `ret_ines_medo`, 5 retratos de almas, `img_ines_levada`, `img_final_troca`, `img_final_alvorada_1`); a pose sentada é feita à mão a partir dos ossos (aproximada); o final 1 por tempo e o 3 com a Inês só foram testados pela lógica; os finais ainda são uma imagem e texto (ecrã completo, créditos e música na fase 5).
+- **Limitações**: imagens ainda em falta aparecem como marcador com o nome (`ret_abilio_sentado`, `ret_abilio_rosto`, `ret_ines`, `ret_ines_medo`, 5 retratos de almas, `img_ines_levada`, `img_final_troca`, `img_final_alvorada_1`); a pose sentada é feita à mão a partir dos ossos (aproximada).
+
+## Pós-fase 4
+- Testados no browser os dois finais que só tinham teste de lógica: final 1 por tempo (lanterna na mão; apitos aos 20, 40 e 60 s reais; ao terceiro, "O Maquinista") e final 3 com a Inês (ela sai atrás do Nuno para o túnel, fica dentro do signo; aparece "Saímos dois. Às 23:59 ela ainda acorda a gritar.").
+- Uma caixa de texto de cada vez: um acontecimento (ex.: "Uma rapariga entra a correr, sem fôlego.") esconde a dica do tutorial, que volta quando ele acaba; a dica "Clica no chão para andar" sai assim que o jogador anda.
 
 ## Correção urgente (28/29-11)
 - O jogo publicado ficou em ecrã preto: quebras de linha reais dentro de strings em `src/data/texts.js` (finais 1–3). Corrigido num commit próprio e confirmado no site publicado (ecrã inicial e abertura, consola sem erros).

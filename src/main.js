@@ -231,7 +231,7 @@ async function boot() {
   if (DEBUG) {
     const { createDebug } = await import('./ui/debug.js');
     dbg = createDebug(game);
-    window.__uc = { game, player, pLocal, soul, lighter, toggleLighter, intro, A, music, overlay, CONFIG, meta, inventory, notebook, menu, story, tr, HL,
+    window.__uc = { game, player, pLocal, soul, lighter, toggleLighter, intro, A, music, overlay, CONFIG, meta, inventory, notebook, menu, story, tr, HL, hud,
       openId: (id) => { const c = clickables.find((q) => q.o.id === id); return c && openObject(c.o); },
       useId: (item, id) => { const c = clickables.find((q) => q.o.id === id); return c && useOn(item, c.o); } };
   }
@@ -774,7 +774,7 @@ async function boot() {
       const tu = game.tutorial;
       if (tu) {
         if (tu.wait > 0) { tu.wait -= dt; if (tu.wait <= 0) { tu.step++; tu.tip = hud.tip(tips[tu.step]); } }
-        else if (tu.step === 0 && Math.hypot(player.x - tu.from.x, player.z - tu.from.z) > 2.5) tutorialDone(0);
+        else if (tu.step === 0 && (player.moving || pLocal.moving)) tutorialDone(0); // anda: a dica sai logo
       }
       // estrada: não há caminho para trás
       if (player.z < STATION.roadEndZ) {

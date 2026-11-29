@@ -62,6 +62,7 @@ html, body {
   font-size: calc(23px * var(--ts)); line-height: 1.2; opacity: 0; transition: opacity .4s; pointer-events: none;
 }
 #tip.on { opacity: 1; pointer-events: auto; }
+#tip.on.held { opacity: 0; pointer-events: none; } /* um acontecimento no ecrã: a dica espera */
 #tip p { margin: 0; min-height: 1.2em; }
 .tw-rest { visibility: hidden; }
 #btnLighter {

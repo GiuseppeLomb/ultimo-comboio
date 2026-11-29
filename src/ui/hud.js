@@ -26,9 +26,11 @@ export function createHud(TXT, touch) {
     if (e.code === 'Escape' && els.help.classList.contains('on')) { e.preventDefault(); setHelp(false); }
   });
 
+  // Uma caixa de cada vez: um acontecimento esconde a dica do tutorial, que volta quando ele acaba.
   function next() {
     const n = queue.shift();
-    if (!n) return;
+    if (!n) { els.tip.classList.remove('held'); return; }
+    els.tip.classList.add('held');
     els.msg.classList.add('on');
     if (tw) tw.cancel();
     tw = typewriter(els.msg, n.t, 40);
@@ -49,7 +51,7 @@ export function createHud(TXT, touch) {
         msgTimer -= dt;
         if (msgTimer <= 0.5) els.msg.classList.remove('on');
         if (msgTimer <= 0) next();
-      }
+      } else if (!els.msg.classList.contains('on')) els.tip.classList.remove('held');
       els.clock.innerHTML = s.clock.replace(':', `<i class="${Math.floor(s.t * 1) % 2 ? 'off' : ''}">:</i>`);
       els.loop.textContent = `${TXT.loop} ${s.loop}`;
       if (s.matches !== lastMatches) {
@@ -64,6 +66,7 @@ export function createHud(TXT, touch) {
     },
     // Dica do tutorial (não bloqueia). Devolve controlo para a fechar.
     tip(text) {
+      els.tip.classList.toggle('held', els.msg.classList.contains('on'));
       els.tip.classList.add('on');
       const p = els.tip.querySelector('p');
       const t = typewriter(p, text, 40);
