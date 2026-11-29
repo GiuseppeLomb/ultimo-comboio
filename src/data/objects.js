@@ -6,19 +6,19 @@
 // v: { volta: {...} } variantes por volta (a última ≤ volta). lit: { ... } variante quando há luz perto (isqueiro, lanterna).
 export const OBJECTS = [
   {
-    id: 'abilio', img: 'ret_abilio_jornais', hit: [-2.05, 0.6, -3.55, 2.0, 0.8, 0.9], stand: [-2.0, -2.65],
+    id: 'custodio', img: 'ret_custodio_jornais', hit: [-2.05, 0.6, -3.55, 2.0, 0.8, 0.9], stand: [-2.0, -2.65],
     text: 'Dorme. Cheira a ferro. Na mão, uma chave triangular.',
     actions: [{ id: 'chave', label: 'Tirar-lhe a chave', cost: 1, give: 'chave_triangular', flag: 'roubou_chave', once: true, sound: 'objetos/chaves', done: 'A mão abre-se sem resistência. Está fria. Muito fria.' }],
     after: [{ flags: ['roubou_chave'], text: 'Dorme. Cheira a ferro. A mão ficou aberta.' }],
     v: {
-      2: { scene: 'abilio_sentado', img: 'ret_abilio_sentado', text: 'Sentado, de cabeça caída. Não respira. Não tem de respirar.', after: [] },
+      2: { scene: 'custodio_sentado', img: 'ret_custodio_sentado', text: 'Sentado, de cabeça caída. Não respira. Não tem de respirar.', after: [] },
       // V4–V6: de pé na beira da plataforma, de costas. Iluminado de perto e examinado, vira-se.
       4: {
-        scene: 'abilio_de_pe', img: null, hit: [-6.5, 0.9, 0.78, 0.7, 1.8, 0.6], stand: [-6.5, -0.45],
+        scene: 'custodio_de_pe', img: null, hit: [-6.5, 0.9, 0.78, 0.7, 1.8, 0.6], stand: [-6.5, -0.45],
         text: 'De pé na beira da plataforma, de costas. Não se mexe. Está escuro demais para lhe ver a cara.',
         after: [{ flags: ['tapou_cara'], text: 'De pé na beira da plataforma. O jornal tapa-lhe a cara. Parece mais pequeno.' }],
         lit: {
-          img: 'ret_abilio_rosto', shock: true, effect: 'rosto', facts: ['rosto_abilio'],
+          img: 'ret_custodio_rosto', shock: true, effect: 'rosto', facts: ['rosto_custodio'],
           text: 'Vira-se. Não tem rosto. Só pele lisa, esticada por cima dos ossos.',
           after: [{ flags: ['roubou_chave'], text: "Vira-se. Não tem rosto. E mesmo assim fala: 'Eu sei o que me tiraste.'" }, { flags: ['tapou_cara'], text: 'O jornal tapa-lhe a cara. Parece mais pequeno.' }],
         },
@@ -31,12 +31,12 @@ export const OBJECTS = [
   },
   {
     id: 'jornal', img: 'img_jornal_1983', hit: [-2.6, 0.05, -2.67, 0.6, 0.15, 0.5], stand: [-2.6, -2.1],
-    text: 'DESCARRILAMENTO NA ERMIDA: SEIS MORTOS.', facts: ['acidente_1983'],
-    more: '15 de novembro de 1983. O Regional 4413 saiu da Ermida às 23:59 com seis passageiros. Na Curva da Senhora saiu da linha a mais de 90 km/h, numa curva limitada a 40. Morreram Maria do Céu Lopes, 61 anos, costureira; Joaquim Ventura, 45, e a filha Rita, 17; o padre Armindo Sá, 70; Fernando Gil, 33, soldado de licença; Laura Pinto, 28, professora. O maquinista, Abílio Queirós, foi encontrado ileso na cabine, com a lanterna de serviço acesa na mão. Não soube explicar porque não travou.',
+    text: 'DESCARRILAMENTO EM SANTA LUZIA: SEIS MORTOS.', facts: ['acidente_1983'],
+    more: '15 de novembro de 1983. O Regional 4413 saiu de Santa Luzia às 23:59 com seis passageiros. Na Curva da Senhora saiu da linha a mais de 90 km/h, numa curva limitada a 40. Morreram Maria do Céu Lopes, 61 anos, costureira; Joaquim Ventura, 45, e a filha Rita, 17; o padre Armindo Sá, 70; Fernando Gil, 33, soldado de licença; Laura Pinto, 28, professora. O maquinista, Custódio Queirós, foi encontrado ileso na cabine, com a lanterna de serviço acesa na mão. Não soube explicar porque não travou.',
   },
   {
     id: 'banco', img: 'img_banco_sinal_saimao', hit: [-0.95, 0.72, -3.88, 0.42, 0.45, 0.2], stand: [-0.75, -2.95],
-    text: 'Uma estrela dentro de um círculo, riscada à faca. E duas letras: A.Q.', facts: ['sinal_saimao'],
+    text: 'Uma estrela dentro de um círculo, riscada à faca. E duas letras: C.Q.', facts: ['sinal_saimao'],
   },
   {
     id: 'grafito_signo', img: 'img_grafito_signo', hit: [-5.3, 1.16, -3.99, 1.7, 0.45, 0.16], stand: [-5.3, -3.2],
@@ -103,16 +103,16 @@ export const OBJECTS = [
   {
     id: 'tv', img: 'img_tv_1', hit: [6.62, 1.0, -7.9, 0.55, 0.5, 0.5], stand: [7.3, -6.85], facts: ['acidente_1983'],
     text: 'Descarrilamento na Curva da Senhora. Seis mortos. O maquinista sobreviveu.',
-    more: 'A composição saiu da linha numa curva limitada a 40 km/h. O maquinista, Abílio Queirós, 41 anos, não soube explicar porque não travou. A companhia ferroviária abriu um inquérito. O apeadeiro da Ermida vai ser encerrado.',
+    more: 'A composição saiu da linha numa curva limitada a 40 km/h. O maquinista, Custódio Queirós, 41 anos, não soube explicar porque não travou. A companhia ferroviária abriu um inquérito. O apeadeiro de Santa Luzia vai ser encerrado.',
     v: {
       3: {
         img: 'img_tv_2', facts: ['morto_1997'],
-        text: 'Encontrado morto no apeadeiro da Ermida um homem sem identificação.',
+        text: 'Encontrado morto no apeadeiro de Santa Luzia um homem sem identificação.',
         more: '3 de março de 1997. O corpo estava num banco da plataforma, coberto de jornais. O rosto estava irreconhecível. O apeadeiro está fechado desde 1983. Moradores dizem ouvir um comboio todas as noites às 23:59, numa linha onde não passa nenhum depois das dez.',
       },
       5: {
         img: 'img_tv_3', facts: ['nuno_desaparecido'],
-        text: 'Estática. Depois: Procura-se Nuno Ferreira, 24 anos. Visto pela última vez a correr na estrada da Ermida.',
+        text: 'Estática. Depois: Procura-se Nuno Ferreira, 24 anos. Visto pela última vez a correr na estrada de Santa Luzia.',
         more: '29 de novembro de 1998. Os pais pedem a quem o tenha visto que contacte as autoridades. Levava um casaco cinzento e um isqueiro prateado.',
       },
     },

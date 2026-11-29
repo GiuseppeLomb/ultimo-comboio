@@ -141,7 +141,7 @@ test('fim da V6 dá o final O Maquinista', () => {
 
 test('fósforos: sem fósforos não há ações fortes; examinar é grátis', () => {
   const r = newRun();
-  const ab = OBJECTS.find((o) => o.id === 'abilio');
+  const ab = OBJECTS.find((o) => o.id === 'custodio');
   assert.equal(viewObject(ab, r).actions.length, 1);
   r.matches = 0;
   assert.equal(doAction(ab, 'chave', r).reason, 'sem_fosforos');
@@ -193,6 +193,12 @@ test('caderno: frase vista a cinzento ganha sentido com o facto; gravação ida 
   assert.ok(m2.phrases.signo.meaning);
   assert.ok(m2.clues.banco);
   assert.equal(deserialize('lixo').v, 1);
+  // gravação da v1.0 com os nomes antigos: chaves e textos passam aos novos
+  const velha = JSON.stringify({ v: 1, clues: { ['ab' + 'ilio']: { img: 'ret_ab' + 'ilio_rosto', text: 'O Ab' + 'ílio saiu da Er' + 'mida.' } }, facts: { ['rosto_ab' + 'ilio']: true } });
+  const m3 = deserialize(velha);
+  assert.ok(m3.facts.rosto_custodio && m3.clues.custodio);
+  assert.equal(m3.clues.custodio.img, 'ret_custodio_rosto');
+  assert.equal(m3.clues.custodio.text, 'O Custódio saiu de Santa Luzia.');
 });
 
 test('morte: nova tentativa repõe tudo menos o caderno', () => {
@@ -214,7 +220,7 @@ import { TRAIN_OBJECTS, TRAIN_USES } from '../src/data/train_objects.js';
 import { SOULS, soulView } from '../src/data/souls.js';
 import { newRun as nr } from '../src/logic/run.js';
 
-test('comboio: longe na espera, chega e pára na Ermida, abre as portas, parte e viaja', () => {
+test('comboio: longe na espera, chega e pára em Santa Luzia, abre as portas, parte e viaja', () => {
   const r = newRun();
   assert.equal(trainState(r, TRAIN).visibleAtStation, false);
   step(r, LOOP.wait + 1);
@@ -347,15 +353,15 @@ test('sinal-saimão: círculo com estrela lá dentro passa; só círculo, ou rab
   assert.ok(!checkSaimao([scrib]).ok);
 });
 
-test('Abílio na V4: de costas sem luz; com luz vira-se (choque) e o texto lembra a chave roubada', () => {
-  const ab = OBJS.find((o) => o.id === 'abilio');
+test('Custódio na V4: de costas sem luz; com luz vira-se (choque) e o texto lembra a chave roubada', () => {
+  const ab = OBJS.find((o) => o.id === 'custodio');
   const r = { ...nr(), loop: 4 };
   // sem a cena pronta, o texto continua o da V1 (bate certo com o que se vê)
-  assert.equal(viewO(ab, r, { lit: true }).img, 'ret_abilio_jornais');
-  const ready = new Set(['abilio_de_pe']);
+  assert.equal(viewO(ab, r, { lit: true }).img, 'ret_custodio_jornais');
+  const ready = new Set(['custodio_de_pe']);
   assert.equal(viewO(ab, r, { lit: false, ready }).shock, undefined);
   const v = viewO(ab, r, { lit: true, ready });
-  assert.ok(v.shock && v.img === 'ret_abilio_rosto');
+  assert.ok(v.shock && v.img === 'ret_custodio_rosto');
   r.flags.roubou_chave = true;
   assert.ok(viewO(ab, r, { lit: true, ready }).text.includes('Eu sei o que me tiraste'));
   assert.ok(!viewO(ab, r, { lit: true, ready }).actions.some((a) => a.id === 'tapar'));

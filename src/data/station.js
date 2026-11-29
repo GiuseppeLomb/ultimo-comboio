@@ -1,4 +1,4 @@
-// Apeadeiro da Ermida. Metros. Y para cima. Linha ao longo de X; câmara do lado +Z (lado da via).
+// Apeadeiro de Santa Luzia. Metros. Y para cima. Linha ao longo de X; câmara do lado +Z (lado da via).
 export const STATION = {
   nav: {
     bounds: [-34, -30, 18, 2],

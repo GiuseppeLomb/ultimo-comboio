@@ -105,7 +105,7 @@ Fiz três maquetes a partir do próprio jogo (mesma cena e mesma câmara, sem al
 3. Mixamo e semelhantes: excluídos (licença não aberta).
 
 **Recomendação: opção 1.**
-- Trocar Nuno, Inês, Abílio e almas por personagens base com o esqueleto da biblioteca.
+- Trocar Nuno, Inês, Custódio e almas por personagens base com o esqueleto da biblioteca.
 - Vestir cada um no Blender: gabardina e ganga do Nuno, casaco de ganga da Inês, farda do maquinista, roupas de 1983 das almas.
 - Converter as animações uma vez no Blender e guardar só as usadas, num `.glb` por personagem.
 - Validar com um teste que mede a posição das mãos e dos pés (o mesmo da auditoria).
@@ -136,7 +136,7 @@ Fiz três maquetes a partir do próprio jogo (mesma cena e mesma câmara, sem al
   - segurar a lanterna e tapar a cara;
   - ser levada (arrastada para o escuro, V5);
   - seguir o Nuno.
-- **Abílio:**
+- **Custódio:**
   - a dormir no banco (V1, com a mão de fora);
   - sentado com a cabeça caída (V2–V3);
   - de pé na beira da plataforma, a balançar (V4–V6);
@@ -186,7 +186,7 @@ Fiz três maquetes a partir do próprio jogo (mesma cena e mesma câmara, sem al
 |---|---|
 | Morte por uma alma | as almas cercam e agarram; jato de sangue do pescoço, salpicos na câmara, o corpo arrastado para o escuro deixa um rasto e uma poça a crescer |
 | Inês levada (V5) | puxada pelos tornozelos para debaixo dos bancos, unhas a riscar o chão (rasto), sangue nos bancos; fica o casaco numa poça |
-| Rosto do Abílio (V4) | vira-se: pele esticada sem rosto que rasga; sangue escuro a escorrer pela farda; jornais encharcados |
+| Rosto do Custódio (V4) | vira-se: pele esticada sem rosto que rasga; sangue escuro a escorrer pela farda; jornais encharcados |
 | Estação a apodrecer (V4) | água negra-avermelhada nas poças, manchas a escorrer das paredes, moscas, carcaças pequenas, letras do letreiro caídas e manchadas |
 | Acidente (V5) | carruagem inclinada, vidros partidos com sangue, metal dobrado a atravessar bancos, almas com ferimentos do descarrilamento, membros presos |
 | Túnel (V3) | marcas de mãos ensanguentadas nas paredes; as almas a rodear o signo com feridas abertas |

@@ -353,7 +353,7 @@
  {
   "ficheiro": "assets/audio/sfx/comboio/chegada_e_paragem.ogg",
   "categoria": "comboio",
-  "descricao": "O comboio chega à Ermida e pára, com travões e ar no fim",
+  "descricao": "O comboio chega a Santa Luzia e pára, com travões e ar no fim",
   "loop": false,
   "duracao_s": 7.0,
   "fonte": "ESC-50 (passagem + paragem) + FilmCow (ar)",
@@ -1557,7 +1557,7 @@
   "licenca": "Criado para o jogo (sem direitos de terceiros) + FilmCow SFX (royalty-free, sem créditos obrigatórios)"
  },
  {
-  "ficheiro": "assets/audio/sfx/sobrenatural/susto_rosto_abilio.ogg",
+  "ficheiro": "assets/audio/sfx/sobrenatural/susto_rosto_custodio.ogg",
   "categoria": "sobrenatural",
   "descricao": "O sem-abrigo vira-se (volta 4)",
   "loop": false,

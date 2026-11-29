@@ -14,7 +14,7 @@ feitos por script (`tools/montagens.mjs`) e passadas pelo filtro do jogo (`tools
 | img_final_fora | Silhouette person walking dark tunnel | desconhecido | https://www.rawpixel.com/image/3297830/free-photo-image-cc0-creative-commons | CC0 1.0 |
 | img_final_maquinista | Free railway image | desconhecido | https://www.rawpixel.com/image/5923063/free-railway-image-public-domain-cc0-photo | CC0 1.0 |
 | img_final_maquinista | Railway Lantern (ca.1938) Albert Geuppert | nationalgalleryofart | https://www.rawpixel.com/image/8232681/railway-lantern-ca1938-albert-geuppert | CC0 1.0 |
-| img_fotografia_abilio | ITM3580102 PB15 CLASS LOCOMOTIVE No 582 EAP LOCO DECORATED FOR ROYAL VISIT-PB15 Dept No.QSA0644 X2795 L10 | Queensland State Archives | https://www.flickr.com/photos/60455048@N02/51293294216 | CC0 1.0 |
+| img_fotografia_custodio | ITM3580102 PB15 CLASS LOCOMOTIVE No 582 EAP LOCO DECORATED FOR ROYAL VISIT-PB15 Dept No.QSA0644 X2795 L10 | Queensland State Archives | https://www.flickr.com/photos/60455048@N02/51293294216 | CC0 1.0 |
 | img_grafito_cara | Old plastered wall with paint spots | herr loeffler | https://www.flickr.com/photos/100818627@N02/29091718695 | Domínio público (PDM) |
 | img_grafito_signo | Old plastered wall with paint spots | herr loeffler | https://www.flickr.com/photos/100818627@N02/29091718695 | Domínio público (PDM) |
 | img_horario | Old paper texture computer wallpaper | Ake | https://www.rawpixel.com/image/6172202/photo-image-background-wallpaper-desktop | CC0 1.0 |
@@ -44,12 +44,12 @@ Geradas pelo Giuseppe no Higgsfield e aprovadas; URLs em `referencias.json`.
 - `ref_sem_abrigo_banco`: gerada no Higgsfield, GPT Image 2.6.
 - `ref_cabine_vazia`: gerada no Higgsfield, GPT Image 2.6.
 - `ref_alma_jornal`: gerada no Higgsfield, GPT Image 2.6.
-- `face_abilio_novo`: gerada no Higgsfield, GPT Image 2.6; fonte para montagens (img_fotografia_abilio, img_cartao_maquinista); não aparece sozinha.
+- `face_custodio_novo`: gerada no Higgsfield, GPT Image 2.6; fonte para montagens (img_fotografia_custodio, img_cartao_maquinista); não aparece sozinha.
 - `face_nuno`: gerada no Higgsfield, GPT Image 2.6; fonte para montagens (img_tv_3); não aparece sozinha.
 - `vitimas_1983`: gerada no Higgsfield, GPT Image 2.6; fonte para montagens (img_jornal_lista, grelha 3x2); não aparece sozinha.
 - `img_morte`: gerada no Higgsfield, GPT Image 2.6; usada tal como está (substitui a montagem).
-- `ret_abilio_sentado`: gerada no Higgsfield; usada tal como está.
-- `ret_abilio_rosto`: gerada no Higgsfield (FLUX); passada pelo filtro do jogo (tools/filtro_imagens.mjs).
+- `ret_custodio_sentado`: gerada no Higgsfield; usada tal como está.
+- `ret_custodio_rosto`: gerada no Higgsfield (FLUX); passada pelo filtro do jogo (tools/filtro_imagens.mjs).
 - `ret_ines`: gerada no Higgsfield; usada tal como está.
 - `ret_ines_medo`: gerada no Higgsfield; usada tal como está.
 - `ret_alma_joaquim`: gerada no Higgsfield; usada tal como está.

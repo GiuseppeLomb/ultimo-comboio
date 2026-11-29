@@ -35,10 +35,16 @@ export function seePhrase(meta, id) {
 export function addEnding(meta, n) { if (!meta.endings.includes(n)) meta.endings.push(n); }
 
 export function serialize(meta) { return JSON.stringify(meta); }
+// gravações da v1.0 (protótipo): os nomes antigos do apeadeiro e do maquinista passam aos novos
+const RENAME = [[/\bna Ermida/g, 'em Santa Luzia'], [/\bda Ermida/g, 'de Santa Luzia'], [/à Ermida/g, 'a Santa Luzia'], [/\ba Ermida/g, 'Santa Luzia'],
+  [/NA ERMIDA/g, 'EM SANTA LUZIA'], [/DA ERMIDA/g, 'DE SANTA LUZIA'], [/Ermida/g, 'Santa Luzia'], [/ERMIDA/g, 'SANTA LUZIA'],
+  [/Abílio/g, 'Custódio'], [/abilio/g, 'custodio'], [/A\.Q\./g, 'C.Q.']];
+export function migrateNames(s) { return RENAME.reduce((t, [rx, to]) => t.replace(rx, to), String(s)); }
+
 export function deserialize(s) {
   const m = newMeta();
   try {
-    const o = JSON.parse(s);
+    const o = JSON.parse(migrateNames(s));
     if (o && o.v === 1) return { ...m, ...o, settings: { ...m.settings, ...(o.settings || {}) } };
   } catch (e) { /* gravação estragada: começa de novo */ }
   return m;

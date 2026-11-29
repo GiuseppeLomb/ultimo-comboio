@@ -2,7 +2,7 @@
 // z de lado (z < 0 = lado da plataforma), y = 0 ao nível da plataforma (o chão do comboio fica 0,12 acima).
 export const TRAIN = {
   width: 2.9, height: 3.3, floor: 0.12,
-  dockX: -30.6, // posição x (mundo) da traseira quando parado na Ermida (a cabine fica a nascente, fora da plataforma)
+  dockX: -30.6, // posição x (mundo) da traseira quando parado em Santa Luzia (a cabine fica a nascente, fora da plataforma)
   approach: 140, // distância percorrida a chegar / a partir
   travelX: 420, // zona de viagem (longe da estação, para lá do nevoeiro)
   speed: 17, // m/s em viagem (visual)

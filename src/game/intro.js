@@ -1,4 +1,4 @@
-// Abertura dentro do motor (~24 s, sem controlo): o Nuno corre pela estrada de terra até à Ermida.
+// Abertura dentro do motor (~24 s, sem controlo): o Nuno corre pela estrada de terra até Santa Luzia.
 // Planos: lateral baixo, de frente a recuar, grua por trás (o nevoeiro abre e aparecem as luzes), e passagem
 // suave para a câmara de jogo à entrada da plataforma.
 import * as THREE from 'three';

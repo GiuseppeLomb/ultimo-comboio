@@ -257,7 +257,7 @@ const M = {
     txt(g, 'O ECO DA SERRA', 800, 115, { size: 88, color: '#1a1712' });
     g.fillStyle = '#1a1712'; g.fillRect(280, 160, 1040, 4); g.fillRect(280, 205, 1040, 2);
     txt(g, '15 de novembro de 1983 · Ano XLI · N.º 9 412 · 5$00', 800, 184, { size: 24 });
-    txt(g, 'DESCARRILAMENTO NA ERMIDA:\nSEIS MORTOS', 800, 300, { size: 70, color: '#120f0b', lh: 1.1, shadow: 'rgba(0,0,0,0.25)' });
+    txt(g, 'DESCARRILAMENTO EM SANTA LUZIA:\nSEIS MORTOS', 800, 300, { size: 56, color: '#120f0b', lh: 1.1, shadow: 'rgba(0,0,0,0.25)' });
     meioTom(g, await foto('acidente'), 300, 400, 620, 400, 7);
     txt(g, 'O Regional 4413 fora da linha na Curva da Senhora.', 610, 828, { size: 20 });
     linhasTexto(g, 950, 410, 360, 420);
@@ -268,7 +268,7 @@ const M = {
     const cx = 760, cy = 420, r = 230;
     risco(g, circulo(cx, cy, r), { w: 4 });
     risco(g, estrela(cx, cy, r * 0.96), { w: 4 });
-    txt(g, 'A.Q.', 1150, 640, { font: 'Marker', size: 120, color: 'rgba(235,220,190,0.85)', rot: -0.08, shadow: 'rgba(20,12,5,0.7)' });
+    txt(g, 'C.Q.', 1150, 640, { font: 'Marker', size: 120, color: 'rgba(235,220,190,0.85)', rot: -0.08, shadow: 'rgba(20,12,5,0.7)' });
   },
   async img_grafito_signo(g) {
     cover(g, await foto('parede'), W, H, 0.3, 0.5);
@@ -318,7 +318,7 @@ const M = {
     txt(g, 'A luz vai à frente,\nnão na mão.', 830, 470, { font: 'Mao', size: 92, color: '#1b1a24', rot: 0.07, lh: 1.25 });
   },
   async img_poca_reflexo(g) {
-    // chão da plataforma (betão) com uma poça que reflete o candeeiro e o letreiro ERMIDA invertido
+    // chão da plataforma (betão) com uma poça que reflete o candeeiro e o letreiro SANTA LUZIA invertido
     cover(g, await foto('parede'), W, H, 0.5, 0.5, 1.4);
     g.fillStyle = 'rgba(20,24,22,0.45)'; g.fillRect(0, 0, W, H);
     g.fillStyle = 'rgba(0,0,0,0.25)'; for (let y = 120; y < H; y += 190) g.fillRect(0, y, W, 5); // juntas das lajes
@@ -332,7 +332,7 @@ const M = {
     r.fillStyle = '#060808'; r.fillRect(380, 330, 14, 220); r.fillRect(706, 330, 14, 220); // postes do letreiro
     r.save(); r.translate(550, 560); r.scale(1, -1);
     r.fillStyle = '#1c2e60'; r.fillRect(-200, 0, 400, 110); r.strokeStyle = '#d8d8d0'; r.lineWidth = 7; r.strokeRect(-196, 4, 392, 102);
-    txt(r, 'ERMIDA', 0, 56, { font: 'Elite', size: 74, color: '#e8e8e0' });
+    txt(r, 'SANTA LUZIA', 0, 56, { font: 'Elite', size: 74, color: '#e8e8e0' });
     r.restore();
     // forma da poça e ondulação suave
     const pc = createCanvas(W, H), p = pc.getContext('2d');
@@ -363,7 +363,7 @@ const M = {
     lado([[x1 + t, y0 - t], [x1, y0], [x1, y1], [x1 + t, y1 + t]], '#4a3826');
     const sombra = (fnDraw) => { g.save(); g.translate(10, 12); g.globalAlpha = 0.45; g.fillStyle = '#000'; fnDraw(true); g.restore(); fnDraw(false); };
     // bilhetes CP 4413
-    for (let i = 0; i < 4; i++) sombra((sh) => { g.save(); g.translate(520 + i * 150, 300 + (i % 2) * 60); g.rotate(-0.25 + i * 0.18); if (sh) g.fillRect(-100, -55, 200, 110); else { papel(g, -100, -55, 200, 110, { tone: [206, 196, 166], dirt: 0.2 }); txt(g, 'CP', -60, -22, { size: 30, color: '#6a2018' }); txt(g, 'REGIONAL 4413', 0, 10, { size: 22 }); txt(g, 'ERMIDA', 0, 36, { size: 20, color: '#333' }); } g.restore(); });
+    for (let i = 0; i < 4; i++) sombra((sh) => { g.save(); g.translate(520 + i * 150, 300 + (i % 2) * 60); g.rotate(-0.25 + i * 0.18); if (sh) g.fillRect(-100, -55, 200, 110); else { papel(g, -100, -55, 200, 110, { tone: [206, 196, 166], dirt: 0.2 }); txt(g, 'CP', -60, -22, { size: 30, color: '#6a2018' }); txt(g, 'REGIONAL 4413', 0, 10, { size: 22 }); txt(g, 'SANTA LUZIA', 0, 36, { size: 20, color: '#333' }); } g.restore(); });
     // giz
     sombra((sh) => { g.save(); g.translate(560, 620); g.rotate(0.2); g.fillStyle = sh ? '#000' : '#ecebe3'; g.beginPath(); g.roundRect(-160, -18, 320, 36, 14); g.fill(); if (!sh) { g.fillStyle = 'rgba(0,0,0,0.18)'; g.fillRect(-160, 6, 320, 10); } g.restore(); });
     // chave quadrada (latão)
@@ -406,14 +406,14 @@ const M = {
     g.strokeStyle = 'rgba(70,90,140,0.45)'; g.lineWidth = 2; for (let y = 160; y < 820; y += 46) { g.beginPath(); g.moveTo(870, y); g.lineTo(1440, y); g.stroke(); }
     txt(g, 'Perdoem-me.\nNão aguento mais\nconduzir.', 1150, 420, { font: 'Mao', size: 74, color: '#18161f', lh: 1.35 });
   },
-  async img_fotografia_abilio(g) {
+  async img_fotografia_custodio(g) {
     g.fillStyle = '#0c0b09'; g.fillRect(0, 0, W, H);
     papel(g, 330, 70, 940, 760, { tone: [230, 224, 206], rot: -0.04, dirt: 0.3 });
     g.save(); g.translate(800, 450); g.rotate(-0.04);
     const loco = await foto('locomotiva');
     g.save(); g.beginPath(); g.rect(-420, -330, 840, 600); g.clip();
     g.save(); g.translate(-420, -330); cover(g, loco, 840, 600, 0.5, 0.6); g.restore();
-    const ab = vinheta(await local('face_abilio_novo.png'), 0.5, 0.5, 0.46, 0.58);
+    const ab = vinheta(await local('face_custodio_novo.png'), 0.5, 0.5, 0.46, 0.58);
     const hh = 560, ww = hh * ab.width / ab.height;
     g.drawImage(ab, -ww / 2 + 40, 270 - hh, ww, hh);
     g.fillStyle = 'rgba(160,120,60,0.22)'; g.fillRect(-420, -330, 840, 600);
@@ -427,9 +427,9 @@ const M = {
     g.save(); g.translate(800, 470); g.rotate(0.02);
     g.fillStyle = '#26324a'; g.fillRect(-550, -300, 1100, 90);
     txt(g, 'CARTÃO DE IDENTIFICAÇÃO · PESSOAL DE TRACÇÃO', 0, -255, { size: 34, color: '#e8e4d8' });
-    g.save(); g.beginPath(); g.rect(-500, -170, 300, 380); g.clip(); g.save(); g.translate(-500, -170); cover(g, await local('face_abilio_novo.png'), 300, 380, 0.5, 0.25); g.restore(); g.restore();
+    g.save(); g.beginPath(); g.rect(-500, -170, 300, 380); g.clip(); g.save(); g.translate(-500, -170); cover(g, await local('face_custodio_novo.png'), 300, 380, 0.5, 0.25); g.restore(); g.restore();
     g.strokeStyle = 'rgba(30,26,20,0.8)'; g.lineWidth = 4; g.strokeRect(-500, -170, 300, 380);
-    txt(g, 'Abílio Queirós', 170, -90, { size: 62 });
+    txt(g, 'Custódio Queirós', 170, -90, { size: 62 });
     txt(g, 'Maquinista de 1.ª', 170, 10, { size: 50 });
     txt(g, 'Escala: Regional 4413', 170, 100, { size: 46 });
     g.fillStyle = 'rgba(255,255,255,0.12)'; g.fillRect(-550, -300, 1100, 120); // plástico
@@ -441,8 +441,8 @@ const M = {
     const tb = await fotoBorrada('telefone', 14); g.save(); g.globalAlpha = 0.4; g.translate(28, -14); cover(g, tb, W, H); g.restore();
     for (let i = 0; i < 400; i++) { g.fillStyle = `rgba(230,230,220,${rnd() * 0.25})`; g.fillRect(rnd() * W, rnd() * H, 2, 2); }
   },
-  async img_tv_1(g) { await tv(g, async (sg, w, h) => { cover(sg, await foto('acidente'), w, h); }, 'DESCARRILAMENTO NA ERMIDA'); },
-  async img_tv_2(g) { await tv(g, async (sg, w, h) => { cover(sg, await foto('plataforma'), w, h); const f = await foto('fita'); sg.globalAlpha = 0.85; sg.drawImage(f, 0, h * 0.55, w, h * 0.25); sg.globalAlpha = 1; }, 'HOMEM ENCONTRADO MORTO NA ERMIDA'); },
+  async img_tv_1(g) { await tv(g, async (sg, w, h) => { cover(sg, await foto('acidente'), w, h); }, 'DESCARRILAMENTO EM SANTA LUZIA'); },
+  async img_tv_2(g) { await tv(g, async (sg, w, h) => { cover(sg, await foto('plataforma'), w, h); const f = await foto('fita'); sg.globalAlpha = 0.85; sg.drawImage(f, 0, h * 0.55, w, h * 0.25); sg.globalAlpha = 1; }, 'HOMEM ENCONTRADO MORTO EM SANTA LUZIA'); },
   async img_tv_3(g) {
     await tv(g, async (sg, w, h) => {
       sg.fillStyle = '#222'; sg.fillRect(0, 0, w, h);
@@ -491,8 +491,8 @@ const M = {
     cover(g, await foto('placa'), W, H);
     g.fillStyle = 'rgba(0,0,0,0.25)'; g.fillRect(0, 0, W, H);
     g.fillStyle = 'rgba(30,40,50,0.85)'; g.fillRect(100, 330, 1400, 240);
-    g.strokeStyle = '#d8d6cc'; g.lineWidth = 8; g.beginPath(); g.moveTo(180, 470); g.lineTo(1420, 470); g.stroke();
-    [[180, 'ERMIDA'], [560, '▒▒▒▒▒▒▒▒'], [980, 'CURVA DA SENHORA'], [1420, 'VILA FRIA']].forEach(([x, n]) => { g.fillStyle = '#d8d6cc'; g.beginPath(); g.arc(x, 470, 18, 0, 7); g.fill(); txt(g, n, x, 400, { size: 40, color: '#e6e4da' }); });
+    g.strokeStyle = '#d8d6cc'; g.lineWidth = 8; g.beginPath(); g.moveTo(270, 470); g.lineTo(1420, 470); g.stroke();
+    [[270, 'SANTA LUZIA'], [560, '▒▒▒▒▒▒▒▒'], [980, 'CURVA DA SENHORA'], [1420, 'VILA FRIA']].forEach(([x, n]) => { g.fillStyle = '#d8d6cc'; g.beginPath(); g.arc(x, 470, 18, 0, 7); g.fill(); txt(g, n, x, 400, { size: 40, color: '#e6e4da' }); });
     g.strokeStyle = 'rgba(200,190,170,0.9)'; g.lineWidth = 3; for (let k = 0; k < 40; k++) { g.beginPath(); g.moveTo(450 + rnd() * 220, 380 + rnd() * 40); g.lineTo(450 + rnd() * 220, 380 + rnd() * 40); g.stroke(); } // nome raspado
   },
   async img_mapa_decalque(g) {
@@ -536,7 +536,7 @@ const M = {
     g.fillStyle = '#141616'; g.fillRect(x, y, w, h);
     // tela a rolar: destinos anteriores meio escondidos em cima e em baixo
     txt(g, 'VILA FRIA', 800, y + 22, { font: 'Elite', size: 120, color: 'rgba(235,235,228,0.9)' });
-    txt(g, 'ERMIDA', 800, y + h + 6, { font: 'Elite', size: 120, color: 'rgba(235,235,228,0.9)' });
+    txt(g, 'SANTA LUZIA', 800, y + h + 6, { font: 'Elite', size: 120, color: 'rgba(235,235,228,0.9)' });
     g.fillStyle = '#141616'; g.fillRect(x, y + 70, w, h - 120);
     g.fillStyle = 'rgba(0,0,0,0.5)'; g.fillRect(x, y + 68, w, 6); g.fillRect(x, y + h - 54, w, 6); // emendas da tela
     // as 8 casas em branco
@@ -597,7 +597,9 @@ async function tv(g, ecra, rotulo) {
   const gg = g;
   await ecra(cg, s.w, s.h);
   cg.fillStyle = 'rgba(0,0,0,0.6)'; cg.fillRect(0, s.h * 0.78, s.w, s.h * 0.16);
-  txt(cg, rotulo, s.w / 2, s.h * 0.86, { font: 'VT', size: Math.round(s.h * 0.09), color: '#f2f0e0' });
+  let z = Math.round(s.h * 0.09); cg.font = `${z}px VT`;
+  while (z > 8 && cg.measureText(rotulo).width > s.w * 0.92) { z -= 1; cg.font = `${z}px VT`; } // a legenda cabe sempre no ecrã
+  txt(cg, rotulo, s.w / 2, s.h * 0.86, { font: 'VT', size: z, color: '#f2f0e0' });
   linhasVarrimento(cg, 0, 0, s.w, s.h);
   const vg = cg.createRadialGradient(s.w / 2, s.h / 2, s.w * 0.2, s.w / 2, s.h / 2, s.w * 0.7);
   vg.addColorStop(0, 'rgba(255,255,255,0.08)'); vg.addColorStop(1, 'rgba(0,0,0,0.6)');

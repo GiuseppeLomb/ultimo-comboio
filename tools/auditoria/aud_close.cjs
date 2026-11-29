@@ -46,8 +46,8 @@ fs.mkdirSync(OUT, { recursive: true });
   // ---------- V1 estação ----------
   await ev(() => { const u = window.__uc; u.player.x = 4; u.player.z = -2; });
   let h = await pos(() => { const r = window.__uc.HL.a.root.position; return [r.x, r.y, r.z]; });
-  await cam([h[0] + 0.2, 1.4, h[2] + 1.8], [h[0], 0.5, h[2]]); await shot('01_v1_abilio_deitado');
-  await cam([h[0] - 2.2, 0.9, h[2] + 0.6], [h[0], 0.5, h[2]]); await shot('02_v1_abilio_lado');
+  await cam([h[0] + 0.2, 1.4, h[2] + 1.8], [h[0], 0.5, h[2]]); await shot('01_v1_custodio_deitado');
+  await cam([h[0] - 2.2, 0.9, h[2] + 0.6], [h[0], 0.5, h[2]]); await shot('02_v1_custodio_lado');
   await cam([-2.6, 1.2, -1.6], [-2.6, 0.0, -2.67]); await shot('03_v1_jornal_chao');
   await cam([5.6, 2.2, -4.9], [6.6, 0.9, -7.6]); await shot('04_bilheteira_tv_cofre');
   await cam([7.6, 1.9, -5.9], [8.4, 0.8, -4.6]); await shot('05_bilheteira_gaveta_telefone');
@@ -99,23 +99,23 @@ fs.mkdirSync(OUT, { recursive: true });
   await wait(9000);
   const is = await pos(() => { const r = window.__uc.story.ines; const v = window.__uc.story.ines.st; return [r.p.x, r.p.z, r.seated]; });
   await cam(L(is[0] + 1.2, 1.3, 0.3), L(is[0], 0.7, is[1])); await shot('26_v3_ines_sentada');
-  // ---------- V4: almas de pé, sangue; Abílio de pé ----------
+  // ---------- V4: almas de pé, sangue; Custódio de pé ----------
   await ev(() => { const u = window.__uc; u.game.debugLoop(4); u.pLocal.x = 12; });
   await wait(800);
   await cam(L(12, 1.5, 0.4), L(7, 0.9, 0)); await shot('27_v4_almas_de_pe_corredor');
   await cam(L(5.5, 3.2, 1.3), L(5.5, 0.4, -0.3)); await shot('28_v4_almas_de_cima');
   await ev(() => { const u = window.__uc; u.game.aboard = false; u.player.x = -6.5; u.player.z = -1.2; });
   await wait(800);
-  await cam([-6.5, 1.6, -1.6], [-6.5, 1.0, 0.78]); await shot('29_v4_abilio_costas');
-  await cam([-4.7, 1.3, 0.9], [-6.5, 1.0, 0.78]); await shot('30_v4_abilio_lado');
+  await cam([-6.5, 1.6, -1.6], [-6.5, 1.0, 0.78]); await shot('29_v4_custodio_costas');
+  await cam([-4.7, 1.3, 0.9], [-6.5, 1.0, 0.78]); await shot('30_v4_custodio_lado');
   await cam([-1, 4, 3], [-4, 0, -1]); await shot('31_v4_estacao_pocas');
-  await cam([-2.0, 2.4, 0.5], [-2.05, 0.6, -3.5]); await shot('32_v2v3_abilio_sentado');
-  // V2 Abílio sentado (frente)
+  await cam([-2.0, 2.4, 0.5], [-2.05, 0.6, -3.5]); await shot('32_v2v3_custodio_sentado');
+  // V2 Custódio sentado (frente)
   await ev(() => { const u = window.__uc; u.game.debugLoop(2); });
   await wait(600);
   h = await pos(() => { const r = window.__uc.HL.a.root.position; return [r.x, r.y, r.z]; });
-  await cam([h[0], 1.1, h[2] + 1.6], [h[0], 0.7, h[2]]); await shot('33_v2_abilio_sentado_frente');
-  await cam([h[0] - 1.6, 1.0, h[2] + 0.3], [h[0], 0.7, h[2]]); await shot('34_v2_abilio_sentado_lado');
+  await cam([h[0], 1.1, h[2] + 1.6], [h[0], 0.7, h[2]]); await shot('33_v2_custodio_sentado_frente');
+  await cam([h[0] - 1.6, 1.0, h[2] + 0.3], [h[0], 0.7, h[2]]); await shot('34_v2_custodio_sentado_lado');
   // ---------- V5: comboio inclinado, vidros partidos ----------
   await ev(() => { const u = window.__uc; u.game.debugLoop(5); u.game.aboard = true; u.pLocal.x = 12; u.game.debugSkip(45 + 5 + 20); });
   await wait(2500);

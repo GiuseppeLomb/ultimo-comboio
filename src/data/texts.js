@@ -22,7 +22,7 @@ export const TXT = {
   phase: 'Protótipo · versão 1.0',
   enter: 'Entrar',
   skip: 'Saltar',
-  intro: ['23:56.', 'Perdeste o último autocarro.', 'O último comboio sai da Ermida às 23:59.'],
+  intro: ['23:56.', 'Perdeste o último autocarro.', 'O último comboio sai de Santa Luzia às 23:59.'],
   gas: 'GÁS',
   loop: 'VOLTA',
   matches: 'Fósforos',
@@ -76,7 +76,7 @@ export const TXT = {
   // Cenas dos finais (pedido original §8 e GUIÃO §10): diapositivos de imagem + texto; o cartão "Final N de 4" vem a seguir.
   endingSlides: {
     1: [
-      { img: 'img_final_maquinista', text: ['Estás na cabine, com a lanterna na mão. Um jornal cola-se-te à cara.', 'Pelo vidro vês a Ermida e um rapaz a correr pela estrada para apanhar o último comboio.'] },
+      { img: 'img_final_maquinista', text: ['Estás na cabine, com a lanterna na mão. Um jornal cola-se-te à cara.', 'Pelo vidro vês Santa Luzia e um rapaz a correr pela estrada para apanhar o último comboio.'] },
       { text: ['Alguém tem de conduzir o último comboio.'] },
     ],
     2: [
@@ -85,22 +85,22 @@ export const TXT = {
     ],
     3: [
       { img: 'img_final_fora', text: ['As almas rodeiam o signo sem entrar. O comboio parte.', 'Andas pelo túnel até amanhecer.'] },
-      { img: 'img_final_fora', text: ["Um trabalhador da linha olha para ti: 'Ermida? Esse apeadeiro fechou em 1983.'", "'Todas as noites, às 23:59, ouço um apito.'"] },
+      { img: 'img_final_fora', text: ["Um trabalhador da linha olha para ti: 'Santa Luzia? Esse apeadeiro fechou em 1983.'", "'Todas as noites, às 23:59, ouço um apito.'"] },
     ],
     4: [
       { img: 'img_final_alvorada_1', white: true, text: ['O comboio entra numa luz branca.', 'As almas tiram os jornais da cara. Têm rosto.'] },
       { img: 'img_final_alvorada_1', white: true, pause: 0.4, text: ['Maria do Céu Lopes.', 'Joaquim Ventura.', 'Rita Ventura.', 'Armindo Sá.', 'Fernando Gil.', 'Laura Pinto.'] },
-      { img: 'img_final_alvorada_1', white: true, text: ['O Abílio surge ao teu lado, com rosto. Pega na lanterna.', "'Obrigado. Sai na próxima.'"] },
-      { img: 'img_final_alvorada_2', text: ['Amanhece na Ermida. O banco está vazio.', 'Chega um comboio normal. O maquinista acena-te.'] },
-      { text: ['Às 23:59, nenhum comboio voltou a parar na Ermida.'] },
+      { img: 'img_final_alvorada_1', white: true, text: ['O Custódio surge ao teu lado, com rosto. Pega na lanterna.', "'Obrigado. Sai na próxima.'"] },
+      { img: 'img_final_alvorada_2', text: ['Amanhece em Santa Luzia. O banco está vazio.', 'Chega um comboio normal. O maquinista acena-te.'] },
+      { text: ['Às 23:59, nenhum comboio voltou a parar em Santa Luzia.'] },
     ],
   },
   endingInes: 'Saímos dois. Às 23:59 ela ainda acorda a gritar.',
   endings: {
     1: { img: 'img_final_maquinista', text: 'Estás na cabine. Um jornal cola-se-te à cara. Pelo vidro vês um rapaz a correr pela estrada para apanhar o último comboio.\n\nAlguém tem de conduzir o último comboio.' },
     2: { img: 'img_final_troca', text: 'Ao terceiro apito o comboio pára em Vila Fria, de dia. Sais. Pelo vidro da cabine, a Inês segura a lanterna. O jornal cola-se-lhe à cara.\n\nAlguém tinha de conduzir.' },
-    3: { img: 'img_final_fora', text: "O comboio parte sem ti. Andas pelo túnel até amanhecer. Um trabalhador da linha olha para ti: 'Ermida? Esse apeadeiro fechou em 1983.'\n\n'Todas as noites, às 23:59, ouço um apito.'", ines: 'Saímos dois. Às 23:59 ela ainda acorda a gritar.' },
-    4: { img: 'img_final_alvorada_1', text: "As almas tiram os jornais da cara. Têm rosto. O Abílio também. 'Obrigado. Sai na próxima.'", img2: 'img_final_alvorada_2', text2: 'Às 23:59, nenhum comboio voltou a parar na Ermida.' },
+    3: { img: 'img_final_fora', text: "O comboio parte sem ti. Andas pelo túnel até amanhecer. Um trabalhador da linha olha para ti: 'Santa Luzia? Esse apeadeiro fechou em 1983.'\n\n'Todas as noites, às 23:59, ouço um apito.'", ines: 'Saímos dois. Às 23:59 ela ainda acorda a gritar.' },
+    4: { img: 'img_final_alvorada_1', text: "As almas tiram os jornais da cara. Têm rosto. O Custódio também. 'Obrigado. Sai na próxima.'", img2: 'img_final_alvorada_2', text2: 'Às 23:59, nenhum comboio voltou a parar em Santa Luzia.' },
   },
   endingOf: 'Final {n} de 4',
   helpBtn: 'Comandos',

@@ -4,7 +4,7 @@ Terror sobrenatural em loop, vista de cima, estilo PlayStation 1. Jogo de browse
 
 **Jogar:** https://giuseppelomb.github.io/ultimo-comboio/ (sem conta nem instalação; computador ou telemóvel)
 
-Novembro de 1998, quase meia-noite. Perdeste o último autocarro. O último comboio sai do Apeadeiro da Ermida às 23:59. Seis voltas, quatro finais.
+Novembro de 1998, quase meia-noite. Perdeste o último autocarro. O último comboio sai do Apeadeiro de Santa Luzia às 23:59. Seis voltas, quatro finais.
 
 ## Controlo
 - **Andar:** clicar no chão, WASD ou setas (Shift corre). No telemóvel: tocar no chão ou arrastar no lado esquerdo.

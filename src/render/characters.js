@@ -1,4 +1,4 @@
-// Montagem das personagens a partir dos modelos CC0: Nuno, sem-abrigo (Abílio) e almas.
+// Montagem das personagens a partir dos modelos CC0: Nuno, sem-abrigo (Custódio) e almas.
 import * as THREE from 'three';
 import { Builder, T, V } from './builder.js';
 import { quadMesh } from './station.js';
@@ -46,9 +46,9 @@ export function makeSoul(lib, M, kind = 'business') {
   return a;
 }
 
-// Abílio deitado de costas no banco, coberto de jornais; um braço de fora, com a chave triangular.
+// Custódio deitado de costas no banco, coberto de jornais; um braço de fora, com a chave triangular.
 export function makeHomeless(lib, M, S) {
-  const a = new Actor(lib, 'business', PALETTES.abilio, 1.72);
+  const a = new Actor(lib, 'business', PALETTES.custodio, 1.72);
   a.pose('Death', 99);
   a.frozen = true;
   a.root.rotation.y = -Math.PI / 2; // cabeça para nascente, braços para a frente e para trás

@@ -200,8 +200,8 @@ export const PALETTES = {
     Skin: [0.96, 0.78, 0.66],
     Hair: [0.11, 0.085, 0.07], Eyebrows: [0.1, 0.08, 0.06], Eye: [0.05, 0.05, 0.05],
   },
-  abilio: {
-    _id: 'abilio',
+  custodio: {
+    _id: 'custodio',
     Suit: { color: [0.3, 0.27, 0.22] }, White: [0.6, 0.56, 0.46], Tie: [0.2, 0.16, 0.13], Black: [0.16, 0.14, 0.12],
     Skin: [0.78, 0.68, 0.6], Hair: [0.55, 0.54, 0.52], Eyebrows: [0.5, 0.5, 0.48], Eye: [0.05, 0.05, 0.05],
   },

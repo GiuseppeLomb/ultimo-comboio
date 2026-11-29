@@ -1,4 +1,4 @@
-// Apeadeiro da Ermida: geometria estática fundida por material + peças dinâmicas (candeeiros, relógio).
+// Apeadeiro de Santa Luzia: geometria estática fundida por material + peças dinâmicas (candeeiros, relógio).
 import * as THREE from 'three';
 import { Builder, T, V } from './builder.js';
 import { cloneMat } from './ps1.js';
@@ -230,10 +230,10 @@ export function buildStation(scene, M, S) {
   b.decal(M.paper, BI.x + 0.05, 0.75, BI.z, 0.2, 0.18, 0.6, { double: true });
   b.decal(M.newspaper, BI.x - 0.04, 0.77, BI.z + 0.05, 0.25, 0.2, 2.2, { double: true });
 
-  // ---------- letreiro ERMIDA ----------
+  // ---------- letreiro SANTA LUZIA ----------
   const SG = S.sign;
-  for (const x of [SG.x - 1.1, SG.x + 1.1]) b.cyl(M.metalDark, 0.05, 2.5, { m: T(x, 0, SG.z), seg: 5, tile: 1 });
-  b.box(M.metalDark, 2.5, 0.6, 0.05, { m: T(SG.x, 1.82, SG.z + 0.06), faceMat: { f: M.signErmida }, faceUv: { f: [0, 0, 1, 1] } });
+  for (const x of [SG.x - 1.35, SG.x + 1.35]) b.cyl(M.metalDark, 0.05, 2.5, { m: T(x, 0, SG.z), seg: 5, tile: 1 });
+  b.box(M.metalDark, 3.0, 0.6, 0.05, { m: T(SG.x, 1.82, SG.z + 0.06), faceMat: { f: M.signSantaLuzia }, faceUv: { f: [0, 0, 1, 1] } });
 
   // ---------- poça ----------
   const PD = S.puddle;
@@ -311,7 +311,7 @@ export function buildStation(scene, M, S) {
   {
     const sx = -18.6, sz = -65.6, ry = -2.2;
     b.cyl(M.metalDark, 0.04, 2.1, { m: T(sx, -0.02, sz), seg: 5 });
-    b.box(M.metalDark, 1.3, 0.62, 0.03, { m: T(sx, 1.45, sz, ry), faceMat: { f: M.roadSign }, faceUv: { f: [0, 0, 1, 1] } });
+    b.box(M.metalDark, 1.9, 0.62, 0.03, { m: T(sx + Math.sin(ry) * 0.06, 1.45, sz + Math.cos(ry) * 0.06, ry) /* à frente do poste */, faceMat: { f: M.roadSign }, faceUv: { f: [0, 0, 1, 1] } });
     b.box(M.wallLow, 0.2, 0.45, 0.14, { m: T(-17.3, -0.02, -68.2, 0.4), tile: 0.5 }); // marco da estrada
   }
   b.decal(M.puddle, -21.6, 0.01, -4.9, 1.2, 0.6, 0.7);

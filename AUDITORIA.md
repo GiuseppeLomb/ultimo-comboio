@@ -8,7 +8,7 @@ Só diagnóstico: nada foi corrigido no protótipo. Feita sobre a versão public
   - a estação na V1 e na V4: banco, bilheteira, estrada, fim da plataforma;
   - as carruagens 3, 2 e 1, o WC e a cabine, a bordo, na V2;
   - na V3, as almas e a Inês, a paragem no túnel e o túnel por fora;
-  - na V4, as almas de pé e o Abílio na beira da plataforma;
+  - na V4, as almas de pé e o Custódio na beira da plataforma;
   - na V5, a viagem e o apagão; na V6, a passagem entre carruagens e a cabine;
   - os 4 finais, primeiro diapositivo e cartão.
 - **Grandes planos com câmara livre** (`tools/auditoria/aud_close.cjs`, 38 planos): personagens, poses, interseções, objetos e exterior do comboio.
@@ -52,7 +52,7 @@ O que mais estraga a imagem:
 - **Produto:** animações feitas para cada esqueleto (Universal Animation Library da Quaternius) ou conversão de cada animação com `SkeletonUtils.retargetClip`, mais um teste que mede a posição das mãos.
 
 **A02 — Pose sentada feita à mão (alta)**
-- **Onde:** almas sentadas (V3, V5), Abílio no banco (V2–V3) e Inês sentada.
+- **Onde:** almas sentadas (V3, V5), Custódio no banco (V2–V3) e Inês sentada.
 - **Captura:** `a02_pose_sentada.jpg`
 - **O que se vê:** pernas dobradas a 90° de forma rígida; braços sem pose, caídos ou para trás (A01); mãos e pernas a atravessar o assento e o encosto; o padre de lado parece meio dentro do banco.
 - **Causa:** `src/render/characters.js:99` (`sitPose`): roda só coxas e canelas a partir de um fotograma do "Idle", repõe os pés (ossos IK presos à raiz) e assenta a anca a uma altura fixa de 0,52 m. Não há animação de sentar nem ajuste ao banco.
@@ -64,9 +64,9 @@ O que mais estraga a imagem:
 - **Causa:** `src/game/story.js:84` (`soulStand`) usa um fotograma fixo do "Walk" (a meio do passo, braços para trás). Na V6 as posições estão fixas a 0,55 m umas das outras (`story.js:97`), sem colisão entre almas.
 - **Produto:** pose de pé própria (zombie idle) com respiração; solavancos animados; espaçamento com colisão entre personagens.
 
-**A04 — Abílio deitado atravessa o banco; jornais suspensos no ar (média)**
+**A04 — Custódio deitado atravessa o banco; jornais suspensos no ar (média)**
 - **Onde:** banco da plataforma, V1.
-- **Captura:** `a04_abilio_deitado.jpg`
+- **Captura:** `a04_custodio_deitado.jpg`
 - **Causa:** `characters.js:50–52` (`makeHomeless`) usa o último fotograma do "Death" e coloca o corpo pela caixa envolvente. Os jornais têm posições e ângulos fixos, um deles na vertical.
 - **Produto:** pose de deitado (animação "dormir no banco" ou pose ajustada no Blender) e jornais pousados sobre o corpo.
 
@@ -87,9 +87,9 @@ O que mais estraga a imagem:
 - **Causa:** a mesma do A01 (modelo feminino com as animações do masculino).
 - **Produto:** a mesma do A01.
 
-**A08 — Abílio de pé com pernas afastadas e pose sem peso (baixa)**
+**A08 — Custódio de pé com pernas afastadas e pose sem peso (baixa)**
 - **Onde:** beira da plataforma (V4–V6) e banco (V2).
-- **Captura:** `a08_abilio_de_pe.jpg`
+- **Captura:** `a08_custodio_de_pe.jpg`
 - **Causa:** `story.js:153` usa `standPose(a, 0.15)`, um fotograma do "Idle"; no banco usa a pose à mão do A02.
 - **Produto:** pose de pé virado para a via (ombros caídos) e animação de virar-se para o choque do rosto.
 
@@ -174,9 +174,9 @@ Resultado completo em cada volta (triângulos visíveis dentro da caixa):
 | **vidro** (cabine) | 0 | 0 | 0 | 0 | 0 | 0 | nada |
 | radio | 4 | 32 | 4 | 4 | 4 | 32 | restos de caixa |
 | intercom | 9 | 9 | 9 | 9 | 9 | 9 | bagageiro e parede, sem intercomunicador |
-| jornal (1983) | 61 | 59 | 59 | 59 | 59 | 59 | V1: jornal no chão; V2+: chão vazio e a chave do Abílio |
+| jornal (1983) | 61 | 59 | 59 | 59 | 59 | 59 | V1: jornal no chão; V2+: chão vazio e a chave do Custódio |
 | calendario, espelho, janela, grafitos, rolo, apito | 5–14 | | | | | | decalques ou peças pequenas, mas existem |
-| restantes (banco, mala, mapa, gancho, suporte, cofre, TV, telefone, gaveta, caixote, lanterna, almas, Abílio) | ≥ 16 | | | | | | geometria visível |
+| restantes (banco, mala, mapa, gancho, suporte, cofre, TV, telefone, gaveta, caixote, lanterna, almas, Custódio) | ≥ 16 | | | | | | geometria visível |
 
 **C01 — "Vidro riscado" sem nada (média)**
 - **Causa:** o para-brisas (`train.js:154`) fica acima do corte de 1,05 m quando estás dentro e desaparece; o risco "Três apitos não são para ti." nunca foi desenhado (`train_objects.js:92`).
@@ -191,7 +191,7 @@ Resultado completo em cada volta (triângulos visíveis dentro da caixa):
 - **Produto:** rádio abaixo do corte ou fora dele.
 
 **C04 — "Jornal" de 1983 no chão vazio a partir da V2 (média)**
-- **Causa:** `story.js:151` e `156` escondem os jornais quando o Abílio se senta ou se levanta, mas o clicável (`objects.js:33`) continua ativo.
+- **Causa:** `story.js:151` e `156` escondem os jornais quando o Custódio se senta ou se levanta, mas o clicável (`objects.js:33`) continua ativo.
 - **Produto:** o jornal fica no chão em todas as voltas (ou o clicável acompanha-o).
 
 ## D. Fluidez, cortes e flashes

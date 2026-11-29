@@ -17,7 +17,7 @@ const scene = new THREE.Scene(); scene.background = new THREE.Color(0.2, 0.22, 0
 const cam = new THREE.PerspectiveCamera(35, 16 / 9, 0.1, 100);
 const lib = await loadActorLib(makeTextures(), '../assets/modelos/');
 const a = new Actor(lib, 'casual', PALETTES.nuno, 1.75); a.root.position.x = -1.2; scene.add(a.root);
-const b = new Actor(lib, 'business', PALETTES.abilio, 1.7); scene.add(b.root);
+const b = new Actor(lib, 'business', PALETTES.custodio, 1.7); scene.add(b.root);
 const c = new Actor(lib, 'woman', PALETTES.alma, 1.65); c.root.position.x = 1.2; scene.add(c.root);
 const pose = q.get('pose');
 if (pose) b.pose(pose, +q.get('t') || 99);

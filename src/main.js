@@ -470,7 +470,7 @@ async function boot() {
     if (game.aboard) pLocal.facing = Math.atan2(o.hit[0] - pLocal.x, o.hit[2] - pLocal.z);
     else player.facing = Math.atan2(o.hit[0] - player.x, o.hit[2] - player.z);
     if (game.useItem) { const it = game.useItem; setUse(null); return useOn(it, o); }
-    if (/jornal|abilio|caixote|horario|calendario/.test(o.id)) A.play('objetos/jornal', { pos: P, vol: 0.6 });
+    if (/jornal|custodio|caixote|horario|calendario/.test(o.id)) A.play('objetos/jornal', { pos: P, vol: 0.6 });
     if (o.id === 'gaveta') A.play('objetos/gaveta_abrir', { pos: P });
     if (o.id === 'tv') A.play('objetos/tv_ligar', { pos: P });
     const phone = o.id === 'telefone' && game.run.loop === 3 && !game.run.flags.telefone_atendido;

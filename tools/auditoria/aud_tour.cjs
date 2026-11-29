@@ -39,13 +39,13 @@ const ROOT = require('path').resolve(__dirname, '../..').split(require('path').s
   for (let i = 0; i < 15 && (await ev(() => window.__uc.game.state)) !== 'play'; i++) await wait(1000);
   await wait(1200); await shot('v1_inicio');
   await ev(() => { const k = document.querySelector('[data-k=soulsOff]'); k.checked = true; k.dispatchEvent(new Event('change', { bubbles: true })); });
-  await tp(-2.2, -2.4); await wait(1500); await shot('v1_banco_abilio');
+  await tp(-2.2, -2.4); await wait(1500); await shot('v1_banco_custodio');
   await tp(6.5, -6.3); await wait(1500); await shot('v1_bilheteira');
   await tp(-20, -6); await wait(1500); await shot('v1_estrada');
   await tp(13, -1); await wait(1500); await shot('v1_fim_plataforma');
   // V2
   await ev(() => { const u = window.__uc; u.game.debugLoop(2); u.game.debugSkip(33 + 7 + 3 - u.game.run.t); });
-  await tp(-2.2, -2.4); await wait(1500); await shot('v2_abilio_sentado');
+  await tp(-2.2, -2.4); await wait(1500); await shot('v2_custodio_sentado');
   await board(); await ev(() => { const u = window.__uc; u.pLocal.x = 8; u.pLocal.z = 0; }); await wait(1500); await shot('v2_carruagem3');
   await ev(() => { const u = window.__uc; u.pLocal.x = 34.4; u.pLocal.z = -0.6; }); await wait(1500); await shot('v2_wc');
   await ev(() => { const u = window.__uc; u.pLocal.x = 45; u.pLocal.z = 0; }); await wait(1500); await shot('v2_carruagem1');
@@ -61,7 +61,7 @@ const ROOT = require('path').resolve(__dirname, '../..').split(require('path').s
   await ev(() => { const u = window.__uc; u.pLocal.x = 8; u.pLocal.z = 0; }); await wait(1500); await shot('v4_almas_de_pe');
   await ev(() => { const u = window.__uc; u.pLocal.x = 20.0; u.pLocal.z = -0.9; }); await wait(300);
   await p.keyboard.down('KeyW'); await wait(900); await p.keyboard.up('KeyW'); await wait(800);
-  await tp(-6.5, -0.4); await wait(1500); await shot('v4_abilio_beira');
+  await tp(-6.5, -0.4); await wait(1500); await shot('v4_custodio_beira');
   await tp(-2, -2.2); await wait(1500); await shot('v4_estacao');
   await tp(6.5, -6.3); await wait(1500); await shot('v4_bilheteira');
   // V5 e V6 a bordo

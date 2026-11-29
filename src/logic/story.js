@@ -5,7 +5,7 @@ export const STORY = {
   whistles: [20, 40, 60], // apitos com a lanterna na mão (o terceiro decide o final)
   outage: { loop: 5, at: 50, len: 20 }, // V5: as luzes do comboio falham 20 s a meio da viagem
   inesDark: 6, // segundos às escuras (sem luz por perto) até as almas levarem a Inês
-  intercom: { 5: 'Próxima paragem: Ermida. Próxima paragem: Ermida.', 6: 'Próxima paragem: tu.' },
+  intercom: { 5: 'Próxima paragem: Santa Luzia. Próxima paragem: Santa Luzia.', 6: 'Próxima paragem: tu.' },
   phoneLoop: 3,
   morseLoop: 2,
 };

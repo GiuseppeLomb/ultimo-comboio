@@ -17,7 +17,7 @@ import { SOULS, soulView } from '../src/data/souls.js';
 import { PHRASES, ENDINGS } from '../src/data/notebook.js';
 import { TRAIN } from '../src/data/train.js';
 
-const ALL = new Set(['abilio_sentado', 'abilio_de_pe', 'relogio_para_tras', 'telefone_toca', 'estacao_apodrece', 'horario_alvorada']);
+const ALL = new Set(['custodio_sentado', 'custodio_de_pe', 'relogio_para_tras', 'telefone_toca', 'estacao_apodrece', 'horario_alvorada']);
 const S = (id) => OBJECTS.find((o) => o.id === id);
 const Tr = (id) => TRAIN_OBJECTS.find((o) => o.id === id);
 const INES_OBJ = { id: 'ines', actions: INES.actions };
@@ -48,7 +48,7 @@ const starStrokes = () => {
 };
 // chave triangular (V1) e cabine aberta (V2): passos comuns aos finais 1, 2 e 4
 function keyAndCab(r) {
-  act(S('abilio'), 'chave', r);
+  act(S('custodio'), 'chave', r);
   assert.ok(r.inv.includes('chave_triangular') && r.flags.roubou_chave);
   toLoop(r, 2);
   const u = useItemOn('chave_triangular', Tr('porta_cabine'), r, TRAIN_USES, ctxOf(r));
@@ -191,14 +191,14 @@ test('reinício: morrer repõe a tentativa (volta, fósforos, inventário, sinai
   assert.equal(fresh.endings.length, 0);
 });
 
-test('fósforos: 4 por volta; tapar a cara do Abílio dá 5 na volta seguinte; a mala dá +2 nessa volta', () => {
+test('fósforos: 4 por volta; tapar a cara do Custódio dá 5 na volta seguinte; a mala dá +2 nessa volta', () => {
   const r = newRun();
   act(S('gaveta'), 'giz', r);
   assert.equal(r.matches, 3);
   toLoop(r, 4);
   assert.equal(r.matches, 4);
   r.flags.viu_rosto = true;
-  act(S('abilio'), 'tapar', r, undefined, {}, { lit: true });
+  act(S('custodio'), 'tapar', r, undefined, {}, { lit: true });
   assert.equal(r.matches, 3);
   toLoop(r, 5);
   assert.equal(r.matches, 5, 'Alguém te agradece.');

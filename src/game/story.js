@@ -1,6 +1,6 @@
 // Fase 4: o que muda em cada volta, ligado ao jogo (GUIÃO §5–§10).
 // Almas e Inês no comboio, lanterna e apitos, saída para o túnel com o signo, telefone, Morse, intercomunicador,
-// e as mudanças de cenário por volta (Abílio, estação a apodrecer, comboio com sangue e vidros partidos).
+// e as mudanças de cenário por volta (Custódio, estação a apodrecer, comboio com sangue e vidros partidos).
 // A lógica pura está em src/logic/story.js; aqui só se desenha, toca e liga.
 import * as THREE from 'three';
 import { SOULS, soulView } from '../data/souls.js';
@@ -22,7 +22,7 @@ export function createStory(K) {
   const run = () => game.run;
   const gx = () => tr.group.position.x;
   // cenas já desenhadas: as variantes de texto com "scene" só valem quando estão aqui (ver run.variantFor)
-  const ready = new Set(['abilio_sentado', 'abilio_de_pe', 'relogio_para_tras', 'telefone_toca', 'estacao_apodrece', 'horario_alvorada']);
+  const ready = new Set(['custodio_sentado', 'custodio_de_pe', 'relogio_para_tras', 'telefone_toca', 'estacao_apodrece', 'horario_alvorada']);
 
   // ---------- troca de texturas por volta (copia o desenho para a mesma textura: serve a todos os materiais) ----------
   const orig = new Map();
@@ -140,7 +140,7 @@ export function createStory(K) {
   // ---------- volta: muda o cenário ----------
   function setLoop(l) {
     const f = run().flags;
-    // Abílio
+    // Custódio
     const HL = K.HL, a = HL.a;
     if (!HL.base) HL.base = { pos: a.root.position.clone(), rot: a.root.rotation.y };
     a.root.rotation.set(0, 0, 0);
@@ -162,7 +162,7 @@ export function createStory(K) {
     if (HL.face) HL.face.visible = !!f.tapou_cara;
     // estação e comboio
     puddles.visible = l >= 4;
-    swapTex(Tex.signErmida, l >= 4 ? Tex.signErmidaRot : null);
+    swapTex(Tex.signSantaLuzia, l >= 4 ? Tex.signSantaLuziaRot : null);
     swapTex(Tex.horario, l >= 5 ? Tex.horarioAlv : null);
     swapTex(Tex.trainSeat, l >= 4 ? Tex.trainSeatTorn : null);
     swapTex(Tex.trainGlass, l >= 5 ? Tex.trainGlassBroken : null);
@@ -446,7 +446,7 @@ export function createStory(K) {
         setTimeout(() => A.play('comboio/portas_abrir', { vol: 0.9 }), 700);
         return { text: res.text, img: 'img_tunel_portas' };
       case 'decalque':
-        K.record('mapa_decalque', { img: 'img_mapa_decalque', text: 'Ermida — ALVORADA — Curva da Senhora — Vila Fria', loop: r.loop }, ['alvorada']);
+        K.record('mapa_decalque', { img: 'img_mapa_decalque', text: 'Santa Luzia — ALVORADA — Curva da Senhora — Vila Fria', loop: r.loop }, ['alvorada']);
         A.play('objetos/giz_risco', { vol: 0.8 });
         return { text: res.text, img: 'img_mapa_decalque' };
       case 'saimao': {
@@ -459,7 +459,7 @@ export function createStory(K) {
         return { text: TXT.drawOk };
       }
       case 'rosto':
-        if (!f.viu_rosto) { A.play('sobrenatural/susto_rosto_abilio', { vary: false }); music.shock(); }
+        if (!f.viu_rosto) { A.play('sobrenatural/susto_rosto_custodio', { vary: false }); music.shock(); }
         f.viu_rosto = true;
         K.HL.a.root.rotation.y = Math.PI;
         return null;

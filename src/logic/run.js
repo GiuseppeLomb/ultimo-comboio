@@ -1,5 +1,5 @@
 // Uma tentativa (run): voltas, relógio, fósforos, inventário e estado do mundo. JS puro e determinístico.
-// Volta (GUIÃO §5): o comboio chega, espera 45 s de portas abertas, parte, viaja ~3 min e volta à Ermida.
+// Volta (GUIÃO §5): o comboio chega, espera 45 s de portas abertas, parte, viaja ~3 min e volta a Santa Luzia.
 // Na primeira volta o Nuno chega antes do comboio (espera inicial).
 export const LOOP = { wait: 35, arrive: 7, doors: 45, depart: 5, travel: 175, max: 6, matches: 4 };
 export const STAGES = ['espera', 'chegada', 'portas', 'partida', 'viagem'];

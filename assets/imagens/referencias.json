@@ -17,10 +17,10 @@
    "nota": "gerada no Higgsfield, GPT Image 2.6"
   },
   {
-   "nome": "face_abilio_novo.png",
+   "nome": "face_custodio_novo.png",
    "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3FepwBz9rNTYb5pSxSUT3pLdzGc/hf_20261128_183620_2fdcc843-b298-4af0-809e-faccd3affbf5.png",
    "nota": "gerada no Higgsfield, GPT Image 2.6",
-   "uso": "fonte para montagens (img_fotografia_abilio, img_cartao_maquinista); não aparece sozinha"
+   "uso": "fonte para montagens (img_fotografia_custodio, img_cartao_maquinista); não aparece sozinha"
   },
   {
    "nome": "face_nuno.png",
@@ -41,12 +41,12 @@
    "uso": "usada tal como está (substitui a montagem)"
   },
   {
-   "nome": "ret_abilio_sentado.png",
+   "nome": "ret_custodio_sentado.png",
    "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3FepwBz9rNTYb5pSxSUT3pLdzGc/hf_20261129_025833_9af018f9-5e44-4175-8661-6e9fa0da1bfc.png",
    "nota": "gerada no Higgsfield; usada tal como está"
   },
   {
-   "nome": "ret_abilio_rosto.png",
+   "nome": "ret_custodio_rosto.png",
    "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3FepwBz9rNTYb5pSxSUT3pLdzGc/hf_20261129_030139_25c22adc-1c9f-4a89-92f6-7c97d4ce0e4d.png",
    "nota": "gerada no Higgsfield (FLUX); passada pelo filtro do jogo (tools/filtro_imagens.mjs)"
   },

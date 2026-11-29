@@ -20,7 +20,7 @@ export const TRAIN_OBJECTS = [
   {
     id: 'intercom', hit: [19.0, 2.3, -1.3, 0.35, 0.3, 0.25], stand: [19.4, -0.2],
     text: 'Um altifalante redondo. Só chia.',
-    v: { 5: { text: "Uma voz sem respiração: 'Próxima paragem: Ermida. Próxima paragem: Ermida.'" }, 6: { text: "Uma voz sem respiração: 'Próxima paragem: tu.'" } },
+    v: { 5: { text: "Uma voz sem respiração: 'Próxima paragem: Santa Luzia. Próxima paragem: Santa Luzia.'" }, 6: { text: "Uma voz sem respiração: 'Próxima paragem: tu.'" } },
   },
   {
     id: 'espelho', img: 'img_espelho_wc', hit: [34.2, 1.45, -1.3, 0.6, 0.7, 0.2], stand: [34.3, -0.55],
@@ -41,8 +41,8 @@ export const TRAIN_OBJECTS = [
   },
   {
     id: 'mapa', img: 'img_mapa_linha', hit: [46.0, 1.45, -1.36, 1.9, 0.55, 0.15], stand: [46.0, -0.3],
-    text: 'Ermida — ▒▒▒▒▒▒▒▒ — Curva da Senhora — Vila Fria',
-    after: [{ flags: ['mapa_decalque'], text: 'Ermida — ALVORADA — Curva da Senhora — Vila Fria. O giz apanhou as letras raspadas.' }],
+    text: 'Santa Luzia — ▒▒▒▒▒▒▒▒ — Curva da Senhora — Vila Fria',
+    after: [{ flags: ['mapa_decalque'], text: 'Santa Luzia — ALVORADA — Curva da Senhora — Vila Fria. O giz apanhou as letras raspadas.' }],
   },
   {
     id: 'porta_cabine', hit: [55.0, 1.1, 0, 0.35, 2.0, 0.95], stand: [54.35, 0],
@@ -95,7 +95,7 @@ export const TRAIN_OBJECTS = [
   {
     id: 'suporte', hit: [NX - 1.1, 1.5, -1.3, 0.5, 0.45, 0.3], stand: [NX - 1.1, -0.4], needFlag: 'cabine_aberta',
     text: 'Um suporte para o horário. Vazio.', facts: ['suporte_horario'],
-    after: [{ flags: ['foto_suporte'], text: 'A fotografia do Abílio, presa no suporte do horário. Sorri para a linha.' }],
+    after: [{ flags: ['foto_suporte'], text: 'A fotografia do Custódio, presa no suporte do horário. Sorri para a linha.' }],
   },
   {
     // chão do túnel (só quando sais na paragem da V3)
@@ -112,7 +112,7 @@ export const TRAIN_USES = [
   { item: 'chave_quadrada', on: 'alavanca', cost: 1, when: 'tunelParado', notFlag: 'portas_tunel', flag: 'portas_tunel', effect: 'abrir_tunel', done: 'A alavanca desce até ao fim. As portas abrem-se para o escuro do túnel.' },
   { item: 'chave_quadrada', on: 'alavanca', otherwise: 'A chave roda, a alavanca desce. Nada. Não pára. Nunca pára.' },
   { item: 'giz', on: 'mapa', cost: 1, flag: 'mapa_decalque', notFlag: 'mapa_decalque', effect: 'decalque', done: 'Esfregas o giz por cima do papel. As letras raspadas aparecem: ALVORADA.' },
-  { item: 'fotografia', on: 'suporte', cost: 1, take: 'fotografia', flag: 'foto_suporte', done: 'Prendes a fotografia no suporte do horário. O Abílio sorri para a linha.' },
+  { item: 'fotografia', on: 'suporte', cost: 1, take: 'fotografia', flag: 'foto_suporte', done: 'Prendes a fotografia no suporte do horário. O Custódio sorri para a linha.' },
   { item: 'fotografia', on: 'gancho', otherwise: 'Não. A fotografia não vai lá fora.' },
   { item: 'giz', on: 'chao_tunel', cost: 1, notFlag: 'saimao', effect: 'saimao', done: '' },
 ];

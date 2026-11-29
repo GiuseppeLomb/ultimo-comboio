@@ -16,7 +16,7 @@ function allowed(a, o, run, ctx) {
 
 export function viewObject(obj, run, ctx = {}) {
   let o = variantFor(obj, run.loop, ctx.ready);
-  if (o.lit && ctx.lit) o = { ...o, ...o.lit }; // variante com luz (ex.: bilhetes das almas, cara do Abílio)
+  if (o.lit && ctx.lit) o = { ...o, ...o.lit }; // variante com luz (ex.: bilhetes das almas, cara do Custódio)
   let text = o.text;
   for (const af of o.after || []) if (af.flags.every((f) => run.flags[f])) text = af.text;
   const actions = (o.actions || []).filter((a) => allowed(a, o, run, ctx));

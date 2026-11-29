@@ -82,6 +82,12 @@ function text(g, s, x, y, size, col, align = 'center') {
   g.font = `${size}px ${FONT}`; g.textAlign = align; g.textBaseline = 'middle'; g.fillStyle = col;
   g.fillText(s, x, y);
 }
+// como text(), mas reduz o tamanho até a frase caber em maxW píxeis
+function fit(g, s, x, y, size, maxW, col, align = 'center') {
+  let z = size; g.font = `${z}px ${FONT}`;
+  while (z > 6 && g.measureText(s).width > maxW) { z -= 1; g.font = `${z}px ${FONT}`; }
+  text(g, s, x, y, z, col, align); return z;
+}
 function spray(g, R, lines, col, size, w, h) {
   const lh = h / (lines.length + 0.4);
   lines.forEach((s, i) => {
@@ -235,7 +241,7 @@ export function makeTextures() {
     const b = x < 3 || x > 124 || y < 3 || y > 28;
     const dirt = fbm(x, y, 128, 97, 3, 4) * 36;
     return b ? [50, 76, 150] : [210 - dirt, 208 - dirt, 196 - dirt];
-  }, (g) => { text(g, 'ERMIDA', 64, 17, 26, '#2c4a9a'); });
+  }, (g) => { fit(g, 'SANTA LUZIA', 64, 17, 26, 116, '#2c4a9a'); });
 
   T.roof = gen(64, 64, (x, y) => {
     const u = (x % 16) / 16, row = y % 16;
@@ -331,9 +337,9 @@ export function makeTextures() {
 
   T.posterB = gen(64, 64, (x, y) => { const n = fbm(x, y, 64, 182, 3, 4); return [150 + n * 50, 60 + n * 30, 40]; }, (g, w, h, R) => {
     text(g, 'ROMARIA', 32, 12, 16, '#e8c860');
-    text(g, 'SRA. DA ERMIDA', 32, 26, 10, '#f0e0b0');
+    fit(g, 'SANTA LUZIA', 32, 26, 10, 58, '#f0e0b0');
     g.fillStyle = '#e8c860'; g.fillRect(16, 34, 32, 1);
-    text(g, '15 AGOSTO', 32, 42, 10, '#f0e0b0');
+    fit(g, '13 DEZEMBRO', 32, 42, 10, 58, '#f0e0b0');
     text(g, 'BAILE · FOGO', 32, 52, 9, '#e8c860');
     torn(g, R, w, h, 5);
     g.globalCompositeOperation = 'destination-out'; g.fillRect(0, 0, 22, 18); g.globalCompositeOperation = 'source-over';
@@ -366,22 +372,33 @@ export function makeTextures() {
     g.beginPath();
     for (let i = 0; i <= 5; i++) { const a = -Math.PI / 2 + i * (Math.PI * 4) / 5; const x = 16 + Math.cos(a) * 10.5, y = 15 + Math.sin(a) * 10.5; i ? g.lineTo(x, y) : g.moveTo(x, y); }
     g.stroke();
-    text(g, 'A.Q.', 16, 29, 8, '#c8b898');
+    text(g, 'C.Q.', 16, 29, 8, '#c8b898');
   }, { alpha: true });
 
-  T.signErmida = gen(128, 32, (x, y) => {
-    const b = x < 2 || x > 125 || y < 2 || y > 29;
-    const rust = fbm(x, y, 128, 191, 4, 4) > 0.68 || (y > 22 && H(x, 0, 4) > 0.8);
+  T.signSantaLuzia = gen(160, 32, (x, y) => {
+    const b = x < 2 || x > 157 || y < 2 || y > 29;
+    const rust = fbm(x, y, 160, 191, 4, 4) > 0.68 || (y > 22 && H(x, 0, 4) > 0.8);
     if (rust) return [110, 64, 40];
     return b ? [200, 200, 196] : [26, 44, 96];
-  }, (g) => text(g, 'ERMIDA', 64, 16, 28, '#dcdcd4'));
-  // V4: letreiro a apodrecer, com letras caídas (ER  IDA)
-  T.signErmidaRot = gen(128, 32, (x, y) => {
-    const b = x < 2 || x > 125 || y < 2 || y > 29;
-    const rust = fbm(x, y, 128, 193, 4, 4) > 0.55 || (y > 18 && H(x, 0, 5) > 0.6);
+  }, (g) => fit(g, 'SANTA LUZIA', 80, 16, 28, 148, '#dcdcd4'));
+  // V4: letreiro a apodrecer, com letras caídas (SANT  LUZ A)
+  T.signSantaLuziaRot = gen(160, 32, (x, y) => {
+    const b = x < 2 || x > 157 || y < 2 || y > 29;
+    const rust = fbm(x, y, 160, 193, 4, 4) > 0.55 || (y > 18 && H(x, 0, 5) > 0.6);
     if (rust) return [104, 58, 36];
     return b ? [150, 140, 128] : [22, 36, 70];
-  }, (g) => { text(g, 'ER', 34, 16, 28, '#b8b4a6'); text(g, 'IDA', 84, 17, 28, '#b8b4a6'); g.fillStyle = 'rgba(70,40,26,0.9)'; g.fillRect(50, 6, 12, 20); });
+  }, (g) => {
+    const s = 'SANTA LUZIA', fall = [4, 9];
+    let z = 28; g.font = `${z}px ${FONT}`;
+    while (z > 6 && g.measureText(s).width > 148) { z -= 1; g.font = `${z}px ${FONT}`; }
+    let x = 80 - g.measureText(s).width / 2;
+    for (let i = 0; i < s.length; i++) {
+      const w = g.measureText(s[i]).width;
+      if (fall.includes(i)) { g.fillStyle = 'rgba(70,40,26,0.9)'; g.fillRect(x, 6, w, 20); }
+      else if (s[i] !== ' ') text(g, s[i], x, 16 + (i % 3 === 0 ? 1 : 0), z, '#b8b4a6', 'left');
+      x += w;
+    }
+  });
 
   T.clock = gen(32, 32, null, (g) => {
     g.fillStyle = '#20201e'; g.beginPath(); g.arc(16, 16, 15, 0, 7); g.fill();
@@ -481,15 +498,15 @@ export function makeTextures() {
   T.kmPost = gen(16, 32, (x, y) => { const v = 176 + fbm(x, y, 16, 301, 2, 2) * 40; return [v, v, v * 0.96]; }, (g) => {
     text(g, '48', 8, 10, 10, '#1a1a1a'); text(g, '3', 8, 20, 10, '#1a1a1a');
   });
-  T.roadSign = gen(64, 32, (x, y) => {
-    const b = x < 2 || x > 61 || y < 2 || y > 29;
-    const n = fbm(x, y, 64, 311, 3, 4);
+  T.roadSign = gen(96, 32, (x, y) => {
+    const b = x < 2 || x > 93 || y < 2 || y > 29;
+    const n = fbm(x, y, 96, 311, 3, 4);
     if (n > 0.7) return [120, 90, 60]; // ferrugem
     return b ? [30, 30, 30] : [196 - n * 30, 196 - n * 30, 188 - n * 30];
   }, (g) => {
-    text(g, 'ERMIDA', 30, 12, 15, '#1a1a1a');
-    text(g, 'APEADEIRO  1 km', 30, 24, 8, '#1a1a1a');
-    g.fillStyle = '#1a1a1a'; g.fillRect(52, 10, 7, 3); g.beginPath(); g.moveTo(58, 7); g.lineTo(62, 11.5); g.lineTo(58, 16); g.fill();
+    fit(g, 'SANTA LUZIA', 42, 12, 15, 72, '#1a1a1a');
+    text(g, 'APEADEIRO  1 km', 42, 24, 8, '#1a1a1a');
+    g.fillStyle = '#1a1a1a'; g.fillRect(82, 10, 7, 3); g.beginPath(); g.moveTo(88, 7); g.lineTo(92, 11.5); g.lineTo(88, 16); g.fill();
   });
   T.tvScreen = gen(32, 32, (x, y) => {
     const r = Math.hypot((x - 16) / 16, (y - 16) / 16);
@@ -553,7 +570,7 @@ export function makeTextures() {
   });
   T.lineMap = gen(128, 32, (x, y) => (x < 2 || x > 125 || y < 2 || y > 29 ? [180, 180, 170] : [26, 36, 48]), (g) => {
     g.fillStyle = '#d8d6cc'; g.fillRect(10, 18, 108, 2);
-    for (const [px, n] of [[10, 'ERMIDA'], [42, '▒▒▒▒'], [80, 'C. SENHORA'], [118, 'V. FRIA']]) { g.beginPath(); g.arc(px, 19, 2.5, 0, 7); g.fill(); text(g, n, px, 10, 8, '#e6e4da'); }
+    for (const [px, n] of [[10, 'S. LUZIA'], [42, '▒▒▒▒'], [80, 'C. SENHORA'], [118, 'V. FRIA']]) { g.beginPath(); g.arc(px, 19, 2.5, 0, 7); g.fill(); text(g, n, Math.min(Math.max(px, 17), 111), 10, 8, '#e6e4da'); }
   });
 
   // texturas claras para as personagens (tingidas pela paleta): tecido gasto, pele, cabelo
