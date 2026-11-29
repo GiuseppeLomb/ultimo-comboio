@@ -20,7 +20,7 @@ Depois de pôr imagens em `assets/imagens/<id>.png`: `node tools/listar-imagens.
 | 7 Testes e versão final | **feita** (versão 1.0, agora o protótipo em `/prototipo/`) |
 | Produto P1 Pipeline | **feita** (KTX2 à espera do KTX-Software instalado) |
 | Produto P2 Look L3 | **feita** (o protótipo continua em `?look=L1`) |
-| Produto: cena de teste | por fazer (para aprovação antes de P3–P5) |
+| Produto: cena de teste | **parada**: faltam os GLB do Nuno e do Custódio (e do banco do Custódio) |
 
 ## Feito na fase 1b
 - **Personagens CC0 animadas** (Quaternius): Nuno (casaco cinzento, ganga), Custódio deitado no banco (pose de "Death", de costas, um braço de fora com a chave triangular, jornais por cima), alma de teste (fato, jornal amarrotado colado à cara, anda aos solavancos: a animação só avança a cada passo). Animações: Idle, Walk, Run, HitRecieve (susto), Death, Interact. Shader PS1 com skinning, normais suaves (Gouraud), texturas pintadas por código (tecido gasto com sujidade, pele com manchas, cabelo).
@@ -122,6 +122,11 @@ Depois de pôr imagens em `assets/imagens/<id>.png`: `node tools/listar-imagens.
 - **Finais** (`TXT.endingSlides`): cena em diapositivos (imagem com o filtro, texto à máquina, clique/Espaço avança) e cartão com o título do final, "Final N de 4", finais encontrados, Créditos / Voltar ao título. Final 3 com a Inês acrescenta "Saímos dois. Às 23:59 ela ainda acorda a gritar." Final 4: luz branca, almas com rosto, os seis nomes um a um, o Custódio com rosto ("Obrigado. Sai na próxima."), amanhecer em Santa Luzia com o comboio normal e o maquinista a acenar, "Às 23:59, nenhum comboio voltou a parar em Santa Luzia." Música `final_alvorada` no 4, `final_desfazer` nos outros.
 - Testado no browser (1280×720 e 390×844, consola sem erros): aviso, título com e sem progresso, confirmação, créditos até ao fim, Definições a partir do título, finais 3 (com Inês) e 4 até ao cartão e de volta ao título com o final marcado, final 2 a partir do jogo.
 - Limitação: `img_final_troca` e `img_final_alvorada_1` ainda não existem (aparecem o marcador escuro e, no 4, a luz branca).
+
+## Produto — cena de teste: parada à espera dos GLB
+- Como combinado, parei antes de a montar: não há GLB das personagens no projeto nem em Transferências, Ambiente de trabalho ou Documentos.
+- Para continuar preciso de: **Nuno** e **Custódio** em `.glb`, texturizados e com esqueleto humanoide (de preferência em pose T ou A, em metros, com nomes de ossos legíveis; com ou sem animações); e, para a mesma cena, o **banco do Custódio** em `.glb`. Basta pô-los em `assets/modelos/fontes/` (ou dizer-me onde estão).
+- Com eles: limpeza no Blender (`tools/pipeline/blender_limpar.py`), conversão das animações da Universal Animation Library (versão gratuita) para o esqueleto de cada um, e a cena (banco, 10 m de plataforma, candeeiro, Nuno e Custódio, em V1 e V4) comparada com `alvo_estacao_v1`, `alvo_estacao_v4` e `ret_custodio_jornais`, para aprovação antes de P3–P5.
 
 ## Produto — P2: look L3 "Pintura fotográfica"
 - **Passe final** (`src/render/ps1.js`): o filtro das imagens em shader: mediana 3 px, pretos esmagados a 12%, 6 níveis com Bayer numa rampa verde-água, grão de película, vinheta e aberração cromática leve nas bordas. **Âmbar preservado pela luz, não pela cor:** cada material escreve no alfa do alvo de render quanto da luz que lhe chega é quente; o passe final usa uma rampa âmbar aí (as luzes âmbar e o que tocam) e verde-água no resto, por isso texturas castanhas ou laranja (bancos, madeira, ferrugem) não ficam âmbar. **Sangue:** vermelho puro passa a uma rampa vermelho-escuro (para o gore aprovado). Sem flashes brancos.
