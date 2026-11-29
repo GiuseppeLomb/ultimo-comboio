@@ -73,10 +73,15 @@ export function combine(run, a, b, rules) {
   return r;
 }
 
-// Escolhe a variante de um objeto para a volta atual: o.v = { 1: {...}, 4: {...} } (a última ≤ volta)
-export function variantFor(o, loop) {
+// Escolhe a variante de um objeto para a volta atual: o.v = { 1: {...}, 4: {...} } (a última ≤ volta).
+// Uma variante com "scene" só vale quando o cenário já mostra essa mudança (ready: Set de cenas prontas);
+// assim o texto nunca descreve uma coisa que não está no ecrã.
+export function variantFor(o, loop, ready) {
   if (!o.v) return o;
   let best = null;
-  for (const k of Object.keys(o.v).map(Number).sort((a, b) => a - b)) if (k <= loop) best = o.v[k];
+  for (const k of Object.keys(o.v).map(Number).sort((a, b) => a - b)) {
+    const v = o.v[k];
+    if (k <= loop && (!v.scene || (ready && ready.has(v.scene)))) best = v;
+  }
   return best ? { ...o, ...best } : o;
 }

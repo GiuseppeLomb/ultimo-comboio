@@ -104,4 +104,9 @@ Depois de pôr imagens em `assets/imagens/<id>.png`: `node tools/listar-imagens.
 ## Fase 4 — em curso (ainda não ligada ao jogo)
 - Feito: lógica pura e testada (`src/logic/story.js`: lanterna e apitos 20/40/60 s, luzes do comboio por volta, apagão da V5, Morse ALVORADA, condições do final Alvorada; `src/logic/saimao.js`: validação do círculo e da estrela; `interact.js`: variantes com luz, fósforos ganhos, bónus, condições), dados (`train_objects.js` com os objetos 17–33 e as falas da Inês, `souls.js` com as 6 almas e bilhetes, variantes por volta da estação: Abílio V2/V4, relógio V4, horário V5, telefone V3, TV 2 e 3), rodas de letras para o rolo, ecrã de desenho do signo, texturas de decadência, Inês, poses sentada/de pé e lanterna 3D. 32 testes a passar.
 - Falta: ligar tudo no `main.js` (objetos do comboio clicáveis, almas e Inês no comboio, lanterna na mão, apitos, intercomunicador, telefone, Morse, choques, saída para o túnel com o signo, finais 2–4), mudanças visuais por volta e testes no browser (computador e retrato).
-- Limitação: as variantes da estação já estão ativas, mas na V4 o Abílio ainda aparece deitado no banco.
+- Variantes de volta que pedem uma mudança no cenário (Abílio sentado/de pé, relógio para trás, telefone a tocar, água na estação, ALVORADA no horário) têm `scene` e só aparecem quando o `main.js` já desenha essa mudança; as TV 2 e 3 já estão ativas.
+
+## Correção urgente (28/29-11)
+- O jogo publicado ficou em ecrã preto: quebras de linha reais dentro de strings em `src/data/texts.js` (finais 1–3). Corrigido num commit próprio e confirmado no site publicado (ecrã inicial e abertura, consola sem erros).
+- `npm test` passa a incluir `tests/syntax.test.mjs`: `node --check` em todos os ficheiros de `src/` e verificação de que cada import relativo existe e exporta os nomes pedidos (os testes de lógica não importam o `main.js`). Testado com um ficheiro partido de propósito: falha.
+- Antes de cada push: `npm test` e abrir o site publicado (script Playwright) para confirmar que arranca.

@@ -350,14 +350,17 @@ test('sinal-saimão: círculo com estrela lá dentro passa; só círculo, ou rab
 test('Abílio na V4: de costas sem luz; com luz vira-se (choque) e o texto lembra a chave roubada', () => {
   const ab = OBJS.find((o) => o.id === 'abilio');
   const r = { ...nr(), loop: 4 };
-  assert.equal(viewO(ab, r, { lit: false }).shock, undefined);
-  const v = viewO(ab, r, { lit: true });
+  // sem a cena pronta, o texto continua o da V1 (bate certo com o que se vê)
+  assert.equal(viewO(ab, r, { lit: true }).img, 'ret_abilio_jornais');
+  const ready = new Set(['abilio_de_pe']);
+  assert.equal(viewO(ab, r, { lit: false, ready }).shock, undefined);
+  const v = viewO(ab, r, { lit: true, ready });
   assert.ok(v.shock && v.img === 'ret_abilio_rosto');
   r.flags.roubou_chave = true;
-  assert.ok(viewO(ab, r, { lit: true }).text.includes('Eu sei o que me tiraste'));
-  assert.ok(!viewO(ab, r, { lit: true }).actions.some((a) => a.id === 'tapar'));
+  assert.ok(viewO(ab, r, { lit: true, ready }).text.includes('Eu sei o que me tiraste'));
+  assert.ok(!viewO(ab, r, { lit: true, ready }).actions.some((a) => a.id === 'tapar'));
   r.flags.viu_rosto = true;
-  const res = doA(ab, 'tapar', r, undefined, { lit: true });
+  const res = doA(ab, 'tapar', r, undefined, { lit: true, ready });
   assert.ok(res.ok && res.text === 'Alguém te agradece.' && r.nextBonus === 1);
 });
 

@@ -1,5 +1,5 @@
 // Interações com objetos (JS puro): o que se vê, que ações estão disponíveis e o efeito de cada uma.
-// ctx (opcional): { facts: factos do caderno, lit: o objeto está iluminado, cond(nome): condições do mundo }
+// ctx (opcional): { facts, lit: o objeto está iluminado, cond(nome): condições do mundo, ready: cenas já desenhadas }
 import { spendMatch, addItem, hasItem, removeItem, variantFor, addMatches } from './run.js';
 
 const doneFlag = (o, a) => `acao_${o.id}_${a.id}`;
@@ -15,7 +15,7 @@ function allowed(a, o, run, ctx) {
 }
 
 export function viewObject(obj, run, ctx = {}) {
-  let o = variantFor(obj, run.loop);
+  let o = variantFor(obj, run.loop, ctx.ready);
   if (o.lit && ctx.lit) o = { ...o, ...o.lit }; // variante com luz (ex.: bilhetes das almas, cara do Abílio)
   let text = o.text;
   for (const af of o.after || []) if (af.flags.every((f) => run.flags[f])) text = af.text;

@@ -11,10 +11,10 @@ export const OBJECTS = [
     actions: [{ id: 'chave', label: 'Tirar-lhe a chave', cost: 1, give: 'chave_triangular', flag: 'roubou_chave', once: true, sound: 'objetos/chaves', done: 'A mão abre-se sem resistência. Está fria. Muito fria.' }],
     after: [{ flags: ['roubou_chave'], text: 'Dorme. Cheira a ferro. A mão ficou aberta.' }],
     v: {
-      2: { img: 'ret_abilio_sentado', text: 'Sentado, de cabeça caída. Não respira. Não tem de respirar.', after: [] },
+      2: { scene: 'abilio_sentado', img: 'ret_abilio_sentado', text: 'Sentado, de cabeça caída. Não respira. Não tem de respirar.', after: [] },
       // V4–V6: de pé na beira da plataforma, de costas. Iluminado de perto e examinado, vira-se.
       4: {
-        img: null, hit: [-6.5, 0.9, 0.78, 0.7, 1.8, 0.6], stand: [-6.5, -0.45],
+        scene: 'abilio_de_pe', img: null, hit: [-6.5, 0.9, 0.78, 0.7, 1.8, 0.6], stand: [-6.5, -0.45],
         text: 'De pé na beira da plataforma, de costas. Não se mexe. Está escuro demais para lhe ver a cara.',
         after: [{ flags: ['tapou_cara'], text: 'De pé na beira da plataforma. O jornal tapa-lhe a cara. Parece mais pequeno.' }],
         lit: {
@@ -49,12 +49,12 @@ export const OBJECTS = [
   {
     id: 'relogio', img: 'img_relogio_2359', hit: [5.5, 2.45, -3.95, 0.6, 0.6, 0.16], stand: [5.5, -3.2],
     text: '23:59. Não é tarde. É sempre agora.',
-    v: { 4: { text: '23:59. Os ponteiros andam para trás.' } },
+    v: { 4: { scene: 'relogio_para_tras', text: '23:59. Os ponteiros andam para trás.' } },
   },
   {
     id: 'horario', img: 'img_horario', hit: [8.65, 1.65, -3.95, 1.0, 0.9, 0.16], stand: [8.65, -3.2],
     text: 'Regional 4413 · 23:59 · Destino: ________',
-    v: { 5: { text: 'Regional 4413 · 23:59 · Destino: por baixo do branco, muito ténue, uma palavra: ALVORADA.', facts: ['alvorada'] } },
+    v: { 5: { scene: 'horario_alvorada', text: 'Regional 4413 · 23:59 · Destino: por baixo do branco, muito ténue, uma palavra: ALVORADA.', facts: ['alvorada'] } },
   },
   {
     id: 'caixote', img: 'img_pagina_caixote', hit: [0.35, 0.45, -3.62, 0.6, 0.9, 0.6], stand: [0.35, -2.8],
@@ -63,7 +63,7 @@ export const OBJECTS = [
   {
     id: 'poca', img: 'img_poca_reflexo', hit: [-8.4, 0.03, -0.7, 1.6, 0.12, 0.8], stand: [-8.4, -1.55],
     text: 'No reflexo, a cabine do comboio está vazia.',
-    v: { 4: { text: 'Há água por todo o lado agora. No reflexo, a cabine do comboio está vazia.' } },
+    v: { 4: { scene: 'estacao_apodrece', text: 'Há água por todo o lado agora. No reflexo, a cabine do comboio está vazia.' } },
   },
   {
     id: 'gaveta', img: 'img_gaveta', hit: [8.55, 0.85, -4.75, 0.7, 0.4, 0.7], stand: [8.55, -5.65],
@@ -98,7 +98,7 @@ export const OBJECTS = [
   {
     id: 'telefone', img: 'img_telefone', hit: [6.37, 1.12, -4.62, 0.4, 0.2, 0.35], stand: [6.4, -5.55],
     text: 'Preto, pesado. Não dá sinal.',
-    v: { 3: { text: "Atendes. Uma voz de homem, muito perto do ouvido: 'Não pegues na luz.' Depois, nada.", facts: ['telefone_luz'] }, 4: { text: 'Preto, pesado. Não dá sinal.' } },
+    v: { 3: { scene: 'telefone_toca', text: "Atendes. Uma voz de homem, muito perto do ouvido: 'Não pegues na luz.' Depois, nada.", facts: ['telefone_luz'] }, 4: { text: 'Preto, pesado. Não dá sinal.' } },
   },
   {
     id: 'tv', img: 'img_tv_1', hit: [6.62, 1.0, -7.9, 0.55, 0.5, 0.5], stand: [7.3, -6.85], facts: ['acidente_1983'],
