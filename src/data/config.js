@@ -5,7 +5,9 @@ export const CONFIG = {
   internalPixels: 960 * 540, // píxeis sempre quadrados; no L3 adapta-se ao tempo de fotograma entre resSteps
   resSteps: [640 * 360, 800 * 450, 960 * 540], // telemóvel começa no primeiro, computador no último
   snap: 0.5, // fração da resolução interna para o salto de vértices (0.5 = grelha de 2 px)
-  l3: { fogHK: [0.9, 0.2], wet: 1, ambientK: 1 }, // nevoeiro de altura, brilho molhado, luz ambiente
+  // L3: nevoeiro de altura, brilho molhado, luz ambiente e luar mais fortes e nevoeiro verde-água iluminado
+  // (os mesmos valores da cena de teste: o âmbar fica só perto do candeeiro e o resto lê-se em verde-água)
+  l3: { fogHK: [0.7, 0.45], wet: 1, ambientK: 2.0, moonK: 2.4, fog: [0.2, 0.27, 0.26] },
   cam: { pitch: 58, fov: 34, dist: 7.4, maxDist: 14, yaw: 0, follow: 3.2, minWidth: 5.4, // ~30% mais perto que na fase 1
     portrait: { pitch: 60, yaw: -28, lookAhead: 1.3, maxDist: 12.5, ambient: 1.45, fog: 8 } }, // retrato: mais alto, Nuno mais abaixo, mais luz
   player: { speed: 2.2, run: 3.6, radius: 0.28 },

@@ -78,11 +78,12 @@ async function boot() {
   const W = CONFIG.world;
   U.uAmbient.value.set(...W.ambient).multiplyScalar(L3 ? CONFIG.l3.ambientK : 1);
   U.uMoonDir.value.set(...W.moonDir).normalize();
-  U.uMoonCol.value.set(...W.moon);
-  U.uFogColor.value.set(...W.fog);
+  U.uMoonCol.value.set(...W.moon).multiplyScalar(L3 ? CONFIG.l3.moonK : 1);
+  const FOG = L3 ? CONFIG.l3.fog : W.fog;
+  U.uFogColor.value.set(...FOG);
 
   const scene = new THREE.Scene();
-  scene.background = new THREE.Color(...W.fog);
+  scene.background = new THREE.Color(...FOG);
   const camera = new THREE.PerspectiveCamera(CONFIG.cam.fov, 16 / 9, 0.3, 120);
 
   const T = makeTextures();
@@ -287,7 +288,8 @@ async function boot() {
     game.portraitK = pk;
     game.camDist = Math.min(CONFIG.cam.maxDist + (PC.maxDist - CONFIG.cam.maxDist) * pk, Math.max(CONFIG.cam.dist, need));
     const amb = 1 + (PC.ambient - 1) * pk;
-    U.uAmbient.value.set(W.ambient[0] * amb, W.ambient[1] * amb, W.ambient[2] * amb);
+    const ak = amb * (L3 ? CONFIG.l3.ambientK : 1);
+    U.uAmbient.value.set(W.ambient[0] * ak, W.ambient[1] * ak, W.ambient[2] * ak);
     R.post.uVig.value = 0.55 - 0.25 * pk;
     U.uFogNear.value = game.camDist - 1.5;
     U.uFogFar.value = game.camDist + 14 + PC.fog * pk;
