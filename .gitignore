@@ -2,3 +2,4 @@
 node_modules/
 *.log
 folhas/
+tools/pipeline/_cache/

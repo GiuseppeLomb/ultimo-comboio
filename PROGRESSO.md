@@ -123,6 +123,20 @@ Depois de pôr imagens em `assets/imagens/<id>.png`: `node tools/listar-imagens.
 - Testado no browser (1280×720 e 390×844, consola sem erros): aviso, título com e sem progresso, confirmação, créditos até ao fim, Definições a partir do título, finais 3 (com Inês) e 4 até ao cartão e de volta ao título com o final marcado, final 2 a partir do jogo.
 - Limitação: `img_final_troca` e `img_final_alvorada_1` ainda não existem (aparecem o marcador escuro e, no 4, a luz branca).
 
+## Produto — cena de teste, passo 3: animações e teste das mãos e dos pés
+- **Universal Animation Library 1 e 2, versões gratuitas** (Quaternius, CC0, do OpenGameArt; em cache em `tools/pipeline/_cache/`, fora do git). As seis pedidas existem na gratuita: **Parado** (Idle_Loop), **Andar** (Walk_Loop), **Correr** (Jog_Fwd_Loop), **Sentado** (Sitting_Idle_Loop), **Deitado** (primeiro fotograma de LayToIdle, da UAL2) e **Balancar**, de pé a balançar (Zombie_Idle_Loop, da UAL2). Nenhuma precisou da versão paga.
+- **Retarget no Blender** (`tools/pipeline/blender_animar.py`, configurado em `animacoes.json`, chamado pelo `modelos.mjs`): 22 ossos mapeados; rotação em mundo relativa ao repouso, com as direções de repouso alinhadas (pose T da biblioteca contra a pose das personagens); a anca leva a translação; os pés ficam no chão em cada fotograma, medidos na malha deformada.
+- **O rig gerado tinha mais defeitos, tratados no `blender_limpar.py`:** as articulações da anca estão quase no mesmo ponto (a frente calcula-se pelos pés) e o osso da mão apanhava vértices longe do braço (no Nuno, à altura do joelho). Os vértices do braço a mais de 12 cm da cadeia braço–antebraço–mão copiam os pesos do vizinho; as faces-ponte entre mão/antebraço e anca/pernas são cortadas; ossos-folha e dedos dos pés não deformam. A tentativa anterior de recalcular os pesos de raiz foi pior (a malha gerada funde mãos e coxas) e foi abandonada.
+- **Teste das mãos e dos pés** (`tools/pipeline/validar_poses.cjs`, com as regras de `src/render/poses.js`, as mesmas da cena de teste), em 10 instantes de cada animação:
+
+  | | Parado | Andar | Correr | Sentado | Deitado | Balancar |
+  |---|---|---|---|---|---|---|
+  | Nuno | OK | OK | OK | **falha** | OK | OK |
+  | Custódio | OK | OK | OK | **falha** | OK | OK |
+
+  Mãos atrás da anca no máximo 19–24 cm (a correr 29–31, o balanço natural do braço; limite 30, e 35 a correr); pés entre −2 e +1 cm do chão; deitado no banco sem atravessar o assento.
+- **Limitações:** o **Sentado** falha: a anca da animação da UAL fica baixa para este banco (para assentar, os pés sobem 25 cm) e o casaco comprido pende por baixo da anca e atravessa o assento (115–191 vértices). Fica para P3 (ossos para as abas do casaco ou outra animação de sentar). A correr, o Nuno ainda tem um bico raso no pé esquerdo. A cena de teste usa o Deitado (V1), o Balancar (V4) e o Parado (Nuno).
+
 ## Produto — cena de teste, passo 2: modelos limpos
 - Nuno, Custódio e o banco do Custódio (gerados no Higgsfield) em `assets/modelos/fontes/` (originais) e as imagens de origem em `docs/plano/fontes_3d/`. Registados em `assets/modelos/LICENCA.md`, no README e nos créditos do jogo.
 - `tools/pipeline/modelos.mjs` + `modelos.json`: Blender por linha de comandos (`blender_limpar.py`) e depois glTF-Transform. Resultado: Nuno 1,78 m, 8 000 triângulos, 240 KB; Custódio 1,74 m, 8 000 triângulos, 271 KB; banco 1,9 m, 2 000 triângulos, 217 KB. Só a textura de cor, a 1024 px em KTX2 (as de normais e metal/rugosidade não são usadas pelo shader); de frente para +Z; origem nos pés.

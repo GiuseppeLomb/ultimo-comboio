@@ -79,59 +79,54 @@ if '--sem-animacoes' in argv:
     for a in list(bpy.data.actions): bpy.data.actions.remove(a)
     bpy.context.view_layer.update()
 
-# Religar a malha ao esqueleto (rigs gerados, ex.: Tripo): o esqueleto pode vir encaixado rodado em relação à
-# malha, com pesos por proximidade (o osso "LeftUpLeg" apanha a frente das duas coxas). Em repouso não se nota;
-# ao animar, os joelhos dobram para o lado. Deteta-se pela geometria: o eixo dos ombros (o mais largo à altura
-# dos ombros) e a frente (os pés avançam em relação às canelas). Se a malha não coincidir com o esqueleto, roda-se
-# a malha e recalculam-se os pesos com a ponderação automática do Blender (calor por difusão).
-import math
-from mathutils import Matrix
+# Reparar os pesos de rigs gerados (ex.: Tripo): a malha funde as mãos ao casaco e às coxas, e os ossos do braço
+# ficam com vértices longe do braço (no Nuno, o osso RightHand apanhava vértices à altura do joelho). Mantêm-se os
+# pesos originais (certos nas pernas, tronco e cabeça); os vértices dominados por um osso do braço mas a mais de
+# 12 cm da cadeia braço–antebraço–mão copiam os pesos do vizinho mais próximo que não é do braço; e cortam-se as
+# faces-ponte entre antebraço/mão e anca/pernas (a mão tapa o pequeno buraco).
+import math, bmesh
+from mathutils import Matrix, kdtree
 arm0 = next((o for o in objs if o.type == 'ARMATURE'), None)
 if arm0 and '--religar' in argv:
     bs = arm0.data.bones
-    def bone(*ks):
-        return next((b for b in bs if all(k in b.name.lower() for k in ks)), None)
-    bl, br, pe, dedo = bone('left', 'upleg'), bone('right', 'upleg'), bone('left', 'foot'), bone('left', 'toe')
-    W = lambda b: arm0.matrix_world @ b.head_local
-    Lb = W(bl) - W(br); Lb.z = 0
-    Fb = Lb.cross(Vector((0, 0, 1)))  # frente do esqueleto: perpendicular às ancas (esquerda × cima)
+    W = lambda n: arm0.matrix_world @ bs[n].head_local
+    def cadeia(lado):
+        a, f, h = W(lado + 'Arm'), W(lado + 'ForeArm'), W(lado + 'Hand')
+        return [a, f, h, h + (h - f).normalized() * 0.12]
+    def dist_cadeia(p, c):
+        best = 1e9
+        for a, b in zip(c, c[1:]):
+            ab = b - a; t = max(0.0, min(1.0, (p - a).dot(ab) / max(ab.length_squared, 1e-9)))
+            best = min(best, (a + ab * t - p).length)
+        return best
+    BRACO = {lado + n: lado for lado in ('Left', 'Right') for n in ('Arm', 'ForeArm', 'Hand')}
     for o in [m for m in objs if m.type == 'MESH' and any(md.type == 'ARMATURE' for md in m.modifiers)]:
-        vs = [o.matrix_world @ v.co for v in o.data.vertices]
-        z0 = min(v.z for v in vs); z1 = max(v.z for v in vs); h = z1 - z0
-        ombro = [v for v in vs if z0 + 0.72 * h < v.z < z0 + 0.82 * h]
-        ex = max(v.x for v in ombro) - min(v.x for v in ombro); ey = max(v.y for v in ombro) - min(v.y for v in ombro)
-        lr_malha = 'x' if ex > ey else 'y'
-        lr_osso = 'x' if abs((W(bl) - W(br)).x) > abs((W(bl) - W(br)).y) else 'y'
-        # frente da malha: no eixo que não é o dos ombros, os pés (5% de baixo) avançam em relação às canelas (15–30%)
-        ax = 'y' if lr_malha == 'x' else 'x'
-        pes = [getattr(v, ax) for v in vs if v.z < z0 + 0.05 * h]; can = [getattr(v, ax) for v in vs if z0 + 0.15 * h < v.z < z0 + 0.3 * h]
-        s = 1 if sum(pes) / len(pes) > sum(can) / len(can) else -1
-        Fm = Vector((s, 0, 0)) if ax == 'x' else Vector((0, s, 0))
-        ang = round((math.atan2(Fb.y, Fb.x) - math.atan2(Fm.y, Fm.x)) / (math.pi / 2)) * (math.pi / 2)
-        print(f'RELIGAR ombros da malha em {lr_malha}, ancas do esqueleto em {lr_osso}; frente malha {tuple(Fm)}, esqueleto ({Fb.x:.2f}, {Fb.y:.2f}); rodar {math.degrees(ang):.0f}°')
-        if abs(math.sin(ang)) > 1e-6 or math.cos(ang) < 0:
-            o.data.transform(o.matrix_world.inverted() @ Matrix.Rotation(ang, 4, 'Z') @ o.matrix_world)
-            o.data.update()
-        # pesos novos: tira os antigos e liga com pesos automáticos
-        o.vertex_groups.clear()
-        for md in [md for md in o.modifiers if md.type == 'ARMATURE']: o.modifiers.remove(md)
-        mw = o.matrix_world.copy(); o.parent = None; o.matrix_world = mw
-        bpy.ops.object.select_all(action='DESELECT')
-        o.select_set(True); arm0.select_set(True); bpy.context.view_layer.objects.active = arm0
-        bpy.ops.object.parent_set(type='ARMATURE_AUTO')
-        # vértices que o calor não alcançou (pedaços soltos, ex.: farrapos do casaco): copiam os pesos do vértice
-        # com peso mais próximo, para se moverem com a superfície à volta
-        from mathutils import kdtree
-        cheios = [v for v in o.data.vertices if v.groups]
-        vazios = [v for v in o.data.vertices if not v.groups]
-        kd = kdtree.KDTree(len(cheios))
-        for i, v in enumerate(cheios): kd.insert(v.co, i)
-        kd.balance()
         nomes = {g.index: g.name for g in o.vertex_groups}
-        for v in vazios:
+        cad = {lado: cadeia(lado) for lado in ('Left', 'Right')}
+        dom = [nomes.get(max(v.groups, key=lambda x: x.weight).group) if v.groups else None for v in o.data.vertices]
+        maus, bons = [], []
+        for v, d in zip(o.data.vertices, dom):
+            if d in BRACO and dist_cadeia(o.matrix_world @ v.co, cad[BRACO[d]]) > 0.12: maus.append(v)
+            elif d not in BRACO and v.groups: bons.append(v)
+        kd = kdtree.KDTree(len(bons))
+        for i, v in enumerate(bons): kd.insert(v.co, i)
+        kd.balance()
+        for v in maus:
             _, i, _ = kd.find(v.co)
-            for g in cheios[i].groups: o.vertex_groups[nomes[g.group]].add([v.index], g.weight, 'REPLACE')
-        print(f'RELIGAR pesos automáticos: {len(o.vertex_groups)} grupos; {len(vazios)} vértices sem peso copiaram o vizinho')
+            for g in list(v.groups): o.vertex_groups[nomes[g.group]].remove([v.index])
+            for g in bons[i].groups: o.vertex_groups[nomes[g.group]].add([v.index], g.weight, 'REPLACE')
+        # faces-ponte (com os pesos já reparados)
+        dom = [nomes.get(max(v.groups, key=lambda x: x.weight).group) if v.groups else None for v in o.data.vertices]
+        def reg(n):
+            if n in ('LeftForeArm', 'LeftHand', 'RightForeArm', 'RightHand'): return 'braco'
+            if n and (n == 'Hips' or 'UpLeg' in n or n.endswith('Leg') or n.endswith('Foot')): return 'perna'
+            return 'outro'
+        rg = [reg(n) for n in dom]
+        bm = bmesh.new(); bm.from_mesh(o.data)
+        fora = [f for f in bm.faces if {rg[v.index] for v in f.verts} >= {'braco', 'perna'}]
+        bmesh.ops.delete(bm, geom=fora, context='FACES')
+        bm.to_mesh(o.data); bm.free(); o.data.update()
+        print(f'RELIGAR pesos do braço reparados em {len(maus)} vértices; pontes cortadas: {len(fora)} faces')
 
 t0 = tris()
 roots = [o for o in objs if o.parent is None]
@@ -162,12 +157,13 @@ if frente:
     if arm:
         # de frente para -Y, o lado esquerdo da personagem fica em +X: anca direita → anca esquerda passa a +X
         bs = arm.data.bones
-        e = next((b for b in bs if 'left' in b.name.lower() and ('upleg' in b.name.lower() or 'thigh' in b.name.lower())), None)
-        d_ = next((b for b in bs if 'right' in b.name.lower() and ('upleg' in b.name.lower() or 'thigh' in b.name.lower())), None)
+        # pelos pés: as articulações da anca de alguns rigs gerados estão quase no mesmo ponto
+        e = next((b for b in bs if 'left' in b.name.lower() and 'foot' in b.name.lower()), None)
+        d_ = next((b for b in bs if 'right' in b.name.lower() and 'foot' in b.name.lower()), None)
         if e and d_:
             L = (arm.matrix_world @ e.head_local) - (arm.matrix_world @ d_.head_local)
-            rodar(-math.atan2(L.y, L.x))
-            print(f'FRENTE anca esquerda em ({L.x:.2f}, {L.y:.2f}) → +X')
+            rodar(-round(math.atan2(L.y, L.x) / (math.pi / 2)) * (math.pi / 2))  # a 90°: um pé pode estar à frente do outro
+            print(f'FRENTE pé esquerdo em ({L.x:.2f}, {L.y:.2f}) → +X')
 if banco:
     lo, hi = bbox()
     if (hi.y - lo.y) > (hi.x - lo.x): rodar(math.pi / 2)
@@ -206,6 +202,15 @@ for o in roots: o.location += off
 bpy.context.view_layer.update()
 aplicar(location=True)
 
+# 3b) animações da Universal Animation Library (retarget em blender_animar.py), se pedidas
+animado = 0
+if 'animar' in opt:
+    import json, os
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+    import blender_animar
+    arm = next((o for o in bpy.context.scene.objects if o.type == 'ARMATURE'), None)
+    if arm: animado = blender_animar.animar(arm, json.load(open(opt['animar'], encoding='utf-8')))
+
 # 4) reduzir polígonos (fração, ou alvo de triângulos)
 if triangulos: reduzir = triangulos / max(t0, 1)
 if reduzir and reduzir < 1:
@@ -213,6 +218,7 @@ if reduzir and reduzir < 1:
         if o.data.shape_keys: continue
         bpy.context.view_layer.objects.active = o
         m = o.modifiers.new('reduzir', 'DECIMATE'); m.ratio = reduzir
+        bpy.ops.object.modifier_move_to_index(modifier=m.name, index=0)  # antes do esqueleto: reduz a malha em repouso
         bpy.ops.object.modifier_apply(modifier=m.name)
 
 # 5) materiais repetidos (nome.001 → nome) e órfãos
@@ -226,6 +232,6 @@ bpy.ops.outliner.orphans_purge(do_recursive=True)
 
 lo, hi = bbox()
 t1 = tris()
-bpy.ops.export_scene.gltf(filepath=dst, export_format='GLB', export_animations=True, export_skins=True, export_yup=True)
+bpy.ops.export_scene.gltf(filepath=dst, export_format='GLB', export_animations=True, export_skins=True, export_yup=True, **({'export_animation_mode': 'NLA_TRACKS'} if animado else {}))
 print(f'RESUMO {src} -> {dst}: triângulos {t0} -> {t1}; altura {hi.z - lo.z:.3f} m; '
       f'materiais {len(bpy.data.materials)}; animações {len(bpy.data.actions)}; malhas {len(meshes)}')

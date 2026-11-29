@@ -4,10 +4,10 @@
   "total": 60000000
  },
  "resumo": {
-  "arranque": 4901867,
+  "arranque": 8785572,
   "imagens": 6217682,
   "som": 7734836,
-  "total": 18854385
+  "total": 22738090
  },
  "ficheiros": [
   {
@@ -219,6 +219,11 @@
    "f": "src/render/materials.js",
    "grupo": "arranque",
    "bytes": 4766
+  },
+  {
+   "f": "src/render/poses.js",
+   "grupo": "arranque",
+   "bytes": 4977
   },
   {
    "f": "src/render/ps1.js",
@@ -641,6 +646,11 @@
    "bytes": 50494
   },
   {
+   "f": "assets/modelos/_t_original.glb",
+   "grupo": "modelos",
+   "bytes": 3652356
+  },
+  {
    "f": "assets/modelos/adventurer.glb",
    "grupo": "modelos",
    "bytes": 69320
@@ -663,12 +673,12 @@
   {
    "f": "assets/modelos/custodio_rig.glb",
    "grupo": "modelos",
-   "bytes": 272584
+   "bytes": 388372
   },
   {
    "f": "assets/modelos/nuno_rig.glb",
    "grupo": "modelos",
-   "bytes": 259508
+   "bytes": 370092
   },
   {
    "f": "assets/modelos/woman.glb",

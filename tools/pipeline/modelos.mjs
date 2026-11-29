@@ -10,7 +10,8 @@ import { ALL_EXTENSIONS, EXTMeshoptCompression, KHRTextureBasisu } from '@gltf-t
 import { dedup, prune, resample, weld, reorder, quantize } from '@gltf-transform/functions';
 import { MeshoptEncoder, MeshoptDecoder } from 'meshoptimizer';
 import { createCanvas, loadImage } from '@napi-rs/canvas';
-import { readdirSync, statSync, existsSync, mkdtempSync, writeFileSync, readFileSync, rmSync } from 'node:fs';
+import { readdirSync, statSync, existsSync, mkdtempSync, writeFileSync, readFileSync, rmSync, mkdirSync } from 'node:fs';
+import { unzipSync } from 'fflate';
 import { execFileSync } from 'node:child_process';
 import { join, dirname } from 'node:path';
 import { tmpdir } from 'node:os';
@@ -28,6 +29,30 @@ export function findKtx() {
     if (d && existsSync(f)) return { bin: f, novo: n === 'ktx' };
   }
   return null;
+}
+
+// Universal Animation Library (CC0, gratuita): em cache em tools/pipeline/_cache/ (fora do git); descarrega e extrai
+// do zip do OpenGameArt se faltar. Devolve o caminho de uma configuração para blender_animar.py.
+async function animConfig() {
+  const A = JSON.parse(readFileSync(join(R, 'tools', 'pipeline', 'animacoes.json'), 'utf8'));
+  const cache = join(R, 'tools', 'pipeline', '_cache');
+  mkdirSync(cache, { recursive: true });
+  const fontes = {};
+  for (const [k, f] of Object.entries(A.fontes)) {
+    const dst = join(cache, k + '.glb');
+    if (!existsSync(dst)) {
+      console.log('  a descarregar', f.url);
+      const r = await fetch(f.url);
+      if (!r.ok) throw new Error(f.url + ' ' + r.status);
+      const z = unzipSync(new Uint8Array(await r.arrayBuffer()), { filter: (e) => e.name === f.ficheiro });
+      if (!z[f.ficheiro]) throw new Error('sem ' + f.ficheiro);
+      writeFileSync(dst, z[f.ficheiro]);
+    }
+    fontes[k] = dst;
+  }
+  const p = join(tmpdir(), 'uc-animacoes.json');
+  writeFileSync(p, JSON.stringify({ fontes, clips: A.clips }));
+  return p;
 }
 
 // Blender: no PATH ou a versão mais recente em C:/Program Files/Blender Foundation
@@ -88,8 +113,9 @@ async function main() {
       const blender = findBlender();
       if (!blender) throw new Error('Blender não encontrado (PATH ou C:/Program Files/Blender Foundation)');
       const tmp = join(tmpdir(), `uc-${nome}-limpo.glb`);
-      const out = execFileSync(blender, ['-b', '--factory-startup', '-P', join(R, 'tools', 'pipeline', 'blender_limpar.py'), '--', src, tmp, ...cfg.blender], { encoding: 'utf8', maxBuffer: 64 << 20 });
-      for (const l of out.split('\n')) if (/^(RESUMO|FRENTE|BANCO|ALTURA|RELIGAR|FORA)/.test(l)) console.log('  ' + l.replace(/ \S+ -> \S+:/, ':'));
+      const extra = cfg.animar ? ['--animar', await animConfig()] : [];
+      const out = execFileSync(blender, ['-b', '--factory-startup', '-P', join(R, 'tools', 'pipeline', 'blender_limpar.py'), '--', src, tmp, ...cfg.blender, ...extra], { encoding: 'utf8', maxBuffer: 64 << 20 });
+      for (const l of out.split('\n')) if (/^(RESUMO|FRENTE|BANCO|ALTURA|RELIGAR|FORA|ANIMAR)/.test(l)) console.log('  ' + l.replace(/ \S+ -> \S+:/, ':'));
       src = tmp;
     }
     const doc = await io.read(src);

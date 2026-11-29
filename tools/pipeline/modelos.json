@@ -10,7 +10,8 @@
    "--triangulos",
    "8000"
   ],
-  "soCor": true
+  "soCor": true,
+  "animar": true
  },
  "custodio_rig": {
   "blender": [
@@ -22,7 +23,8 @@
    "--triangulos",
    "8000"
   ],
-  "soCor": true
+  "soCor": true,
+  "animar": true
  },
  "banco_custodio": {
   "blender": [
