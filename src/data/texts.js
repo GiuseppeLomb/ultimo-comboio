@@ -55,15 +55,9 @@ export const TXT = {
   footstepsCar3: 'Passos na carruagem 3. Não está lá ninguém.',
   thanks: 'Alguém te agradece.',
   endings: {
-    1: { img: 'img_final_maquinista', text: 'Estás na cabine. Um jornal cola-se-te à cara. Pelo vidro vês um rapaz a correr pela estrada para apanhar o último comboio.
-
-Alguém tem de conduzir o último comboio.' },
-    2: { img: 'img_final_troca', text: 'Ao terceiro apito o comboio pára em Vila Fria, de dia. Sais. Pelo vidro da cabine, a Inês segura a lanterna. O jornal cola-se-lhe à cara.
-
-Alguém tinha de conduzir.' },
-    3: { img: 'img_final_fora', text: "O comboio parte sem ti. Andas pelo túnel até amanhecer. Um trabalhador da linha olha para ti: 'Ermida? Esse apeadeiro fechou em 1983.'
-
-'Todas as noites, às 23:59, ouço um apito.'", ines: 'Saímos dois. Às 23:59 ela ainda acorda a gritar.' },
+    1: { img: 'img_final_maquinista', text: 'Estás na cabine. Um jornal cola-se-te à cara. Pelo vidro vês um rapaz a correr pela estrada para apanhar o último comboio.\n\nAlguém tem de conduzir o último comboio.' },
+    2: { img: 'img_final_troca', text: 'Ao terceiro apito o comboio pára em Vila Fria, de dia. Sais. Pelo vidro da cabine, a Inês segura a lanterna. O jornal cola-se-lhe à cara.\n\nAlguém tinha de conduzir.' },
+    3: { img: 'img_final_fora', text: "O comboio parte sem ti. Andas pelo túnel até amanhecer. Um trabalhador da linha olha para ti: 'Ermida? Esse apeadeiro fechou em 1983.'\n\n'Todas as noites, às 23:59, ouço um apito.'", ines: 'Saímos dois. Às 23:59 ela ainda acorda a gritar.' },
     4: { img: 'img_final_alvorada_1', text: "As almas tiram os jornais da cara. Têm rosto. O Abílio também. 'Obrigado. Sai na próxima.'", img2: 'img_final_alvorada_2', text2: 'Às 23:59, nenhum comboio voltou a parar na Ermida.' },
   },
   endingOf: 'Final {n} de 4',
