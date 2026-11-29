@@ -119,6 +119,9 @@ Depois de pôr imagens em `assets/imagens/<id>.png`: `node tools/listar-imagens.
 - Testado no browser (1280×720 e 390×844, consola sem erros): aviso, título com e sem progresso, confirmação, créditos até ao fim, Definições a partir do título, finais 3 (com Inês) e 4 até ao cartão e de volta ao título com o final marcado, final 2 a partir do jogo.
 - Limitação: `img_final_troca` e `img_final_alvorada_1` ainda não existem (aparecem o marcador escuro e, no 4, a luz branca).
 
+## Pós-fase 5
+- Aviso de conteúdo: a linha das Definições passa ao tamanho mínimo do texto do jogo (`--fs-min`, 22 px × tamanho do texto) e a uma cor secundária legível (`--dim-text` #aab3a0, contraste 9,2:1 sobre #060807; WCAG AA pede 4,5:1). A lista de finais encontrados no título usa o mesmo. Visto em 1280×720 e 390×844.
+
 ## Solução dos 4 finais (passo a passo)
 **1. O Maquinista** (falhar)
 1. Arranjar a chave triangular: tirá-la da mão do Abílio no banco (V1–V2, 1 fósforo).
