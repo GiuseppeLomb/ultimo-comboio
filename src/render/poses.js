@@ -22,13 +22,8 @@ export function medirBanco(banco) {
 // Ponto mais baixo da malha (com a pose atual) e a caixa, em mundo
 export function caixa(o) { o.updateMatrixWorld(true); return new THREE.Box3().setFromObject(o, true); }
 
-// Sentado: anca sobre o assento, pés no chão (a animação 'Sentado' já tem os pés no chão)
-export function sentar(o, banco, M, x = 0) {
-  o.position.set(x, 0, M.cz); o.rotation.set(0, 0, 0);
-  o.updateMatrixWorld(true);
-  const hips = o.getObjectByName('Hips'), hp = new THREE.Vector3().setFromMatrixPosition(hips.matrixWorld);
-  o.position.z += M.cz - hp.z; // anca no meio do assento
-  // assenta: sobe até nada ficar abaixo do assento na planta do banco (os pés podem sair um pouco do chão)
+// vértice mais baixo dentro da planta do assento (sem o encosto), entre baixo e cima de seatY
+function baixoNoAssento(o, M, baixo = 0.4, cima = 0.3) {
   const v = new THREE.Vector3();
   let low = Infinity;
   o.updateMatrixWorld(true);
@@ -37,18 +32,32 @@ export function sentar(o, banco, M, x = 0) {
     const p = m.geometry.attributes.position;
     for (let i = 0; i < p.count; i += 2) {
       m.getVertexPosition(i, v).applyMatrix4(m.matrixWorld);
-      if (v.x > M.x0 + 0.05 && v.x < M.x1 - 0.05 && v.z > M.z0 + 0.12 && v.z < M.z1 - 0.02 && v.y > M.seatY - 0.25 && v.y < M.seatY + 0.15) low = Math.min(low, v.y);
+      if (v.x > M.x0 + 0.05 && v.x < M.x1 - 0.05 && v.z > M.z0 + 0.12 && v.z < M.z1 - 0.02 && v.y > M.seatY - baixo && v.y < M.seatY + cima) low = Math.min(low, v.y);
     }
   });
+  return low;
+}
+const anca = (o) => { o.updateMatrixWorld(true); return new THREE.Vector3().setFromMatrixPosition(o.getObjectByName('Hips').matrixWorld); };
+
+// Sentado: anca sobre o assento, pés no chão (a animação 'Sentado' já tem os pés no chão); sobe até nada ficar
+// abaixo do assento na planta do banco (os pés podem sair um pouco do chão)
+export function sentar(o, banco, M, x = 0) {
+  o.position.set(x, 0, M.cz); o.rotation.set(0, 0, 0);
+  o.position.z += M.cz - anca(o).z;
+  const low = baixoNoAssento(o, M, 0.25, 0.15);
   if (low < M.seatY) o.position.y += M.seatY - low;
 }
 
-// Deitado: ao comprido no assento (a pose 'Deitado' já está ao longo de X; cabeca escolhe o lado), costas no assento
+// Deitado: ao comprido no assento (a pose já está ao longo de X; cabeca escolhe o lado), assente pelo corpo
+// (o braço que cai para fora do assento não conta), com a anca a meio da profundidade do assento
 export function deitar(o, banco, M, cabeca = -1) {
   o.rotation.set(0, cabeca < 0 ? 0 : Math.PI, 0);
-  o.position.set(0, 0, 0);
+  o.position.set(0, M.seatY + 0.5, 0);
   const b = caixa(o);
-  o.position.set((M.x0 + M.x1) / 2 - (b.min.x + b.max.x) / 2, M.seatY - b.min.y + 0.01, M.cz - (b.min.z + b.max.z) / 2);
+  o.position.x += (M.x0 + M.x1) / 2 - (b.min.x + b.max.x) / 2;
+  o.position.z += M.cz - anca(o).z;
+  const low = baixoNoAssento(o, M, 0.6, 0.6);
+  if (low < Infinity) o.position.y += M.seatY + 0.01 - low;
 }
 
 // Teste das mãos e dos pés numa pose: mãos não atrás da anca (no sentido da personagem), pés no chão,

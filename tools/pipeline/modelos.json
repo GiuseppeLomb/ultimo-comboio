@@ -24,7 +24,11 @@
    "8000"
   ],
   "soCor": true,
-  "animar": true
+  "animar": true,
+  "jornais": {
+   "saida": "jornais_custodio",
+   "pose": "DeitadoLado"
+  }
  },
  "banco_custodio": {
   "blender": [
@@ -35,5 +39,40 @@
    "2000"
   ],
   "soCor": true
+ },
+ "metal_trash_can": {
+  "blender": [
+   "--triangulos",
+   "2500"
+  ],
+  "soCor": true,
+  "fonte": "Poly Haven (CC0): https://polyhaven.com/a/metal_trash_can"
+ },
+ "weed_plant_02": {
+  "blender": [
+   "--triangulos",
+   "1500"
+  ],
+  "soCor": true,
+  "fonte": "Poly Haven (CC0): https://polyhaven.com/a/weed_plant_02"
+ },
+ "nettle_plant": {
+  "blender": [
+   "--triangulos",
+   "1800"
+  ],
+  "soCor": true,
+  "fonte": "Poly Haven (CC0): https://polyhaven.com/a/nettle_plant"
+ },
+ "fern_02": {
+  "blender": [
+   "--triangulos",
+   "1200"
+  ],
+  "soCor": true,
+  "fonte": "Poly Haven (CC0): https://polyhaven.com/a/fern_02"
+ },
+ "jornais_custodio": {
+  "fonte": "gerado por tools/pipeline/blender_jornais.py (simulação de tecido do Blender) a partir do custodio_rig"
  }
 }

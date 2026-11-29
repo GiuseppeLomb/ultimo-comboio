@@ -25,3 +25,18 @@ Alterações (`tools/pipeline/modelos.json`): pesos do braço reparados e pontes
 no lugar das do rigging, de frente para +Z,
 altura real (Nuno 1,78 m, Custódio 1,74 m; banco com 1,9 m de comprimento), origem nos pés, ~8 000 triângulos por
 personagem e 2 000 no banco, só a textura de cor a 1024 px em KTX2, geometria meshopt.
+
+## Poly Haven (CC0)
+
+Modelos de https://polyhaven.com, licença **CC0 1.0 (domínio público)**, descarregados por `tools/pipeline/polyhaven.mjs`
+(glTF a 1K) e reduzidos por `tools/pipeline/modelos.mjs`:
+
+- metal_trash_can.glb — "Metal Trash Can": https://polyhaven.com/a/metal_trash_can (2 500 triângulos; na cena só o ferrugento)
+- weed_plant_02.glb — "Weed Plant 02": https://polyhaven.com/a/weed_plant_02 (1 500)
+- nettle_plant.glb — "Nettle Plant": https://polyhaven.com/a/nettle_plant (1 800)
+- fern_02.glb — "Fern 02": https://polyhaven.com/a/fern_02 (1 200)
+
+## Gerados
+
+- jornais_custodio.glb — jornais em tecido sobre o Custódio deitado: simulação de tecido do Blender
+  (`tools/pipeline/blender_jornais.py`), cozida numa malha.

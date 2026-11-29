@@ -15,7 +15,7 @@ export const TXT = {
   creditsSections: [
     ['Código e bibliotecas', ['three.js r187 — MIT (motor 3D, com GLTFLoader, SkeletonUtils, BufferGeometryUtils e o descodificador meshopt).', 'Shader PS1, nevoeiro, som, lógica do jogo e texturas: feitos para este jogo.']],
     ['Personagens', ['Quaternius — Ultimate Animated Characters, domínio público (CC0), via Poly Pizza.', 'Reduzidos e comprimidos com glTF-Transform e meshoptimizer (MIT).', 'Nuno, Custódio e o banco do Custódio: gerados no Higgsfield (Tripo H3.1 + rigging) por Giuseppe Teles Lombardo; pesos reparados no Blender e animações da Universal Animation Library (Quaternius, CC0).']],
-    ['Texturas', ['Texturas fotográficas da ambientCG, domínio público (CC0): Concrete036, Plaster007, Gravel043, Planks039 e RoofingTiles012A.']],
+    ['Texturas', ['Texturas fotográficas da ambientCG, domínio público (CC0): Concrete036, Plaster007, Gravel043, Planks039 e RoofingTiles012A.', 'Caixote do lixo e ervas da Poly Haven, domínio público (CC0): Metal Trash Can, Weed Plant 02, Nettle Plant, Fern 02.']],
     ['Letra', ['VT323 — Peter Hull, SIL Open Font License 1.1.']],
     ['Ferramentas', ['@napi-rs/canvas (MIT) para as montagens e para passar as imagens a WebP.', 'Blender (GPL) para limpar os modelos; não vai no jogo.', 'ffmpeg (via ffmpeg-static) só para converter o som para .m4a; não vai no jogo.', 'Playwright (Apache 2.0) para os testes no browser.']],
   ],

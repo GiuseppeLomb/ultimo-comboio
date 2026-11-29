@@ -1,5 +1,5 @@
 {
- "_nota": "Animações da Universal Animation Library (Quaternius, CC0, versões gratuitas 'Standard' do OpenGameArt) convertidas para o esqueleto de cada personagem por tools/pipeline/blender_animar.py. 'primeiro': só o primeiro fotograma (pose parada). 'chao': a anca ajusta-se para o pé mais baixo ficar no chão.",
+ "_nota": "Animações da Universal Animation Library (Quaternius, CC0, versões gratuitas 'Standard' do OpenGameArt) convertidas para o esqueleto de cada personagem por tools/pipeline/blender_animar.py. 'primeiro': só o primeiro fotograma (pose parada). 'chao': a anca ajusta-se para o pé mais baixo ficar no chão. 'lado': deitado de lado, virado para a frente, com o braço de cima caído (blender_animar.py).",
  "fontes": {
   "ual1": {
    "url": "https://opengameart.org/sites/default/files/universal_animation_librarystandard.zip",
@@ -40,6 +40,17 @@
    "ual2",
    "Zombie_Idle_Loop",
    "chao"
+  ],
+  "Isqueiro": [
+   "ual1",
+   "Idle_Torch_Loop",
+   "chao"
+  ],
+  "DeitadoLado": [
+   "ual2",
+   "LayToIdle",
+   "primeiro",
+   "lado"
   ]
  }
 }

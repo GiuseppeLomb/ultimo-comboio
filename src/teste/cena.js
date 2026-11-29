@@ -1,6 +1,7 @@
-// Cena de teste do produto (PLANO_PRODUTO.md, antes de P3–P5): banco do Custódio, 10 m de plataforma, candeeiro,
-// Nuno e Custódio, com o look L3. V1: o Custódio deitado no banco debaixo dos jornais. V4: de pé na beira, a balançar,
-// com poças e sangue. teste/cena.html?v=1|4&cam=alvo|perto|jogo. Expõe window.__cena (validação das poses).
+// Cena de teste do produto (PLANO_PRODUTO.md, antes de P3–P5): o look final com o apeadeiro completo, o banco do
+// Custódio, o candeeiro de sódio, o Nuno e o Custódio. V1: o Custódio deitado de lado no banco, com a chave na mão
+// caída e jornais em tecido sobre o corpo; o Nuno com o isqueiro aceso. V4: primeira passagem de gore.
+//   teste/cena.html?v=1|4&cam=alvo|jogo|perto&dither=0|1|2   · expõe window.__cena (validação das poses)
 import * as THREE from 'three';
 import { createRenderer, ps1Mat, U } from '../render/ps1.js';
 import { makeTextures } from '../render/textures.js';
@@ -14,22 +15,24 @@ const q = new URLSearchParams(location.search);
 const V = +(q.get('v') || 1) >= 4 ? 4 : 1, CAM = q.get('cam') || 'alvo';
 document.querySelectorAll('#info a').forEach((a) => { const u = new URLSearchParams(a.search); if (!u.has('cam')) u.set('cam', CAM); else u.set('v', V); a.search = u; });
 
-// ---------- renderizador e luz do mundo (como no jogo, look L3) ----------
+// ---------- renderizador e luz do mundo (look L3) ----------
 const W = CONFIG.world;
 CONFIG.internalPixels = 960 * 540;
-U.uFogHK.value.set(...CONFIG.l3.fogHK); U.uWetK.value = CONFIG.l3.wet;
-U.uAmbient.value.set(...W.ambient); U.uMoonDir.value.set(...W.moonDir).normalize(); U.uMoonCol.value.set(...W.moon);
-U.uFogColor.value.set(...W.fog); U.uFogNear.value = 5; U.uFogFar.value = 24;
+U.uFogHK.value.set(0.7, 0.45); U.uWetK.value = CONFIG.l3.wet;
+U.uAmbient.value.set(...W.ambient).multiplyScalar(2.0); U.uMoonDir.value.set(...W.moonDir).normalize(); U.uMoonCol.value.set(...W.moon).multiplyScalar(2.4);
+const NEV = [0.2, 0.27, 0.26]; // nevoeiro verde-água iluminado (nos alvos o fundo é nevoeiro, não preto)
+U.uFogColor.value.set(...NEV); U.uFogNear.value = 7; U.uFogFar.value = 30;
 const R = createRenderer(document.getElementById('view'), CONFIG);
+if (q.has('dither')) R.post.uDitherMode.value = +q.get('dither');
 const scene = new THREE.Scene();
-scene.background = new THREE.Color(...W.fog);
-const camera = new THREE.PerspectiveCamera(CONFIG.cam.fov, 16 / 9, 0.2, 120);
+window.__cenaObj = scene; // para inspeção nos testes
+scene.background = new THREE.Color(...NEV);
+const camera = new THREE.PerspectiveCamera(36, 16 / 9, 0.2, 140);
 const fit = () => R.resize(camera);
 addEventListener('resize', fit); fit();
 
 await document.fonts.load('16px VT323').catch(() => {});
 const T = makeTextures();
-// texturas fotográficas CC0 (como em main.js)
 await Promise.all(['concrete', 'wallExt', 'gravel', 'wood', 'roof'].map((k) => new Promise((res) => {
   const im = new Image();
   im.onload = () => { const t = T[k]; t.image = im; t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearMipmapLinearFilter; t.generateMipmaps = true; t.anisotropy = 4; t.needsUpdate = true; res(); };
@@ -37,119 +40,300 @@ await Promise.all(['concrete', 'wallExt', 'gravel', 'wood', 'roof'].map((k) => n
 })));
 const M = makeMaterials(T);
 
-// ---------- geometria simples (com cor por vértice branca, que o shader PS1 espera) ----------
+// ---------- texturas desenhadas por código ----------
+function tex(w, h, fn) {
+  const c = document.createElement('canvas'); c.width = w; c.height = h;
+  fn(c.getContext('2d'), w, h);
+  const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.colorSpace = THREE.NoColorSpace;
+  t.minFilter = THREE.LinearMipmapLinearFilter;
+  return t;
+}
+let sd = 7; const rnd = () => ((sd = (sd * 1664525 + 1013904223) >>> 0) / 4294967296);
+// painel de azulejo SANTA LUZIA (azul e branco, com moldura e juntas)
+const tAzulejo = tex(512, 160, (g, w, h) => {
+  g.fillStyle = '#dfe2da'; g.fillRect(0, 0, w, h);
+  g.strokeStyle = '#27458e'; g.lineWidth = 14; g.strokeRect(7, 7, w - 14, h - 14);
+  g.lineWidth = 3; g.strokeRect(20, 20, w - 40, h - 40);
+  g.fillStyle = '#23408a'; g.font = 'bold 64px Georgia, serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('SANTA LUZIA', w / 2, h / 2 + 4);
+  g.strokeStyle = 'rgba(70,80,80,0.35)'; g.lineWidth = 1;
+  for (let x = 0; x <= w; x += 32) { g.beginPath(); g.moveTo(x, 0); g.lineTo(x, h); g.stroke(); }
+  for (let y = 0; y <= h; y += 32) { g.beginPath(); g.moveTo(0, y); g.lineTo(w, y); g.stroke(); }
+  for (let i = 0; i < 260; i++) { g.fillStyle = `rgba(90,70,40,${rnd() * 0.25})`; g.fillRect(rnd() * w, rnd() * h, 2 + rnd() * 6, 2 + rnd() * 6); }
+});
+// linha amarela da borda, gasta
+const tAmarelo = tex(256, 16, (g, w, h) => {
+  g.fillStyle = '#b89a2a'; g.fillRect(0, 0, w, h);
+  for (let i = 0; i < 500; i++) { g.fillStyle = `rgba(60,60,55,${0.3 + rnd() * 0.6})`; g.fillRect(rnd() * w, rnd() * h, 1 + rnd() * 5, 1 + rnd() * 3); }
+});
+// sangue a escorrer (gotas verticais), mãos de sangue e poça
+const tEscorre = tex(256, 256, (g, w) => {
+  for (let i = 0; i < 26; i++) {
+    const x = rnd() * w, l = 40 + rnd() * 200, r = 2 + rnd() * 7;
+    g.fillStyle = `rgba(${90 + rnd() * 50},6,8,${0.6 + rnd() * 0.4})`;
+    g.beginPath(); g.ellipse(x, 10, r * 2.2, 10, 0, 0, 7); g.fill(); g.fillRect(x - r / 2, 10, r, l); g.beginPath(); g.arc(x, 10 + l, r * 0.9, 0, 7); g.fill();
+  }
+});
+const tMaos = tex(256, 256, (g) => {
+  const mao = (x, y, a, s) => { g.save(); g.translate(x, y); g.rotate(a); g.scale(s, s); g.fillStyle = 'rgba(120,8,10,0.92)';
+    g.beginPath(); g.ellipse(0, 0, 22, 26, 0, 0, 7); g.fill();
+    for (const [dx, dy, l] of [[-18, -26, 26], [-7, -36, 34], [5, -38, 36], [16, -32, 30], [27, -6, 22]]) { g.save(); g.translate(dx, dy); g.rotate(dx * 0.02); g.fillRect(-4, -l / 2, 8, l); g.restore(); }
+    g.restore(); };
+  mao(70, 110, -0.3, 1.1); mao(170, 150, 0.4, 1.0); mao(120, 210, 0.1, 0.8);
+});
+const tPoca = tex(256, 256, (g, w, h) => {
+  const gr = g.createRadialGradient(w / 2, h / 2, 10, w / 2, h / 2, w / 2);
+  gr.addColorStop(0, 'rgba(40,2,4,1)'); gr.addColorStop(0.75, 'rgba(55,3,5,0.95)'); gr.addColorStop(1, 'rgba(55,3,5,0)');
+  g.fillStyle = gr; g.beginPath();
+  for (let i = 0; i <= 24; i++) { const a = (i / 24) * 6.283, r = w * (0.36 + rnd() * 0.12); i ? g.lineTo(w / 2 + Math.cos(a) * r, h / 2 + Math.sin(a) * r) : g.moveTo(w / 2 + Math.cos(a) * r, h / 2 + Math.sin(a) * r); }
+  g.fill();
+});
+const decal = (t, opts = {}) => ps1Mat({ map: t, transparent: true, alphaTest: 0.05, ...opts });
+const mAmarelo = ps1Mat({ map: tAmarelo, wet: 0.6 });
+const mAzulejo = ps1Mat({ map: tAzulejo, emissive: 0x3a4048, wet: 0.5 }); // vidrado claro, lê-se mesmo à sombra do beiral
+
+// ---------- geometria (cor por vértice branca, que o shader PS1 espera; planos subdivididos a 0,5 m) ----------
 const branco = (g) => { g.setAttribute('color', new THREE.Float32BufferAttribute(new Array(g.attributes.position.count * 3).fill(1), 3)); return g; };
 const uvs = (g, su, sv) => { const a = g.attributes.uv; for (let i = 0; i < a.count; i++) a.setXY(i, a.getX(i) * su, a.getY(i) * sv); return g; };
-function plano(mat, w, d, x, y, z, { tile = 2, rx = -Math.PI / 2, ry = 0 } = {}) {
-  // subdividido a cada 0,5 m: a luz do shader é por vértice (Gouraud), como na geometria do jogo
-  const m = new THREE.Mesh(branco(uvs(new THREE.PlaneGeometry(w, d, Math.ceil(w / 0.5), Math.ceil(d / 0.5)), w / tile, d / tile)), mat);
-  m.position.set(x, y, z); m.rotation.set(rx, ry, 0); scene.add(m); return m;
+function plano(mat, w, d, x, y, z, { tile = 2, rx = -Math.PI / 2, ry = 0, rz = 0, sub = 0.5 } = {}) {
+  const m = new THREE.Mesh(branco(uvs(new THREE.PlaneGeometry(w, d, Math.max(1, Math.ceil(w / sub)), Math.max(1, Math.ceil(d / sub))), w / tile, d / tile)), mat);
+  m.position.set(x, y, z); m.rotation.set(rx, ry, rz); scene.add(m); return m;
 }
 function caixa(mat, w, h, d, x, y, z, tile = 1) {
   const m = new THREE.Mesh(branco(uvs(new THREE.BoxGeometry(w, h, d), Math.max(w, d) / tile, h / tile)), mat);
   m.position.set(x, y + h / 2, z); scene.add(m); return m;
 }
-// plataforma: 10 m de comprido (x −5..5), do muro (z −2.4) à borda (z 1.4); via à frente, 0,9 m abaixo
-const Z0 = -2.4, Z1 = 1.4, HB = 0.9;
-plano(M.concrete, 10, Z1 - Z0 - 0.4, 0, 0, (Z0 + Z1 - 0.4) / 2);
-plano(M.coping, 10, 0.4, 0, 0.004, Z1 - 0.2, { tile: 1 });
-plano(M.platFace, 10, HB, 0, -HB / 2, Z1, { rx: 0, tile: 1 });
-plano(M.gravel, 12, 4, 0, -HB, Z1 + 2, { tile: 1.5 });
-for (let x = -5.5; x <= 5.5; x += 0.65) caixa(M.sleeper, 0.22, 0.12, 2.4, x, -HB, Z1 + 1.9, 0.5);
-for (const z of [Z1 + 1.2, Z1 + 2.6]) caixa(M.rail, 12, 0.14, 0.07, 0, -HB + 0.12, z, 1);
-// muro com o painel de azulejo do apeadeiro
-plano(M.wallExt, 10, 3.4, 0, 1.7, Z0, { rx: 0, tile: 2.5 });
-plano(M.azPanel, 1.6, 0.4, -2.6, 2.1, Z0 + 0.01, { rx: 0, tile: 1.6 });
+function barra(mat, a, b, r0, r1 = r0, seg = 6) { // cilindro entre dois pontos
+  const d = new THREE.Vector3().subVectors(b, a), m = new THREE.Mesh(branco(new THREE.CylinderGeometry(r1, r0, d.length(), seg)), mat);
+  m.position.copy(a).addScaledVector(d, 0.5); m.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), d.clone().normalize()); scene.add(m); return m;
+}
+const P = (x, y, z) => new THREE.Vector3(x, y, z);
 
-// ---------- candeeiro de sódio (âmbar), com cone de luz ----------
-const LX = 1.3, LZ = -0.6, LH = STATION.lampHeight;
-caixa(M.concrete, 0.26, 0.3, 0.26, LX, 0, LZ, 0.5);
-const poste = new THREE.Mesh(branco(new THREE.CylinderGeometry(0.05, 0.07, LH, 8)), M.metal); poste.position.set(LX, LH / 2, LZ); scene.add(poste);
-const cabeca = new THREE.Mesh(branco(new THREE.BoxGeometry(0.36, 0.08, 0.18)), ps1Mat({ color: 0xffffff, emissive: 0xffa040, unlit: true }));
-cabeca.position.set(LX, LH - 0.02, LZ); scene.add(cabeca);
-const brilho = new THREE.Mesh(branco(new THREE.PlaneGeometry(2.4, 2.4)), ps1Mat({ map: T.glow, additive: true, unlit: true, color: 0xf07a24 }));
-brilho.position.set(LX, LH - 0.1, LZ); scene.add(brilho);
+// plataforma (x −6..9), borda em z 1.4; via à frente, 0,9 m abaixo, a sumir no nevoeiro
+const Z0 = -2.4, Z1 = 1.4, HB = 0.9;
+plano(M.concrete, 15, Z1 - Z0 - 0.35, 1.5, 0, (Z0 + Z1 - 0.35) / 2);
+plano(M.coping, 15, 0.35, 1.5, 0.004, Z1 - 0.175, { tile: 1 });
+plano(mAmarelo, 15, 0.09, 1.5, 0.008, Z1 - 0.26, { tile: 1.2 });
+plano(M.platFace, 15, HB, 1.5, -HB / 2, Z1, { rx: 0, tile: 1 });
+plano(M.gravel, 60, 4.5, 15, -HB, Z1 + 2.2, { tile: 1.5, sub: 1 });
+for (let x = -10; x <= 44; x += 0.65) caixa(M.sleeper, 0.22, 0.12, 2.4, x, -HB, Z1 + 1.9, 0.5);
+for (const z of [Z1 + 1.2, Z1 + 2.6]) { caixa(M.rail, 56, 0.12, 0.07, 17, -HB + 0.12, z, 1); caixa(M.railTop, 56, 0.02, 0.07, 17, -HB + 0.24, z, 1); }
+// terreno atrás da plataforma, para lá do edifício
+plano(M.dirt, 40, 14, 22, -0.02, Z0 - 7, { tile: 3, sub: 1 });
+
+// ---------- fachada: paredes, porta, janela, telhado de telha com beiral e mãos-francesas, azulejo ----------
+const FX0 = -6, FX1 = 1.2, FH = 3.0, FZ = Z0, FD = 3.2;
+plano(M.wallExt, FX1 - FX0, FH, (FX0 + FX1) / 2, FH / 2, FZ, { rx: 0, tile: 2.2 });
+plano(M.wallExt, FD, FH, FX1, FH / 2, FZ - FD / 2, { rx: 0, ry: Math.PI / 2, tile: 2.2 });
+caixa(M.wallLow, FX1 - FX0, 0.35, 0.06, (FX0 + FX1) / 2, 0, FZ + 0.03, 1); // rodapé
+// porta (moldura, folha de madeira) e janela (moldura, vidro escuro, grades)
+caixa(M.wood, 1.25, 2.35, 0.08, -1.6, 0, FZ + 0.04, 1);
+plano(M.door, 1.0, 2.15, -1.6, 1.08, FZ + 0.09, { rx: 0, tile: 1 });
+caixa(M.wood, 1.2, 1.3, 0.08, 0.15, 0.9, FZ + 0.04, 1);
+plano(M.glass, 1.0, 1.1, 0.15, 1.55, FZ + 0.09, { rx: 0, tile: 1 });
+for (let i = 0; i < 4; i++) caixa(M.metalDark, 0.025, 1.1, 0.025, -0.24 + i * 0.26, 1.0, FZ + 0.12, 1);
+plano(mAzulejo, 2.2, 0.69, -4.0, 2.05, FZ + 0.03, { rx: 0, tile: 2.2 });
+// telhado: água da frente, do cume (z −4) ao beiral (z −1.35), com tabeira, viga e mãos-francesas; empena
 {
-  const h = LH - 0.15, g = new THREE.CylinderGeometry(0.14, 1.9, h, 18, 6, true), p = g.attributes.position, col = [];
-  for (let i = 0; i < p.count; i++) { const y = (p.getY(i) + h / 2) / h, k = Math.pow(y, 1.6) * 0.9 + 0.04; col.push(0.3 * k, 0.15 * k, 0.045 * k); }
+  const zr = FZ - FD / 2, yr = FH + 1.1, ze = FZ + 0.7, ye = FH - 0.05;
+  const len = Math.hypot(yr - ye, ze - zr), ang = Math.atan2(yr - ye, ze - zr);
+  const t = plano(M.roof, FX1 - FX0 + 0.5, len, (FX0 + FX1) / 2, (yr + ye) / 2, (zr + ze) / 2, { rx: -Math.PI / 2 + ang, tile: 1.1 });
+  t.position.y += 0.02;
+  caixa(M.wood, FX1 - FX0 + 0.5, 0.18, 0.05, (FX0 + FX1) / 2, ye - 0.12, ze, 1); // tabeira
+  caixa(M.wood, FX1 - FX0 + 0.3, 0.12, 0.12, (FX0 + FX1) / 2, FH - 0.45, ze - 0.1, 1); // viga do beiral
+  for (const x of [FX0 + 0.4, -3.4, -0.9, FX1 - 0.3]) {
+    barra(M.wood, P(x, FH - 1.05, FZ + 0.06), P(x, FH - 0.36, ze - 0.12), 0.05); // mão-francesa
+    barra(M.wood, P(x, FH - 0.36, FZ + 0.05), P(x, FH - 0.36, ze - 0.05), 0.045); // cachorro
+  }
+  plano(M.wallExt, FD, 1.25, FX1 + 0.01, FH + 0.6, FZ - FD / 2, { rx: 0, ry: Math.PI / 2, tile: 2.2 }); // empena
+}
+
+// ---------- candeeiro de sódio: poste, braço curvo, cúpula; luz âmbar ----------
+const LX = 1.6, LZ = 0.55, LH = STATION.lampHeight;
+caixa(M.concrete, 0.3, 0.3, 0.3, LX, 0, LZ, 0.5);
+barra(M.metalDark, P(LX, 0.3, LZ), P(LX, LH - 0.1, LZ), 0.06, 0.045, 8);
+const braco = new THREE.CubicBezierCurve3(P(LX, LH - 0.12, LZ), P(LX, LH + 0.35, LZ), P(LX - 0.15, LH + 0.42, LZ - 0.5), P(LX - 0.2, LH + 0.2, LZ - 0.72));
+scene.add(new THREE.Mesh(branco(new THREE.TubeGeometry(braco, 12, 0.03, 6)), M.metalDark));
+const HX = LX - 0.2, HY = LH + 0.12, HZ = LZ - 0.74;
+const cupula = new THREE.Mesh(branco(new THREE.SphereGeometry(0.22, 12, 6, 0, 6.283, 0, Math.PI / 2)), M.metalDark);
+cupula.position.set(HX, HY, HZ); cupula.scale.set(1, 0.6, 1); scene.add(cupula);
+const lampada = new THREE.Mesh(branco(new THREE.CircleGeometry(0.16, 12)), ps1Mat({ color: 0xffffff, emissive: 0xffb050, unlit: true }));
+lampada.position.set(HX, HY - 0.01, HZ); lampada.rotation.x = Math.PI / 2; scene.add(lampada);
+const brilho = new THREE.Mesh(branco(new THREE.PlaneGeometry(0.55, 0.55)), ps1Mat({ map: T.glow, additive: true, unlit: true, color: 0xb05514 }));
+brilho.position.set(HX, HY - 0.08, HZ); scene.add(brilho);
+{
+  const h = HY - 0.05, g = new THREE.CylinderGeometry(0.16, 1.5, h, 18, 6, true), p = g.attributes.position, col = [];
+  for (let i = 0; i < p.count; i++) { const y = (p.getY(i) + h / 2) / h, k = Math.pow(y, 2.2) * 0.9 + 0.02; col.push(0.11 * k, 0.055 * k, 0.016 * k); }
   g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3));
   const cone = new THREE.Mesh(g, ps1Mat({ additive: true, unlit: true, color: 0xffffff, fogMode: 1 }));
-  cone.position.set(LX, h / 2, LZ); scene.add(cone);
+  cone.position.set(HX, h / 2, HZ); scene.add(cone);
+}
+// placa do apeadeiro em dois postes (com letras caídas na V4) e vedação de postes e arame
+{
+  const sx = 4.6, sz = Z0 + 0.35;
+  for (const dx of [-0.75, 0.75]) barra(M.metalDark, P(sx + dx, 0, sz), P(sx + dx, 2.25, sz), 0.04);
+  caixa(M.metalDark, 1.75, 0.5, 0.04, sx, 1.8, sz, 1);
+  plano(ps1Mat({ map: V === 4 ? T.signSantaLuziaRot : T.signSantaLuzia, emissive: 0x161a22 }), 1.7, 0.44, sx, 2.05, sz + 0.025, { rx: 0, tile: 1.7 });
+  for (let x = 2.2; x <= 26; x += 2.1) barra(M.woodRaw, P(x, -0.05, Z0 - 0.35), P(x + (rnd() - 0.5) * 0.06, 1.25, Z0 - 0.35), 0.045);
+  for (const y of [0.45, 0.8, 1.12]) caixa(M.metalDark, 24, 0.012, 0.012, 14.1, y, Z0 - 0.35, 1);
+}
+// árvores despidas no nevoeiro (procedimentais: tronco e ramos em três níveis)
+function arvore(x, z, h) {
+  const ramo = (a, dir, len, r, n) => {
+    const b = a.clone().addScaledVector(dir, len); barra(M.bark, a, b, r, r * 0.7, 5);
+    if (n === 0) return;
+    for (let k = 0; k < 3; k++) {
+      const d = dir.clone().applyAxisAngle(P(0, 1, 0), rnd() * 6.283).applyAxisAngle(P(1, 0, 0), (rnd() - 0.5) * 1.1).add(P(0, 0.45, 0)).normalize();
+      ramo(b, d, len * (0.55 + rnd() * 0.2), r * 0.62, n - 1);
+    }
+  };
+  ramo(P(x, -0.05, z), P((rnd() - 0.5) * 0.15, 1, (rnd() - 0.5) * 0.15).normalize(), h * 0.42, 0.13 + h * 0.012, 3);
+}
+for (const [x, z, h] of [[5, -6, 7], [9, -8.5, 8], [13.5, -5.5, 6.5], [18, -9, 9], [23, -6.5, 7.5], [-8, -8, 7], [29, -10, 8], [12, 9, 7], [20, 10.5, 8.5], [3, 11, 6]]) arvore(x, z, h);
+
+// ---------- poças, jornais e beatas no chão ----------
+// poças: água a refletir o nevoeiro claro (e as luzes, em riscos), com bordo irregular
+const tAgua = tex(128, 128, (g, w, h) => {
+  const gr = g.createRadialGradient(w / 2, h / 2, 4, w / 2, h / 2, w / 2);
+  gr.addColorStop(0, 'rgba(120,150,146,1)'); gr.addColorStop(0.8, 'rgba(96,124,120,1)'); gr.addColorStop(1, 'rgba(96,124,120,0)');
+  g.fillStyle = gr; g.beginPath();
+  for (let i = 0; i <= 20; i++) { const a = (i / 20) * 6.283, r = w * (0.32 + rnd() * 0.16); i ? g.lineTo(w / 2 + Math.cos(a) * r, h / 2 + Math.sin(a) * r) : g.moveTo(w / 2 + Math.cos(a) * r, h / 2 + Math.sin(a) * r); }
+  g.fill();
+});
+const mPoca = ps1Mat({ map: tAgua, emissive: 0x1e302e, wet: 1 });
+for (const [x, z, s] of [[-0.6, 0.6, 1.3], [2.6, -0.4, 1.0], [-2.2, -0.2, 0.8], [5.5, 0.6, 1.5], [0.8, -1.6, 0.7], [1.2, 1.0, 0.9]]) plano(mPoca, s, s * 0.6, x, 0.006, z, { tile: s, rz: rnd() * 3 });
+for (let i = 0; i < 5; i++) plano(M.newspaper, 0.45, 0.32, -4.4 + rnd() * 3.5, 0.01 + i * 0.002, -1.1 + rnd() * 1.6, { tile: 0.45, rz: rnd() * 6 });
+const mBeata = ps1Mat({ color: 0xd8d2c0 });
+for (let i = 0; i < 14; i++) {
+  const b = new THREE.Mesh(branco(new THREE.CylinderGeometry(0.006, 0.006, 0.045, 5)), mBeata);
+  b.position.set(-4.6 + rnd() * 3.2, 0.007, -1.9 + rnd() * 2.2); b.rotation.set(Math.PI / 2, 0, rnd() * 6.283); scene.add(b);
 }
 
 // ---------- modelos (GLB com geometria meshopt e textura KTX2) ----------
 const L = gltfLoader(R.renderer);
-const [gBanco, gNuno, gCust] = await Promise.all(['banco_custodio', 'nuno_rig', 'custodio_rig'].map((n) => L.loadAsync('../assets/modelos/' + n + '.glb')));
-function ps1(g, wet = 0) {
-  g.scene.traverse((o) => {
+const nomes = ['banco_custodio', 'nuno_rig', 'custodio_rig', 'metal_trash_can', 'weed_plant_02', 'nettle_plant', 'fern_02', 'jornais_custodio'];
+const G = Object.fromEntries(await Promise.all(nomes.map(async (n) => [n, await L.loadAsync('../assets/modelos/' + n + '.glb')])));
+function ps1(root, { wet = 0, rim = [0.05, 0.07, 0.07], mat = null, wrap = 0.35, claro = 1 } = {}) {
+  root.traverse((o) => {
     if (!o.isMesh) return;
-    const m = ps1Mat({ map: o.material.map, wet, wrap: 0.35, rim: [0.05, 0.07, 0.07] });
+    const m = mat || ps1Mat({ map: o.material.map, wet, wrap, rim });
+    if (!mat) m.uniforms.uColor.value.setScalar(claro); // texturas escuras (ervas, caixote) mais claras
     m.vertexColors = false; o.material = m; o.frustumCulled = false;
   });
-  scene.add(g.scene); return g.scene;
+  return root;
 }
-const banco = ps1(gBanco, 0.25);
-banco.position.set(-1.6, 0, Z0 + 0.75);
+const copia = (n, opts) => { const o = ps1(G[n].scene.clone(true), opts); scene.add(o); return o; };
+const banco = ps1(G.banco_custodio.scene, { wet: 0.25 }); scene.add(banco);
+banco.position.set(-3.1, 0, Z0 + 0.72);
 const MB = medirBanco(banco);
-const nuno = ps1(gNuno), cust = ps1(gCust);
+// caixote: só um dos dois caixotes do modelo da Poly Haven
+{
+  const c = copia('metal_trash_can', { wet: 0.35, wrap: 0.6, rim: [0.1, 0.14, 0.14], claro: 1.5 });
+  // fica o ferrugento e sem tampa, como no alvo; põe-no no sítio pela sua própria caixa
+  c.traverse((o) => { if (o.isMesh && !/rust/.test(o.name)) o.visible = false; });
+  c.updateMatrixWorld(true);
+  const bb = new THREE.Box3(); c.traverse((o) => { if (o.isMesh && o.visible) bb.expandByObject(o); });
+  c.position.set(-5.0 - (bb.min.x + bb.max.x) / 2, 0, -1.75 - (bb.min.z + bb.max.z) / 2); c.rotation.y = 0;
+}
+// ervas: nas juntas da borda, na base da fachada, junto à vedação e no terreno
+const ervas = ['weed_plant_02', 'nettle_plant', 'fern_02'];
+for (let i = 0; i < 34; i++) {
+  const n = ervas[i % 3], e = copia(n, { rim: [0.08, 0.12, 0.1], wrap: 1, claro: 3.0 });
+  const sitio = i % 4;
+  const [x, z] = sitio === 0 ? [-5 + rnd() * 14, Z1 - 0.42 + rnd() * 0.06] : sitio === 1 ? [-5.8 + rnd() * 6.5, Z0 + 0.12] : sitio === 2 ? [2 + rnd() * 22, Z0 - 0.3 - rnd() * 0.5] : [3 + rnd() * 25, Z0 - 1.5 - rnd() * 9];
+  e.position.set(x, 0, z); e.rotation.y = rnd() * 6.283; e.scale.setScalar((n === 'weed_plant_02' ? 2.2 : 1) * (0.7 + rnd() * 0.6));
+}
+
+// personagens com luz de recorte (verde-água) a separá-las do fundo
+const RIM = [0.16, 0.24, 0.23];
+const nuno = ps1(G.nuno_rig.scene, { rim: RIM }), cust = ps1(G.custodio_rig.scene, { rim: [0.22, 0.32, 0.3], claro: 1.7, wrap: 0.6 });
+scene.add(nuno, cust);
 const mixers = [];
-function tocar(g, o, nome) { const mx = new THREE.AnimationMixer(o); mx.clipAction(THREE.AnimationClip.findByName(g.animations, nome)).play(); mixers.push(mx); return mx; }
-tocar(gNuno, nuno, 'Parado');
-const mxC = tocar(gCust, cust, V === 1 ? 'Deitado' : 'Balancar');
-mxC.update(0.01);
+const tocar = (g, o, nome) => { const mx = new THREE.AnimationMixer(o); mx.clipAction(THREE.AnimationClip.findByName(g.animations, nome)).play(); mixers.push(mx); return mx; };
+const mxN = tocar(G.nuno_rig, nuno, 'Isqueiro');
+const mxC = tocar(G.custodio_rig, cust, V === 1 ? 'DeitadoLado' : 'Balancar');
+mxC.update(0.01); mxN.update(0.3);
+const osso = (o, n) => o.getObjectByName(n);
+const maisAlta = (o, sinal) => { o.updateMatrixWorld(true); return ['LeftHand', 'RightHand'].map((n) => [n, new THREE.Vector3().setFromMatrixPosition(osso(o, n).matrixWorld).y]).sort((a, b) => sinal * (b[1] - a[1]))[0][0]; };
+let chave = null, maoChave = null;
 if (V === 1) {
   deitar(cust, banco, MB, -1);
-  // jornais por cima do corpo, um pouco inclinados
-  const b = new THREE.Box3().setFromObject(cust, true), rnd = (k) => Math.sin(k * 91.7) * 0.5 + 0.5;
-  for (let i = 0; i < 6; i++) {
-    const w = 0.55 + rnd(i) * 0.2, j = new THREE.Mesh(branco(new THREE.PlaneGeometry(w, w * 0.75)), M.newspaper);
-    j.position.set(b.min.x + 0.3 + (i * (b.max.x - b.min.x - 0.5)) / 5, MB.seatY + 0.4 + i * 0.006, (b.min.z + b.max.z) / 2 + (rnd(i + 7) - 0.5) * 0.12); // por cima do corpo
-    j.rotation.set(-Math.PI / 2 + (rnd(i + 3) - 0.5) * 0.35, 0, (rnd(i + 5) - 0.5) * 0.9);
-    scene.add(j);
-  }
-  nuno.position.set(0.3, 0, -0.4); nuno.rotation.y = -1.9;
+  // jornais em tecido (blender_jornais.py), no referencial da personagem
+  cust.add(ps1(G.jornais_custodio.scene, { mat: M.newspaper }));
+  // chave na mão que cai
+  maoChave = osso(cust, maisAlta(cust, -1));
+  chave = new THREE.Group();
+  const mChave = ps1Mat({ color: 0xc8b890, emissive: 0x3a3020, wet: 1 }); // latão gasto, com brilho
+  const anel = new THREE.Mesh(branco(new THREE.TorusGeometry(0.022, 0.006, 5, 10)), mChave); chave.add(anel);
+  const haste = new THREE.Mesh(branco(new THREE.BoxGeometry(0.01, 0.075, 0.005)), mChave); haste.position.y = -0.058; chave.add(haste);
+  const dente = new THREE.Mesh(branco(new THREE.BoxGeometry(0.024, 0.014, 0.005)), mChave); dente.position.set(0.014, -0.088, 0); chave.add(dente);
+  scene.add(chave);
+  nuno.position.set(-1.1, 0, -0.5); nuno.rotation.y = -2.2;
 } else {
-  cust.position.set(2.3, 0, Z1 - 0.3); cust.rotation.y = -Math.PI / 2 - 0.35; // na beira, perto do candeeiro, virado para o Nuno
-  nuno.position.set(-0.2, 0, -0.2); nuno.rotation.y = 1.25;
-  // V4: poças escuras e sangue no chão
-  for (const [x, z, s] of [[0.6, 0.4, 1.4], [2.2, -0.9, 1.0], [-2.6, 0.7, 1.2]]) plano(M.puddle, s, s * 0.55, x, 0.006, z, { tile: s });
-  for (const [x, z, s] of [[-1.2, -0.9, 1.1], [2.6, 0.9, 0.9]]) plano(M.bloodFloor, s, s * 0.7, x, 0.008, z, { tile: s });
+  cust.position.set(2.6, 0, Z1 - 0.45); cust.rotation.y = -Math.PI / 2 - 0.4; // na beira, virado para o Nuno
+  nuno.position.set(-1.6, 0, -0.6); nuno.rotation.y = 1.3;
 }
-// isqueiro aceso na mão do Nuno: chama e luz âmbar pequena
-const chama = new THREE.Mesh(branco(new THREE.PlaneGeometry(0.06, 0.1)), M.flame);
+// V4, gore (primeira passagem): sangue a escorrer da fachada, do azulejo e da placa; mãos no banco; poça escura e
+// brilhante a crescer; jornais encharcados. O resto fica para P7.
+let poca = null;
+if (V === 4) {
+  const mE = decal(tEscorre, { wet: 0.8 }), mM = decal(tMaos, { wet: 0.7 }), mP = decal(tPoca, { wet: 1, emissive: 0x050000 });
+  for (const [x, y, w, h] of [[-4.9, 1.4, 1.2, 1.6], [-4.0, 1.75, 2.2, 1.0], [-2.6, 1.1, 1.0, 2.0], [-0.6, 1.6, 0.9, 1.5], [0.6, 0.9, 0.8, 1.4]]) plano(mE, w, h, x, y, FZ + 0.1, { rx: 0, tile: Math.max(w, h) });
+  plano(mE, 1.6, 0.9, 4.6, 1.7, Z0 + 0.4, { rx: 0, tile: 1.6 });
+  plano(mM, 0.9, 0.9, banco.position.x - 0.3, MB.seatY + 0.01, banco.position.z + 0.06, { tile: 0.9 });
+  plano(mM, 0.9, 0.5, banco.position.x + 0.2, MB.seatY + 0.32, banco.position.z - 0.2, { rx: -0.25, tile: 0.9 });
+  poca = plano(mP, 1.8, 1.8, -1.9, 0.012, -0.9, { tile: 1.8 });
+  const mJ = ps1Mat({ map: T.newspaper, color: 0x8a4a3a, wet: 0.9 });
+  for (let i = 0; i < 6; i++) plano(mJ, 0.45, 0.32, -3 + rnd() * 4, 0.015 + i * 0.002, -1.2 + rnd() * 1.8, { tile: 0.45, rz: rnd() * 6 });
+}
+// isqueiro aceso na mão levantada do Nuno: chama e luz âmbar pequena
+const chama = new THREE.Mesh(branco(new THREE.PlaneGeometry(0.05, 0.09)), M.flame);
 scene.add(chama);
-const mao = nuno.getObjectByName('RightHand');
+const maoNuno = osso(nuno, maisAlta(nuno, 1));
 
-// ---------- câmaras ----------
+// ---------- câmaras: a três quartos como nos alvos (52°) e a do jogo atual (58°, de frente para a fachada) ----------
+function orbita(alvo, pitchDeg, yawDeg, dist) {
+  const p = THREE.MathUtils.degToRad(pitchDeg), y = THREE.MathUtils.degToRad(yawDeg);
+  return { pos: [alvo[0] - Math.cos(y) * Math.cos(p) * dist, alvo[1] + Math.sin(p) * dist, alvo[2] + Math.sin(y) * Math.cos(p) * dist], look: alvo };
+}
+const nP = nuno.position, p58 = THREE.MathUtils.degToRad(58);
 const CAMS = {
-  alvo: { pos: [-6.2, 4.6, 3.2], look: [0.8, 0.3, -0.9] },
-  perto: { pos: [-1.6, 1.55, 0.75], look: [-1.6, 0.45, -1.7] },
-  jogo: { pos: [0, 6.1, 3.6], look: [0, 0.6, -0.8] },
+  // a três quartos como nos alvos: 52° de rotação em relação à fachada (yaw 38) e 35° de inclinação;
+  // ?pitch=&yaw=&dist= para experimentar outros ângulos (ex.: pitch=50 para 50° de inclinação)
+  alvo: { ...orbita([+(q.get('ax') || -1.0), 1.35, -0.9], +(q.get('pitch') || 35), +(q.get('yaw') || 38), +(q.get('dist') || 9.2)), fov: 40 },
+  jogo: { pos: [nP.x, 0.8 + Math.sin(p58) * 7.4, nP.z + Math.cos(p58) * 7.4], look: [nP.x, 0.8, nP.z], fov: CONFIG.cam.fov },
+  perto: { pos: [-3.0, 1.7, 0.7], look: [-3.1, 0.5, -1.7], fov: 40 },
 };
 const C = CAMS[CAM] || CAMS.alvo;
+camera.fov = C.fov; camera.updateProjectionMatrix();
 camera.position.set(...C.pos); camera.lookAt(...C.look);
 
-// ---------- luzes do shader: o candeeiro âmbar e o isqueiro ----------
-const AMB = STATION.lampAmber, LIT = CONFIG.lighter;
+// ---------- luzes do shader: o candeeiro âmbar, o isqueiro e um candeeiro frio ao fundo ----------
+const AMB = STATION.lampAmber, LIT = CONFIG.lighter, FRIO = STATION.lampCold;
+const tmp = new THREE.Vector3();
 function luzes(t) {
-  U.uLightPos.value[0].set(LX, LH - 0.1, LZ);
+  U.uLightPos.value[0].set(HX, HY - 0.15, HZ);
   U.uLightCol.value[0].set(...AMB.color.map((c) => c * AMB.intensity));
   U.uLightRange.value[0] = AMB.range;
-  const p = new THREE.Vector3().setFromMatrixPosition(mao.matrixWorld);
+  const p = tmp.setFromMatrixPosition(maoNuno.matrixWorld);
   const fl = 0.85 + Math.sin(t * 23) * 0.08 + Math.sin(t * 37) * 0.05;
-  U.uLightPos.value[1].copy(p).add(new THREE.Vector3(0, 0.12, 0));
+  U.uLightPos.value[1].copy(p).add(new THREE.Vector3(0, 0.1, 0));
   U.uLightCol.value[1].set(...LIT.color.map((c) => c * LIT.intensity * fl));
   U.uLightRange.value[1] = LIT.range;
-  U.uLightCount.value = 2;
-  chama.position.copy(p).add(new THREE.Vector3(0, 0.12, 0)); chama.quaternion.copy(camera.quaternion);
+  U.uLightPos.value[2].set(11, LH - 0.1, 0.4);
+  U.uLightCol.value[2].set(...FRIO.color.map((c) => c * FRIO.intensity * 0.9));
+  U.uLightRange.value[2] = FRIO.range;
+  U.uLightCount.value = 3;
+  chama.position.copy(p).add(new THREE.Vector3(0, 0.1, 0)); chama.quaternion.copy(camera.quaternion);
   brilho.quaternion.copy(camera.quaternion);
+  if (chave) chave.position.setFromMatrixPosition(maoChave.matrixWorld).add(new THREE.Vector3(0, -0.04, 0.03));
+  if (poca) { const k = 0.35 + 0.65 * Math.min(1, (t % 24) / 18); poca.scale.set(k, k, 1); }
 }
 
 // ---------- validação das poses (a mesma regra do tools/pipeline/validar_poses.cjs) ----------
 scene.updateMatrixWorld(true);
 window.__cena = { v: V, cam: CAM, assento: MB.seatY,
   custodio: V === 1 ? validar(cust, { chao: false, banco: MB, maos: false }) : validar(cust, { chao: true }),
-  nuno: validar(nuno, { chao: true }) };
+  nuno: validar(nuno, { chao: true, maosMin: -0.35 }) };
 
 const timer = new THREE.Timer();
 let frames = 0;
@@ -159,8 +343,8 @@ R.renderer.setAnimationLoop(() => {
   for (const mx of mixers) mx.update(dt);
   if (V === 1) mxC.setTime(0);
   scene.updateMatrixWorld(true);
-  luzes(t);
+  luzes(q.has('t') ? +q.get('t') : t);
   R.post.uTime.value = t;
   R.render(scene, camera);
-  if (++frames === 20) window.__pronta = true;
+  if (++frames === 30) window.__pronta = true;
 });

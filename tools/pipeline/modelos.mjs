@@ -117,6 +117,11 @@ async function main() {
       const out = execFileSync(blender, ['-b', '--factory-startup', '-P', join(R, 'tools', 'pipeline', 'blender_limpar.py'), '--', src, tmp, ...cfg.blender, ...extra], { encoding: 'utf8', maxBuffer: 64 << 20 });
       for (const l of out.split('\n')) if (/^(RESUMO|FRENTE|BANCO|ALTURA|RELIGAR|FORA|ANIMAR)/.test(l)) console.log('  ' + l.replace(/ \S+ -> \S+:/, ':'));
       src = tmp;
+      // jornais em tecido sobre a personagem deitada (blender_jornais.py), gravados como fonte de outro modelo
+      if (cfg.jornais) {
+        const o2 = execFileSync(blender, ['-b', '--factory-startup', '-P', join(R, 'tools', 'pipeline', 'blender_jornais.py'), '--', tmp, join(SRC, cfg.jornais.saida + '.glb'), cfg.jornais.pose], { encoding: 'utf8', maxBuffer: 64 << 20 });
+        for (const l of o2.split('\n')) if (/^JORNAIS/.test(l)) console.log('  ' + l);
+      }
     }
     const doc = await io.read(src);
     // 2) só a textura de cor (o shader do jogo não usa normais nem metal/rugosidade)

@@ -39,6 +39,44 @@ def _usar(obj, act):
 def _rot(M):
     return M.decompose()[1]
 
+def _world(arm, n):
+    return arm.matrix_world @ arm.pose.bones[n].matrix
+
+def _set_world(arm, n, W):
+    arm.pose.bones[n].matrix = arm.matrix_world.inverted() @ W
+    bpy.context.view_layer.update()
+
+def _de_lado(arm, nomes):
+    """Pose deitada de costas → de lado, com o peito virado para −Y do Blender (a frente, glTF +Z) e o braço de cima
+    a cair para o chão, um pouco para a frente. Opera em mundo e grava as chaves no fotograma 0."""
+    bpy.context.view_layer.update()
+    hip, head = _world(arm, 'Hips').translation, _world(arm, 'Head').translation
+    eixo = (head - hip); eixo.z = 0; eixo.normalize()
+    best = None
+    for ang in (math.pi / 2, -math.pi / 2):
+        n = Matrix.Rotation(ang, 3, eixo) @ Vector((0, 0, 1))  # o peito estava virado para cima
+        if best is None or n.y < best[1]: best = (ang, n.y)
+    R = Matrix.Rotation(best[0], 4, eixo)
+    W = _world(arm, 'Hips')
+    _set_world(arm, 'Hips', Matrix.Translation(hip) @ R @ Matrix.Translation(-hip) @ W)
+    # o braço de cima (o mais alto depois de rodar) cai
+    lado = 'Left' if _world(arm, 'LeftArm').translation.z > _world(arm, 'RightArm').translation.z else 'Right'
+    queda = Vector((0, -0.35, -1)).normalized()
+    cadeia = [lado + 'Arm', lado + 'ForeArm', lado + 'Hand']
+    for i, n in enumerate(cadeia):
+        Wb = _world(arm, n)
+        fim = _world(arm, cadeia[i + 1]).translation if i + 1 < len(cadeia) else Wb.translation + Wb.to_3x3() @ Vector((0, 0.1, 0))
+        d = (fim - Wb.translation).normalized()
+        q = d.rotation_difference(queda).to_matrix().to_4x4()
+        p0 = Wb.translation
+        _set_world(arm, n, Matrix.Translation(p0) @ q @ Matrix.Translation(-p0) @ Wb)
+    for n in nomes:
+        pb = arm.pose.bones[n]
+        pb.rotation_mode = 'QUATERNION'
+        pb.keyframe_insert('rotation_quaternion', frame=0)
+        if n == 'Hips': pb.keyframe_insert('location', frame=0)
+    print(f'ANIMAR de lado: rodado {math.degrees(best[0]):.0f}° sobre o eixo do corpo; braço caído: {lado}')
+
 def animar(tgt, cfg):
     scene = bpy.context.scene
     fontes = {k: _importar(p) for k, p in cfg['fontes'].items()}
@@ -143,6 +181,8 @@ def animar(tgt, cfg):
                 if loc is not None:
                     pb.location = loc
                     pb.keyframe_insert('location', frame=i)
+        if 'lado' in modo:  # deitado de lado, virado para a frente (glTF +Z), com o braço de cima caído
+            _de_lado(tgt, [t for t, _ in pares])
         if len(frames) == 1:  # pose parada: repete a chave para durar um segundo
             for t, _ in pares:
                 pb = tgt.pose.bones[t]
