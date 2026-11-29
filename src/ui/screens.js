@@ -64,10 +64,11 @@ export function createScreens(TXT, settings, ENDINGS) {
     const progress = meta.introSeen || Object.keys(meta.clues).length > 0 || meta.endings.length > 0;
     $('stContinue').hidden = !progress;
     endingsList(meta.endings);
+    document.body.classList.add('out');
     start.classList.remove('off');
     ($('stContinue').hidden ? $('stEnter') : $('stContinue')).focus({ preventScroll: true });
   }
-  const hideTitle = () => start.classList.add('off');
+  const hideTitle = () => { start.classList.add('off'); document.body.classList.remove('out'); };
 
   function ask() {
     return new Promise((res) => {
@@ -118,6 +119,7 @@ export function createScreens(TXT, settings, ENDINGS) {
   async function showEnding(n, { slides, found }) {
     const img = ending.querySelector('.ed-img'), txt = ending.querySelector('.ed-text'), card = ending.querySelector('.ed-card');
     ending.classList.add('on');
+    document.body.classList.add('out');
     card.hidden = true;
     for (const s of slides) {
       img.textContent = '';

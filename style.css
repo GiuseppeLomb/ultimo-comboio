@@ -279,6 +279,7 @@ body.rm #stFog, body.rm #stLights i { animation: none; }
 #credits .cr-scroll { text-align: left; }
 #warnScreen { background: #060807; }
 #pause { z-index: 50; } /* também por cima do título (Definições) */
+body.out #topBtns, body.out #hud, body.out #useChip { display: none; } /* fora do jogo: aviso, título, créditos, finais */
 #credits .cr-scroll { overflow-y: auto; max-width: 44em; width: 100%; flex: 1; color: var(--ink); font-size: calc(19px * var(--ts)); line-height: 1.35; padding-right: 8px; }
 #credits h2 { font-size: calc(40px * var(--ts)); margin: 8px 0 0; font-weight: normal; letter-spacing: 3px; }
 #credits .cr-by { color: var(--dim); margin-top: 2px; }
