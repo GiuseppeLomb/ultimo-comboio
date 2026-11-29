@@ -123,6 +123,12 @@ Depois de pôr imagens em `assets/imagens/<id>.png`: `node tools/listar-imagens.
 - Testado no browser (1280×720 e 390×844, consola sem erros): aviso, título com e sem progresso, confirmação, créditos até ao fim, Definições a partir do título, finais 3 (com Inês) e 4 até ao cartão e de volta ao título com o final marcado, final 2 a partir do jogo.
 - Limitação: `img_final_troca` e `img_final_alvorada_1` ainda não existem (aparecem o marcador escuro e, no 4, a luz branca).
 
+## Produto — cena de teste, passo 2: modelos limpos
+- Nuno, Custódio e o banco do Custódio (gerados no Higgsfield) em `assets/modelos/fontes/` (originais) e as imagens de origem em `docs/plano/fontes_3d/`. Registados em `assets/modelos/LICENCA.md`, no README e nos créditos do jogo.
+- `tools/pipeline/modelos.mjs` + `modelos.json`: Blender por linha de comandos (`blender_limpar.py`) e depois glTF-Transform. Resultado: Nuno 1,78 m, 8 000 triângulos, 240 KB; Custódio 1,74 m, 8 000 triângulos, 271 KB; banco 1,9 m, 2 000 triângulos, 217 KB. Só a textura de cor, a 1024 px em KTX2 (as de normais e metal/rugosidade não são usadas pelo shader); de frente para +Z; origem nos pés.
+- **Problema nos rigs gerados, corrigido:** o esqueleto vinha encaixado 90° rodado em relação à malha, com pesos por proximidade (o osso `LeftUpLeg` apanhava a frente das duas coxas). Em repouso não se nota; ao dobrar um joelho, a perna ia para o lado. O script deteta pela geometria (ombros e pés), roda a malha para coincidir com o esqueleto e recalcula os pesos com a ponderação automática do Blender, com a malha ligada nas costuras das UV. Também tira a "Icosphere" de 1 m que o rig traz (contava na altura).
+- **Limitação:** pesos automáticos numa malha gerada não são perfeitos: o casaco comprido do Custódio estica quando o joelho dobra muito. Confere-se no teste das mãos e dos pés com as animações.
+
 ## Produto — cena de teste, passo 1: KTX2 ativo
 - KTX-Software 4.4.2 encontrado no PATH (`ktx` e `toktx`). `tools/pipeline/modelos.mjs` passa as texturas dos modelos a KTX2: reduz para 1024 px ou menos (múltiplos de 4), passa a PNG e codifica em ETC1S (cor) ou UASTC (normais e máscaras), com mipmaps.
 - No jogo: `KTX2Loader` e o transcodificador Basis em `vendor/three/addons/` e um carregador partilhado (`src/render/loaders.js`, meshopt + KTX2). Testado no browser: uma textura de 512 px com 10 mipmaps descodificada e transcodificada para o formato da GPU, sem erros.

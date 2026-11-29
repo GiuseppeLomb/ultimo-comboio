@@ -30,6 +30,15 @@ export function findKtx() {
   return null;
 }
 
+// Blender: no PATH ou a versão mais recente em C:/Program Files/Blender Foundation
+export function findBlender() {
+  for (const d of (process.env.PATH || '').split(process.platform === 'win32' ? ';' : ':')) for (const e of ['', '.exe']) { const f = join(d, 'blender' + e); if (d && existsSync(f)) return f; }
+  const base = 'C:/Program Files/Blender Foundation';
+  if (!existsSync(base)) return null;
+  const v = readdirSync(base).filter((n) => /^Blender/.test(n)).sort((a, b) => a.localeCompare(b, undefined, { numeric: true })).pop();
+  return v && existsSync(join(base, v, 'blender.exe')) ? join(base, v, 'blender.exe') : null;
+}
+
 // texturas de cor em ETC1S (pequenas); normais e máscaras em UASTC (mais fiéis). Antes: reduzidas para
 // MAXTEX px no lado maior (múltiplos de 4) e passadas a PNG RGBA (o ktx não lê todos os formatos de entrada).
 export const MAXTEX = 1024;
@@ -68,10 +77,24 @@ async function main() {
   const ktx = findKtx();
   console.log(ktx ? 'KTX-Software: ' + ktx.bin : 'KTX-Software: não encontrado (texturas sem KTX2)');
   const only = process.argv.slice(2);
+  const CFG = JSON.parse(readFileSync(join(R, 'tools', 'pipeline', 'modelos.json'), 'utf8'));
   for (const f of readdirSync(SRC).filter((n) => n.endsWith('.glb'))) {
     const nome = f.replace(/\.glb$/, '');
     if (only.length && !only.includes(nome)) continue;
-    const doc = await io.read(join(SRC, f));
+    const cfg = CFG[nome] || {};
+    let src = join(SRC, f);
+    // 1) limpeza no Blender (escala, frente, origem, redução), se o modelo tiver opções em modelos.json
+    if (cfg.blender) {
+      const blender = findBlender();
+      if (!blender) throw new Error('Blender não encontrado (PATH ou C:/Program Files/Blender Foundation)');
+      const tmp = join(tmpdir(), `uc-${nome}-limpo.glb`);
+      const out = execFileSync(blender, ['-b', '--factory-startup', '-P', join(R, 'tools', 'pipeline', 'blender_limpar.py'), '--', src, tmp, ...cfg.blender], { encoding: 'utf8', maxBuffer: 64 << 20 });
+      for (const l of out.split('\n')) if (/^(RESUMO|FRENTE|BANCO|ALTURA|RELIGAR|FORA)/.test(l)) console.log('  ' + l.replace(/ \S+ -> \S+:/, ':'));
+      src = tmp;
+    }
+    const doc = await io.read(src);
+    // 2) só a textura de cor (o shader do jogo não usa normais nem metal/rugosidade)
+    if (cfg.soCor) for (const m of doc.getRoot().listMaterials()) { m.setNormalTexture(null); m.setMetallicRoughnessTexture(null); m.setOcclusionTexture(null); m.setEmissiveTexture(null); }
     await doc.transform(dedup(), prune(), resample(), weld(), reorder({ encoder: MeshoptEncoder }), quantize());
     const nk = await texturasKtx2(doc, ktx);
     doc.createExtension(EXTMeshoptCompression).setRequired(true).setEncoderOptions({ method: EXTMeshoptCompression.EncoderMethod.FILTER });

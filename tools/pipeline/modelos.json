@@ -1,0 +1,37 @@
+{
+ "_nota": "Por modelo de assets/modelos/fontes/: opções do tools/pipeline/blender_limpar.py (blender) e soCor (só a textura de cor: o jogo não usa normais nem metal/rugosidade). Gerados no Higgsfield (Tripo H3.1 + rigging).",
+ "nuno_rig": {
+  "blender": [
+   "--sem-animacoes",
+   "--religar",
+   "--frente",
+   "--altura",
+   "1.78",
+   "--triangulos",
+   "8000"
+  ],
+  "soCor": true
+ },
+ "custodio_rig": {
+  "blender": [
+   "--sem-animacoes",
+   "--religar",
+   "--frente",
+   "--altura",
+   "1.74",
+   "--triangulos",
+   "8000"
+  ],
+  "soCor": true
+ },
+ "banco_custodio": {
+  "blender": [
+   "--banco",
+   "--comprimento",
+   "1.9",
+   "--triangulos",
+   "2000"
+  ],
+  "soCor": true
+ }
+}

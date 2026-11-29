@@ -10,3 +10,17 @@ Obtidos em Poly Pizza (página de cada modelo indica "Public Domain (CC0)"):
 
 Alterações: reduzidos a ~1 000 vértices (meshoptimizer via glTF-Transform), sem normais/UV (recalculados no jogo),
 animações reduzidas a Idle, Idle_Neutral, Walk, Run, HitRecieve, HitRecieve_2, Death e Interact. Texturas pintadas por código.
+
+## Produto (gerados no Higgsfield)
+
+Gerados por Giuseppe Teles Lombardo no **Higgsfield** (Tripo H3.1 + rigging), a partir das imagens de origem em
+`docs/plano/fontes_3d/`. Originais em `assets/modelos/fontes/`; no jogo, a versão limpa por `tools/pipeline/`.
+
+- nuno_rig.glb (Nuno) — gerado no Higgsfield: https://d8j0ntlcm91z4.cloudfront.net/user_3FepwBz9rNTYb5pSxSUT3pLdzGc/hf_20261129_153420_96cecf9a-551c-45ad-b323-28eef1ffb370.glb (imagem de origem: nuno_corpo.png)
+- custodio_rig.glb (Custódio) — gerado no Higgsfield: https://d8j0ntlcm91z4.cloudfront.net/user_3FepwBz9rNTYb5pSxSUT3pLdzGc/hf_20261129_153421_ffe36d9d-52ea-471d-a3a7-4f3ce7730119.glb (imagem de origem: custodio_corpo.png)
+- banco_custodio.glb (banco do Custódio) — gerado no Higgsfield: https://d8j0ntlcm91z4.cloudfront.net/user_3FepwBz9rNTYb5pSxSUT3pLdzGc/hf_20261129_153232_f70cbef1-8a86-4422-ba5a-de10ead052c9.glb (imagem de origem: banco.png)
+
+Alterações (`tools/pipeline/modelos.json`): malha rodada para coincidir com o esqueleto e pesos recalculados no Blender
+(o rig gerado vinha com o esqueleto rodado 90° em relação à malha), sem as animações do rigging, de frente para +Z,
+altura real (Nuno 1,78 m, Custódio 1,74 m; banco com 1,9 m de comprimento), origem nos pés, ~8 000 triângulos por
+personagem e 2 000 no banco, só a textura de cor a 1024 px em KTX2, geometria meshopt.

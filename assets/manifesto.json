@@ -4,10 +4,10 @@
   "total": 60000000
  },
  "resumo": {
-  "arranque": 4147515,
+  "arranque": 4901867,
   "imagens": 6217682,
   "som": 7734836,
-  "total": 18100033
+  "total": 18854385
  },
  "ficheiros": [
   {
@@ -103,7 +103,7 @@
   {
    "f": "src/data/texts.js",
    "grupo": "arranque",
-   "bytes": 8840
+   "bytes": 8984
   },
   {
    "f": "src/data/train_objects.js",
@@ -646,6 +646,11 @@
    "bytes": 69320
   },
   {
+   "f": "assets/modelos/banco_custodio.glb",
+   "grupo": "modelos",
+   "bytes": 222116
+  },
+  {
    "f": "assets/modelos/base_anim.glb",
    "grupo": "modelos",
    "bytes": 130012
@@ -654,6 +659,16 @@
    "f": "assets/modelos/business.glb",
    "grupo": "modelos",
    "bytes": 52632
+  },
+  {
+   "f": "assets/modelos/custodio_rig.glb",
+   "grupo": "modelos",
+   "bytes": 272584
+  },
+  {
+   "f": "assets/modelos/nuno_rig.glb",
+   "grupo": "modelos",
+   "bytes": 259508
   },
   {
    "f": "assets/modelos/woman.glb",
