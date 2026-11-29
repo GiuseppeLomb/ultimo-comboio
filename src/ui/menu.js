@@ -39,21 +39,23 @@ export function createMenu(TXT, settings, onChange, on) {
     onChange(settings);
   });
   seg.forEach((b) => (b.onclick = () => { settings.textSize = +b.dataset.v; sync(); onChange(settings); }));
-  let open = false;
-  function show(defs = false) { open = true; el.classList.add('on'); main.hidden = defs; def.hidden = !defs; sync(); (defs ? def : main).querySelector('button, input').focus(); }
+  let open = false, alone = false;
+  // alone: aberto a partir do título (só as Definições; Voltar fecha)
+  function show(defs = false, standalone = false) { alone = standalone; open = true; el.classList.add('on'); main.hidden = defs; def.hidden = !defs; sync(); (defs ? def : main).querySelector('button, input').focus(); }
   function hide() { open = false; el.classList.remove('on'); }
   el.addEventListener('click', (e) => {
     const a = e.target.dataset && e.target.dataset.a;
     if (!a) return;
     if (a === 'definicoes') { main.hidden = true; def.hidden = false; sync(); return; }
-    if (a === 'voltar') { def.hidden = true; main.hidden = false; return; }
+    if (a === 'voltar') { if (alone) { hide(); return; } def.hidden = true; main.hidden = false; return; }
     hide();
     if (on[a]) on[a]();
   });
   window.addEventListener('keydown', (e) => {
     if (!open || e.code !== 'Escape') return;
     e.preventDefault();
-    if (!def.hidden) { def.hidden = true; main.hidden = false; } else { hide(); if (on.continuar) on.continuar(); }
+    if (alone) hide();
+    else if (!def.hidden) { def.hidden = true; main.hidden = false; } else { hide(); if (on.continuar) on.continuar(); }
   });
   return { get open() { return open; }, show, hide };
 }

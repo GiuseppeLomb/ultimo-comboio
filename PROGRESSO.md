@@ -15,7 +15,7 @@ Depois de pôr imagens em `assets/imagens/<id>.png`: `node tools/listar-imagens.
 | 2 Motor (interação completa, inventário, caderno, fósforos, voltas, morte, gravação, pausa/definições, áudio) | **feita** |
 | 3 Comboio | **feita** |
 | 4 Conteúdo V1–V6 | **feita** |
-| 5 Finais, título, créditos (incluir `assets/CREDITOS_AUDIO.md` no ecrã de créditos) | por fazer |
+| 5 Finais, título, créditos (incluir `assets/CREDITOS_AUDIO.md` no ecrã de créditos) | **feita** |
 | 6 Polimento, telemóvel, desempenho, acessibilidade | por fazer |
 | 7 Testes e versão final | por fazer |
 
@@ -93,7 +93,6 @@ Depois de pôr imagens em `assets/imagens/<id>.png`: `node tools/listar-imagens.
 
 ## Falta (próximas fases)
 - Fase 4: conteúdo V1–V6, almas (6, com retratos), Inês, telejornais 2 e 3, decisões morais, choques.
-- Fase 5: finais, título, créditos com `CREDITOS_AUDIO.md`.
 
 ## Bugs / limitações conhecidas
 - Som no iPhone: a confirmar num aparelho real (ver 1c).
@@ -111,6 +110,40 @@ Depois de pôr imagens em `assets/imagens/<id>.png`: `node tools/listar-imagens.
 - **Testado no browser** (computador e retrato, consola sem erros): finais 2, 3 e 4 do princípio ao fim, morte no túnel, apagão com a Inês, bilhete, Morse, volta 6. 34 testes no `npm test` (lógica + sintaxe/imports).
 - A alma de teste da plataforma só aparece com "Alma para perto" no debug.
 - **Limitações**: imagens ainda em falta aparecem como marcador com o nome (`ret_abilio_sentado`, `ret_abilio_rosto`, `ret_ines`, `ret_ines_medo`, 5 retratos de almas, `img_ines_levada`, `img_final_troca`, `img_final_alvorada_1`); a pose sentada é feita à mão a partir dos ossos (aproximada).
+
+## Fase 5 — finais, título, créditos
+- **Ecrãs** (`src/ui/screens.js`): aviso de conteúdo (o primeiro clique liga o som) → título "ÚLTIMO COMBOIO" sobre `img_titulo` com nevoeiro a mexer e dois faróis ao fundo (parados com "reduzir movimento"), música `menu`; **Continuar** (só aparece se já houver progresso), **Novo jogo**, **Definições** (o mesmo painel da pausa, sozinho), **Créditos**; por baixo, os finais encontrados (N de 4, os que faltam como ???).
+- **Novo jogo com progresso** pede confirmação ("apaga o caderno e os finais encontrados; as definições ficam"). **Continuar** começa uma tentativa nova com o caderno e os finais (a abertura já se pode saltar).
+- **Créditos**: "Último Comboio — um jogo de Giuseppe Teles Lombardo", bibliotecas e licenças (three.js MIT, Quaternius CC0, VT323 OFL, ferramentas) e o conteúdo de `assets/imagens/CREDITOS_IMAGENS.md` e `assets/CREDITOS_AUDIO.md` (lidos dos ficheiros, mostrados como texto).
+- **Finais** (`TXT.endingSlides`): cena em diapositivos (imagem com o filtro, texto à máquina, clique/Espaço avança) e cartão com o título do final, "Final N de 4", finais encontrados, Créditos / Voltar ao título. Final 3 com a Inês acrescenta "Saímos dois. Às 23:59 ela ainda acorda a gritar." Final 4: luz branca, almas com rosto, os seis nomes um a um, o Abílio com rosto ("Obrigado. Sai na próxima."), amanhecer na Ermida com o comboio normal e o maquinista a acenar, "Às 23:59, nenhum comboio voltou a parar na Ermida." Música `final_alvorada` no 4, `final_desfazer` nos outros.
+- Testado no browser (1280×720 e 390×844, consola sem erros): aviso, título com e sem progresso, confirmação, créditos até ao fim, Definições a partir do título, finais 3 (com Inês) e 4 até ao cartão e de volta ao título com o final marcado, final 2 a partir do jogo.
+- Limitação: `img_final_troca` e `img_final_alvorada_1` ainda não existem (aparecem o marcador escuro e, no 4, a luz branca).
+
+## Solução dos 4 finais (passo a passo)
+**1. O Maquinista** (falhar)
+1. Arranjar a chave triangular: tirá-la da mão do Abílio no banco (V1–V2, 1 fósforo).
+2. A partir da V2, entrar no comboio e abrir a porta da cabine com a chave triangular (1 fósforo).
+3. Pegar na lanterna (1 fósforo) e não a largar: apitos aos 20, 40 e 60 s; ao terceiro, final 1. (Também acontece se a V6 acabar sem saíres.)
+
+**2. A Troca**
+1. Chave triangular (como no 1) e cabine aberta.
+2. Na V3 a Inês entra no comboio; mantê-la viva (na V5 dar-lhe luz no apagão).
+3. A partir da V3: pegar na lanterna (1 fósforo), ir ter com a Inês e escolher "Segura isto um segundo." (1 fósforo).
+4. Esperar pelo terceiro apito com a lanterna na mão dela: final 2.
+
+**3. Fora da Linha**
+1. Na bilheteira, levar da gaveta o giz e a chave quadrada (1 fósforo cada).
+2. Na V3, ficar no comboio até à paragem no túnel (a meio da viagem, luzes apagadas, almas a mexer: usar o isqueiro).
+3. Usar a chave quadrada na alavanca de emergência da carruagem 2 (1 fósforo): as portas abrem-se para o túnel.
+4. Sair por uma porta para o cascalho; no chão, "Desenhar o signo com o giz" (1 fósforo): um círculo e, lá dentro, uma estrela de cinco pontas.
+5. Ficar dentro do signo até o comboio partir: final 3. Se a Inês estiver contigo e sair também, o texto final muda.
+
+**4. Alvorada** (secreto; na V5 ou V6, na cabine, com exatamente 4 fósforos nessa volta)
+1. Antes: cabine aberta numa volta anterior; a fotografia do cofre (cofre 1411: data no calendário da bilheteira, no rádio da cabine; 1 fósforo para abrir, 1 para levar a fotografia).
+2. Saber os 6 nomes: na V5, com o isqueiro aceso perto de cada alma, ler o bilhete no colo (grátis, mas essa alma fica mais rápida no escuro).
+3. Pistas para a ordem e a palavra: espelho do WC (fotografia no suporte do horário), página do caixote ("A luz vai à frente, não na mão." + gancho), ALVORADA no Morse do candeeiro 1 (ficar na estação na V2), no decalque a giz do mapa ou, muito ténue, no horário da V5.
+4. Na cabine, por esta ordem: prender a fotografia no suporte do horário (1), "Pendurar a lanterna no gancho" (1), escrever ALVORADA no rolo de destino (1), "Puxar o apito três vezes" (1): final 4.
+5. Se faltar alguma peça ao pendurar a lanterna: "A luz apaga-se. Volta a acender-se na tua mão." e a contagem dos apitos começa.
 
 ## Pós-fase 4
 - Testados no browser os dois finais que só tinham teste de lógica: final 1 por tempo (lanterna na mão; apitos aos 20, 40 e 60 s reais; ao terceiro, "O Maquinista") e final 3 com a Inês (ela sai atrás do Nuno para o túnel, fica dentro do signo; aparece "Saímos dois. Às 23:59 ela ainda acorda a gritar.").

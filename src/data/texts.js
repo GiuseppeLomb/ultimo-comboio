@@ -1,8 +1,25 @@
 // Todo o texto visível da interface. PT-PT (AO90). Textos de objetos em objects.js.
 export const TXT = {
   warning: 'Contém violência gráfica e sustos.',
+  warnLong: 'Este jogo contém violência gráfica, imagens de choque e sustos.',
+  warnSub: 'Nas Definições há gore reduzido e reduzir movimento. Joga com som.',
+  warnOk: 'Continuar',
+  menuContinue: 'Continuar', menuNew: 'Novo jogo', menuCredits: 'Créditos', toTitle: 'Voltar ao título',
+  newGameConfirm: 'Um jogo novo apaga o caderno e os finais encontrados. As definições ficam.',
+  newGameYes: 'Apagar e começar',
+  endingsFound: 'Finais encontrados: {n} de 4',
+  creditsTitle: 'ÚLTIMO COMBOIO',
+  creditsBy: 'Último Comboio — um jogo de Giuseppe Teles Lombardo',
+  creditsImages: 'Imagens',
+  creditsAudio: 'Som e música',
+  creditsSections: [
+    ['Código e bibliotecas', ['three.js r187 — MIT (motor 3D, com GLTFLoader, SkeletonUtils e BufferGeometryUtils).', 'Shader PS1, nevoeiro, som, lógica do jogo e texturas: feitos para este jogo.']],
+    ['Personagens', ['Quaternius — Ultimate Animated Characters, domínio público (CC0), via Poly Pizza.', 'Reduzidos com glTF-Transform e meshoptimizer (MIT).']],
+    ['Letra', ['VT323 — Peter Hull, SIL Open Font License 1.1.']],
+    ['Ferramentas', ['@napi-rs/canvas (MIT) para as montagens das imagens.', 'ffmpeg (via ffmpeg-static) só para converter o som para .m4a; não vai no jogo.', 'Playwright (Apache 2.0) para os testes no browser.']],
+  ],
   title: 'ÚLTIMO COMBOIO',
-  phase: 'Versão de teste · fase 4',
+  phase: 'Versão de teste · fase 5',
   enter: 'Entrar',
   skip: 'Saltar',
   intro: ['23:56.', 'Perdeste o último autocarro.', 'O último comboio sai da Ermida às 23:59.'],
@@ -54,6 +71,29 @@ export const TXT = {
   soulsCircle: 'As almas param à volta do signo. Não entram.',
   footstepsCar3: 'Passos na carruagem 3. Não está lá ninguém.',
   thanks: 'Alguém te agradece.',
+  // Cenas dos finais (pedido original §8 e GUIÃO §10): diapositivos de imagem + texto; o cartão "Final N de 4" vem a seguir.
+  endingSlides: {
+    1: [
+      { img: 'img_final_maquinista', text: ['Estás na cabine, com a lanterna na mão. Um jornal cola-se-te à cara.', 'Pelo vidro vês a Ermida e um rapaz a correr pela estrada para apanhar o último comboio.'] },
+      { text: ['Alguém tem de conduzir o último comboio.'] },
+    ],
+    2: [
+      { img: 'img_final_troca', text: ['Ao terceiro apito o comboio pára em Vila Fria, de dia. Sais.', 'Pela janela da cabine vês a Inês com a lanterna. Um jornal cola-se-lhe à cara.'] },
+      { text: ['Alguém tinha de conduzir.'] },
+    ],
+    3: [
+      { img: 'img_final_fora', text: ['As almas rodeiam o signo sem entrar. O comboio parte.', 'Andas pelo túnel até amanhecer.'] },
+      { img: 'img_final_fora', text: ["Um trabalhador da linha olha para ti: 'Ermida? Esse apeadeiro fechou em 1983.'", "'Todas as noites, às 23:59, ouço um apito.'"] },
+    ],
+    4: [
+      { img: 'img_final_alvorada_1', white: true, text: ['O comboio entra numa luz branca.', 'As almas tiram os jornais da cara. Têm rosto.'] },
+      { img: 'img_final_alvorada_1', white: true, pause: 0.4, text: ['Maria do Céu Lopes.', 'Joaquim Ventura.', 'Rita Ventura.', 'Armindo Sá.', 'Fernando Gil.', 'Laura Pinto.'] },
+      { img: 'img_final_alvorada_1', white: true, text: ['O Abílio surge ao teu lado, com rosto. Pega na lanterna.', "'Obrigado. Sai na próxima.'"] },
+      { img: 'img_final_alvorada_2', text: ['Amanhece na Ermida. O banco está vazio.', 'Chega um comboio normal. O maquinista acena-te.'] },
+      { text: ['Às 23:59, nenhum comboio voltou a parar na Ermida.'] },
+    ],
+  },
+  endingInes: 'Saímos dois. Às 23:59 ela ainda acorda a gritar.',
   endings: {
     1: { img: 'img_final_maquinista', text: 'Estás na cabine. Um jornal cola-se-te à cara. Pelo vidro vês um rapaz a correr pela estrada para apanhar o último comboio.\n\nAlguém tem de conduzir o último comboio.' },
     2: { img: 'img_final_troca', text: 'Ao terceiro apito o comboio pára em Vila Fria, de dia. Sais. Pelo vidro da cabine, a Inês segura a lanterna. O jornal cola-se-lhe à cara.\n\nAlguém tinha de conduzir.' },

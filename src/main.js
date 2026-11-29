@@ -38,6 +38,7 @@ import { trainState, doorAt, doorUsable, trainNavDef, arrivalShot, frameSolve } 
 import { TRAIN_OBJECTS, TRAIN_USES } from './data/train_objects.js';
 import { createStory } from './game/story.js';
 import { createDraw } from './ui/draw.js';
+import { createScreens } from './ui/screens.js';
 import { buildTrain, buildTravel } from './render/train.js';
 
 const DEBUG = new URLSearchParams(location.search).get('debug') === '1';
@@ -277,11 +278,10 @@ async function boot() {
   const letter = document.getElementById('letterbox');
   const cap = document.getElementById('caption');
   const skipBtn = document.getElementById('btnSkip');
-  document.getElementById('stWarn').textContent = TXT.warning;
   document.getElementById('stTitle').textContent = TXT.title;
+  const screens = createScreens(TXT, settings, ENDINGS);
   document.getElementById('stPhase').textContent = TXT.phase;
   const enter = document.getElementById('stEnter');
-  enter.textContent = TXT.enter;
   skipBtn.textContent = TXT.skip;
   hud.setVisible(false);
 
@@ -319,19 +319,39 @@ async function boot() {
     music.setStage(stageFor(game.run.loop));
     if (!meta.tutorialDone) setTimeout(() => startTutorial(), 900);
   }
-  enter.addEventListener('click', async () => {
-    enter.blur();
-    if (game.state !== 'start') return;
-    game.state = 'loading';
+  // aviso de conteúdo (o primeiro clique também liga o som) → título
+  let audioReady = false;
+  document.getElementById('wsOk').addEventListener('click', async () => {
+    if (audioReady) return;
+    audioReady = true;
     await A.start();
     applySettings();
     A.resume();
     await music.init().catch(() => {});
     A.preload(['passos/terra', 'passos/betao', 'objetos/isqueiro_acender', 'ambiente/caes_ao_longe', 'sobrenatural/alma_aproxima']);
-    startAmbience();
-    start.classList.add('off');
-    beginIntro();
+    screens.warn.classList.add('off');
+    music.setStage('menu');
+    screens.showTitle(meta);
   });
+  function startGame() {
+    if (game.state !== 'start') return;
+    game.state = 'loading';
+    screens.hideTitle();
+    game.reset();
+    startAmbience();
+    beginIntro();
+  }
+  document.getElementById('stContinue').addEventListener('click', (e) => { e.currentTarget.blur(); startGame(); });
+  enter.addEventListener('click', async () => {
+    enter.blur();
+    if (game.state !== 'start') return;
+    const progress = meta.introSeen || Object.keys(meta.clues).length > 0 || meta.endings.length > 0;
+    if (progress && !(await screens.ask())) return;
+    if (progress) { const keep = meta.settings; Object.assign(meta, newMeta(), { settings: keep }); saveMeta(); }
+    startGame();
+  });
+  document.getElementById('stSettings').addEventListener('click', () => { if (game.state === 'start') menu.show(true, true); });
+  document.getElementById('stCredits').addEventListener('click', async () => { if (game.state === 'start') await screens.showCredits(); });
   skipBtn.addEventListener('click', () => { if (game.state === 'intro') intro.done = true; else if (game.cineOn) game.cineSkip = true; });
   window.addEventListener('keydown', (e) => {
     const skipKey = ['Escape', 'Enter', 'Space', 'NumpadEnter'].includes(e.code);
@@ -503,12 +523,16 @@ async function boot() {
     game.state = 'ending';
     lighter.on = false;
     music.final(n === 4 ? 'alvorada' : 'desfazer');
-    const e = ENDINGS.find((x) => x.n === n), F = TXT.endings[n];
     addEnding(meta, n); saveMeta();
-    const extra = n === 3 && game.run.flags.ines_tunel ? `\n\n${F.ines}` : '';
-    await overlay.show({ img: F.img, text: `${e.titulo}\n\n${F.text}${extra}${F.img2 ? '' : `\n\n${TXT.endingOf.replace('{n}', n)}`}`, minTime: 2 });
-    if (F.img2) await overlay.show({ img: F.img2, text: `${F.text2}\n\n${TXT.endingOf.replace('{n}', n)}`, minTime: 2 });
+    hud.setVisible(false);
+    document.body.classList.add('cine');
+    if (overlay.open) overlay.close();
+    stopAmbience();
+    const slides = TXT.endingSlides[n].map((s) => ({ ...s, text: [...s.text] }));
+    if (n === 3 && game.run.flags.ines_tunel) slides.push({ text: [TXT.endingInes] });
+    const choice = await screens.showEnding(n, { slides, found: meta.endings });
     toTitle();
+    if (choice === 'creditos') await screens.showCredits();
   }
   function toTitle() {
     game.state = 'start';
@@ -516,8 +540,9 @@ async function boot() {
     document.body.classList.add('cine');
     if (game.tutorial) { game.tutorial.tip.close(); game.tutorial = null; }
     game.reset();
-    music.stop(1);
-    start.classList.remove('off');
+    stopAmbience();
+    music.setStage('menu');
+    screens.showTitle(meta);
   }
   function restartRun() { game.reset(); beginIntro(); }
   function applySettings() {
