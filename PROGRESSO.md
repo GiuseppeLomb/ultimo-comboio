@@ -14,7 +14,7 @@ Depois de pôr imagens em `assets/imagens/<id>.png`: `node tools/listar-imagens.
 | Montagens do IMAGENS.md (33 imagens CC0/PDM) | feita |
 | 2 Motor (interação completa, inventário, caderno, fósforos, voltas, morte, gravação, pausa/definições, áudio) | **feita** |
 | 3 Comboio | **feita** |
-| 4 Conteúdo V1–V6 | por fazer |
+| 4 Conteúdo V1–V6 | **feita** |
 | 5 Finais, título, créditos (incluir `assets/CREDITOS_AUDIO.md` no ecrã de créditos) | por fazer |
 | 6 Polimento, telemóvel, desempenho, acessibilidade | por fazer |
 | 7 Testes e versão final | por fazer |
@@ -97,14 +97,20 @@ Depois de pôr imagens em `assets/imagens/<id>.png`: `node tools/listar-imagens.
 
 ## Bugs / limitações conhecidas
 - Som no iPhone: a confirmar num aparelho real (ver 1c).
-- Ainda não há almas, Inês nem objetos dentro do comboio (fase 4); a cabine está trancada.
-- A alma de teste continua na ponta nascente da plataforma (só para testar o escuro).
 - Antivírus local (proxy AVG) corta o servidor local em browsers automáticos; as capturas usam rotas do Playwright.
 
-## Fase 4 — em curso (ainda não ligada ao jogo)
-- Feito: lógica pura e testada (`src/logic/story.js`: lanterna e apitos 20/40/60 s, luzes do comboio por volta, apagão da V5, Morse ALVORADA, condições do final Alvorada; `src/logic/saimao.js`: validação do círculo e da estrela; `interact.js`: variantes com luz, fósforos ganhos, bónus, condições), dados (`train_objects.js` com os objetos 17–33 e as falas da Inês, `souls.js` com as 6 almas e bilhetes, variantes por volta da estação: Abílio V2/V4, relógio V4, horário V5, telefone V3, TV 2 e 3), rodas de letras para o rolo, ecrã de desenho do signo, texturas de decadência, Inês, poses sentada/de pé e lanterna 3D. 32 testes a passar.
-- Falta: ligar tudo no `main.js` (objetos do comboio clicáveis, almas e Inês no comboio, lanterna na mão, apitos, intercomunicador, telefone, Morse, choques, saída para o túnel com o signo, finais 2–4), mudanças visuais por volta e testes no browser (computador e retrato).
-- Variantes de volta que pedem uma mudança no cenário (Abílio sentado/de pé, relógio para trás, telefone a tocar, água na estação, ALVORADA no horário) têm `scene` e só aparecem quando o `main.js` já desenha essa mudança; as TV 2 e 3 já estão ativas.
+## Fase 4 — conteúdo V1–V6
+- **Ligação** em `src/game/story.js` (desenho, som e eventos); regras puras em `src/logic/story.js` e `src/logic/saimao.js`; dados em `src/data/train_objects.js` (objetos 17–33, usos de itens, falas da Inês) e `src/data/souls.js`.
+- **Estação por volta**: V1 Abílio deitado com a chave; V2 sentado no banco, cabeça caída, e o candeeiro 1 a piscar ALVORADA em Morse quando ficas na estação (o caderno guarda só os pontos e traços); V3 o telefone da bilheteira toca até atenderes ("Não pegues na luz."), TV 2; V4–V6 o Abílio de pé na beira da plataforma, de costas; com o isqueiro perto e examinado vira-se (choque `ret_abilio_rosto`, "Eu sei o que me tiraste." se lhe tiraste a chave), cartão no casaco, tapar-lhe a cara dá 5 fósforos na volta seguinte ("Alguém te agradece."); poças, letreiro com letras caídas, relógio a andar para trás; V5 horário com ALVORADA ténue, TV 3.
+- **Comboio por volta**: V2 jornais nos bancos, luzes a falhar, passos na carruagem 3, mão de sangue na porta da cabine; V3 seis almas sentadas nos lugares 4, 9, 10, 13, 15 e 21 com jornal na cara, a Inês chega a correr pela estrada e entra, paragem de 60 s no túnel às escuras; V4 almas de pé, sangue, bancos rasgados, espelho do WC "Quem recusa perde o rosto."; V5 vidros partidos, carruagem inclinada na viagem, bilhetes legíveis com luz (ler acelera essa alma), apagão de 20 s; intercomunicador "Próxima paragem: Ermida."; V6 apitos sozinhos, lanterna a brilhar na cabine, almas a fechar a passagem para trás, "Próxima paragem: tu."
+- **Almas**: só se mexem no escuro, aos solavancos; sentadas, levantam-se para o corredor quando o Nuno está a menos de 8 m e não há luz; toque = morte (testado na paragem do túnel). Param dentro do signo.
+- **Inês** (V3+): segue o Nuno dentro do comboio (até 8 m), senão volta ao lugar e senta-se; falas do GUIÃO; "Dar-lhe luz" no apagão (1 fósforo); se ficar 6 s às escuras sem luz perto, as almas levam-na (choque `img_ines_levada`, flag `ines_morta`); sai contigo para o túnel se estiver perto.
+- **Objetos do comboio**: jornal com a lista, lugar 13, janela, intercomunicador, espelho (página e frase), alavanca (chave quadrada: fora do túnel "Não pára. Nunca pára."; no túnel parado da V3 abre as portas), mala (+2 fósforos), mapa (giz → decalque ALVORADA), porta da cabine (chave triangular), cabine vazia, lanterna, gancho, rolo de destino (8 rodas de letras), apito, rádio ("um... quatro... um... um..."), vidro riscado, suporte do horário (fotografia).
+- **Lanterna**: pegar começa a contagem (apitos aos 20, 40, 60 s); pousar no suporte pára; dá luz (as almas param nela).
+- **Finais ligados** (ecrãs completos na fase 5): 1 lanterna na mão ao terceiro apito ou fim da V6; 2 "Segura isto um segundo." com a lanterna e a Inês (V3+); 3 alavanca no túnel da V3, sair, desenhar o signo (círculo e estrela de 5 pontas, rato ou dedo, validação tolerante) e ficar dentro dele quando o comboio parte (com a Inês: "Saímos dois."); 4 Alvorada na V5/V6 com os 6 nomes, fotografia no suporte, lanterna no gancho, ALVORADA no rolo e apito: exatamente 4 fósforos (se faltar uma peça, "A luz apaga-se. Volta a acender-se na tua mão.").
+- **Testado no browser** (computador e retrato, consola sem erros): finais 2, 3 e 4 do princípio ao fim, morte no túnel, apagão com a Inês, bilhete, Morse, volta 6. 34 testes no `npm test` (lógica + sintaxe/imports).
+- A alma de teste da plataforma só aparece com "Alma para perto" no debug.
+- **Limitações**: imagens ainda em falta aparecem como marcador com o nome (`ret_abilio_sentado`, `ret_abilio_rosto`, `ret_ines`, `ret_ines_medo`, 5 retratos de almas, `img_ines_levada`, `img_final_troca`, `img_final_alvorada_1`); a pose sentada é feita à mão a partir dos ossos (aproximada); o final 1 por tempo e o 3 com a Inês só foram testados pela lógica; os finais ainda são uma imagem e texto (ecrã completo, créditos e música na fase 5).
 
 ## Correção urgente (28/29-11)
 - O jogo publicado ficou em ecrã preto: quebras de linha reais dentro de strings em `src/data/texts.js` (finais 1–3). Corrigido num commit próprio e confirmado no site publicado (ecrã inicial e abertura, consola sem erros).

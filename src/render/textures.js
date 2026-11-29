@@ -410,6 +410,15 @@ export function makeTextures() {
     g.strokeStyle = '#b01810'; g.beginPath(); g.arc(2 + 0 * 4 + 1, 19 + 2 * 5 + 1, 2.6, 0, 7); g.stroke();
   });
 
+  // V5: no horário, por baixo do branco do destino, muito ténue: ALVORADA
+  T.horarioAlv = (() => {
+    const c = document.createElement('canvas'); c.width = 64; c.height = 64;
+    const g = c.getContext('2d');
+    g.drawImage(T.horario.image, 0, 0);
+    text(g, 'ALVORADA', 46, 37, 7, 'rgba(70,70,64,0.5)');
+    return finish(c, {});
+  })();
+
   T.stain = gen(32, 32, (x, y) => {
     const r = Math.hypot(x - 16, y - 16) / 16, n = fbm(x, y, 32, 211, 3, 4);
     return [20, 20, 18, r + (n - 0.5) * 0.7 < 0.6 ? 255 : 0];

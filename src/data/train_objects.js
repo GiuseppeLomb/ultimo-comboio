@@ -114,6 +114,7 @@ export const TRAIN_USES = [
   { item: 'giz', on: 'mapa', cost: 1, flag: 'mapa_decalque', notFlag: 'mapa_decalque', effect: 'decalque', done: 'Esfregas o giz por cima do papel. As letras raspadas aparecem: ALVORADA.' },
   { item: 'fotografia', on: 'suporte', cost: 1, take: 'fotografia', flag: 'foto_suporte', done: 'Prendes a fotografia no suporte do horário. O Abílio sorri para a linha.' },
   { item: 'fotografia', on: 'gancho', otherwise: 'Não. A fotografia não vai lá fora.' },
+  { item: 'giz', on: 'chao_tunel', cost: 1, notFlag: 'saimao', effect: 'saimao', done: '' },
 ];
 
 // Inês (V3+). Falas do GUIÃO; as ações gastam fósforo.

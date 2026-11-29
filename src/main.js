@@ -27,7 +27,7 @@ import { createMusic } from './audio/music.js';
 import { createIntro } from './game/intro.js';
 import { ITEMS, COMBOS } from './data/items.js';
 import { PHRASES, ENDINGS } from './data/notebook.js';
-import { newRun, tick, watch, addMatches, addItem, combine } from './logic/run.js';
+import { newRun, tick, watch, addMatches, addItem, combine, variantFor } from './logic/run.js';
 import { newMeta, addClue, learn, seePhrase, addEnding, serialize, deserialize } from './logic/meta.js';
 import { viewObject, doAction, useItemOn } from './logic/interact.js';
 import { createInventory } from './ui/inventory.js';
@@ -35,6 +35,9 @@ import { createNotebook } from './ui/notebook.js';
 import { createMenu } from './ui/menu.js';
 import { TRAIN } from './data/train.js';
 import { trainState, doorAt, doorUsable, trainNavDef, arrivalShot, frameSolve } from './logic/train.js';
+import { TRAIN_OBJECTS, TRAIN_USES } from './data/train_objects.js';
+import { createStory } from './game/story.js';
+import { createDraw } from './ui/draw.js';
 import { buildTrain, buildTravel } from './render/train.js';
 
 const DEBUG = new URLSearchParams(location.search).get('debug') === '1';
@@ -106,26 +109,41 @@ async function boot() {
 
   // ---------- objetos clicáveis: caixa invisível para o raio + brilho leve ----------
   const hitMat = new THREE.MeshBasicMaterial();
-  const clickables = OBJECTS.map((o) => {
+  // objetos do comboio sentados num banco: a caixa e o sítio onde o Nuno pára vêm do banco
+  for (const o of TRAIN_OBJECTS) {
+    if (!o.seat) continue;
+    const s = tr.seats.find((q) => q.car === 3 && q.n === o.seat);
+    o.hit = [s.x, 0.62, s.z, 0.55, 0.3, 0.45];
+    o.stand = [s.x, s.z > 0 ? 0.25 : -0.25];
+  }
+  function makeClickable(o, parent) {
     const [x, y, z, w, h, d] = o.hit;
     const box = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), hitMat);
     box.position.set(x, y, z);
     box.visible = false;
     box.userData.obj = o;
-    scene.add(box);
+    parent.add(box);
     const gm = cloneMat(M.hiGlow);
     const glow = quadMesh(gm, Math.min(1.4, Math.max(w, h) + 0.5), Math.min(1.4, Math.max(w, h) + 0.5));
     glow.position.set(x, y + 0.05, z + 0.2);
     glow.renderOrder = 5;
-    scene.add(glow);
-    return { o, box, glow, gm, k: 0 };
-  });
-  const hitBoxes = clickables.map((c) => c.box);
+    parent.add(glow);
+    const c = { o, box, glow, gm, k: 0, active: false };
+    clickables.push(c);
+    return c;
+  }
+  const clickables = [];
+  for (const o of OBJECTS) makeClickable(o, scene);
+  for (const o of TRAIN_OBJECTS) makeClickable({ ...o, train: true }, tr.group);
+  let hitBoxes = [];
 
   // ---------- estado lógico ----------
   const grid = buildNav(STATION.nav, CONFIG.player.radius);
-  const trainGrids = { locked: buildNav(trainNavDef(TRAIN, true), 0.22), open: buildNav(trainNavDef(TRAIN, false), 0.22) };
-  const trainGrid = () => (game.run.flags.cabine_aberta ? trainGrids.open : trainGrids.locked);
+  const trainGrids = {
+    locked: buildNav(trainNavDef(TRAIN, true), 0.22), open: buildNav(trainNavDef(TRAIN, false), 0.22),
+    tunLocked: buildNav(trainNavDef(TRAIN, true, true), 0.22), tunOpen: buildNav(trainNavDef(TRAIN, false, true), 0.22),
+  };
+  const trainGrid = () => (game.tunnelDoors ? (game.run.flags.cabine_aberta ? trainGrids.tunOpen : trainGrids.tunLocked) : game.run.flags.cabine_aberta ? trainGrids.open : trainGrids.locked);
   const pLocal = createPlayer(0, 0); // posição dentro do comboio (coordenadas locais)
   const soulGrid = buildNav(STATION.nav, 0.2);
   const E = STATION.entrance;
@@ -160,6 +178,7 @@ async function boot() {
     caderno: () => openNotebook(),
     menu: () => toTitle(),
   });
+  const draw = createDraw(TXT, () => A.play('objetos/giz_risco', { vol: 0.5 }));
   const A = createAudio();
   const music = createMusic(A);
   const intro = createIntro(STATION);
@@ -174,6 +193,7 @@ async function boot() {
     run: newRun(), useItem: null, pending: null, tutorial: null, wayBack: 0, thunderT: 90,
     aboard: false, trainPend: null, trainDist: 0, lastTravel: false, doorK: 0, passT: 3, creakT: 20, car: -1, wasStopped: true, doorMsgT: 0,
     frameW: 0, cineK: 0, cineEp: null, cineSkip: false, cineOn: false, cutK: 0, cutX0: 0, cutX1: 0, roofA: 1,
+    tunnelDoors: false, outside: false, saimaoAt: null, testSoul: false, ts: null,
     grid, scene,
     camTarget: new THREE.Vector3(E.x, 0.8, E.z),
     aim: new THREE.Vector3(E.x, 0.8, E.z),
@@ -187,20 +207,33 @@ async function boot() {
       game.aboard = false; game.trainPend = null;
       game.dying = 0; game.fadeIn = 1;
       game.camTarget.set(E.x, 0.8, E.z);
+      game.testSoul = false;
+      story.reset();
     },
     setPs1(on) { R.post.uDither.value = on ? 1 : 0; R.post.uGrade.value = on ? 1 : 0; CONFIG.snap = on ? 0.5 : 100; fitCamera(); },
-    debugSoulNear() { soul.x = player.x + 4; soul.z = player.z; soul.path = null; placeSoul(); },
-    debugLoop(n) { game.run.loop = n; music.setStage(stageFor(n)); },
+    debugSoulNear() { game.testSoul = true; soul.x = player.x + 4; soul.z = player.z; soul.path = null; placeSoul(); },
+    debugLoop(n) { game.run.loop = n; music.setStage(stageFor(n)); story.setLoop(n); },
     debugSkip(s) { for (const ev of tick(game.run, s)) onLoopEvent(ev); },
     debugItems() { for (const id of Object.keys(ITEMS)) addItem(game.run, id); },
     debugMatches() { addMatches(game.run, 4); },
     debugFacts() { learn(meta, PHRASES.flatMap((p) => p.needs), PHRASES); for (const p of PHRASES) seePhrase(meta, p.id); learn(meta, [], PHRASES); saveMeta(); },
     debugEnding(n) { endGame(n); },
   };
+  const story = createStory({
+    scene, lib, M, Tex: T, tr, st, STATION, TRAIN, TZ, game, player, pLocal, A, music, hud, TXT, CONFIG, rnd, camera,
+    HL, nuno, lighter, lights, lampLights, meta, overlay, draw,
+    grids: { station: grid }, trainGrid, tsNow: () => game.ts || trainState(game.run, TRAIN),
+    record: (id, entry, facts, frases) => record(id, entry, facts, frases),
+    endGame: (n) => endGame(n), die: () => die(),
+  });
+  for (const o of story.dyn) makeClickable(o, tr.group);
+  story.reset();
   if (DEBUG) {
     const { createDebug } = await import('./ui/debug.js');
     dbg = createDebug(game);
-    window.__uc = { game, player, soul, lighter, toggleLighter, intro, A, music, overlay, CONFIG, meta, inventory, notebook, menu };
+    window.__uc = { game, player, pLocal, soul, lighter, toggleLighter, intro, A, music, overlay, CONFIG, meta, inventory, notebook, menu, story, tr, HL,
+      openId: (id) => { const c = clickables.find((q) => q.o.id === id); return c && openObject(c.o); },
+      useId: (item, id) => { const c = clickables.find((q) => q.o.id === id); return c && useOn(item, c.o); } };
   }
 
   function placeSoul() {
@@ -306,7 +339,7 @@ async function boot() {
     else if (game.state === 'play' && game.cineOn && skipKey && !e.repeat) { e.preventDefault(); game.cineSkip = true; }
   });
   hud.els.btn.addEventListener('pointerdown', (e) => { e.preventDefault(); input.toggleLighter = true; });
-  const busy = () => overlay.open || inventory.open || notebook.open || menu.open;
+  const busy = () => overlay.open || inventory.open || notebook.open || menu.open || draw.open;
   document.getElementById('btnInv').addEventListener('click', () => { if (!busy()) openInventory(); });
   document.getElementById('btnNotebook').addEventListener('click', () => { if (!busy()) openNotebook(); });
   document.getElementById('btnPause').addEventListener('click', () => { if (!busy() && game.state === 'play') menu.show(); });
@@ -342,6 +375,7 @@ async function boot() {
   }
   function pickObject(cx, cy) {
     ray.setFromCamera(ndc(cx, cy), camera);
+    tr.group.updateMatrixWorld(true);
     const h = ray.intersectObjects(hitBoxes, false)[0];
     return h ? h.object.userData.obj : null;
   }
@@ -363,45 +397,63 @@ async function boot() {
     if (gained.length) setTimeout(() => hud.say(TXT.phraseGained, 2.4), 400);
     saveMeta();
   }
+  // posição de um objeto no mundo (os do comboio estão em coordenadas locais)
+  function objWorld(o) { return o.train ? [tr.group.position.x + o.hit[0], o.hit[1], TZ + o.hit[2]] : [o.hit[0], o.hit[1], o.hit[2]]; }
+  function objCtx(o) { const p = objWorld(o); return { facts: meta.facts, lit: story.personalLight(p[0], p[2], 3.2), cond: story.cond, ready: story.ready }; }
   async function openObject(o) {
     game.pending = null;
-    setPath(player, null);
-    player.facing = Math.atan2(o.hit[0] - player.x, o.hit[2] - player.z);
-    const P = [o.hit[0], o.hit[1], o.hit[2]];
+    setPath(player, null); setPath(pLocal, null);
+    const P = objWorld(o);
+    if (game.aboard) pLocal.facing = Math.atan2(o.hit[0] - pLocal.x, o.hit[2] - pLocal.z);
+    else player.facing = Math.atan2(o.hit[0] - player.x, o.hit[2] - player.z);
     if (game.useItem) { const it = game.useItem; setUse(null); return useOn(it, o); }
     if (/jornal|abilio|caixote|horario|calendario/.test(o.id)) A.play('objetos/jornal', { pos: P, vol: 0.6 });
     if (o.id === 'gaveta') A.play('objetos/gaveta_abrir', { pos: P });
     if (o.id === 'tv') A.play('objetos/tv_ligar', { pos: P });
+    const phone = o.id === 'telefone' && game.run.loop === 3 && !game.run.flags.telefone_atendido;
+    if (phone) { A.play('objetos/telefone_atender', { pos: P }); game.run.flags.telefone_atendido = true; }
     tutorialDone(2);
-    let v = viewObject(o, game.run);
+    let ctx = objCtx(o);
+    const base = o.dyn ? story.dynObject(o, ctx.lit) : o;
+    let v = viewObject(base, game.run, ctx);
     record(o.id, { img: v.img, text: v.text, more: v.more, loop: game.run.loop }, v.facts, v.frases);
+    if (v.effect) await story.effect(v.effect, o, {});
+    if (v.shock) A.play('sobrenatural/impacto_imagem_choque', { vary: false });
     for (;;) {
-      const r = await overlay.show({ img: v.img, text: v.text, more: v.more, actions: v.actions });
+      const r = await overlay.show({ img: v.img, text: v.text, more: v.more, actions: v.actions, shock: v.shock, minTime: v.shock ? 1.5 : 0 });
       if (!r || !r.action) break;
       const a = v.actions.find((x) => x.id === r.action);
       if (a.cost && game.run.matches < a.cost) { A.play('objetos/fosforo_falha', { vol: 0.8 }); hud.say(TXT.noMatches, 2.4); break; }
       let code;
       if (a.input) {
-        code = await overlay.code({ img: v.img, text: v.text, onTurn: () => A.play('objetos/cofre_rodar', { pos: P, vol: 0.35 }) }, a.input.digits);
+        const n = a.input.digits || a.input.letters;
+        code = await overlay.code({ img: v.img, text: v.text, onTurn: () => A.play(a.input.letters ? 'objetos/alavanca' : 'objetos/cofre_rodar', { pos: P, vol: 0.35 }) }, n, !!a.input.letters);
         if (code === null) continue; // cancelou: não gasta nada
       }
-      const res = doAction(o, a.id, game.run, code);
+      ctx = objCtx(o);
+      const res = doAction(base, a.id, game.run, code, ctx);
       if (!res.ok) break;
       if (a.cost) A.play('objetos/fosforo_riscar', { pos: [player.x, 1.2, player.z], vol: 0.8 });
       if (a.sound && !res.failed) A.play(a.sound, { pos: P });
       if (res.gave) hud.say(TXT.gotItem.replace('{x}', ITEMS[res.gave].nome), 2);
-      v = viewObject(o, game.run);
-      v = { ...v, text: res.text || v.text };
+      const extra = res.effect && !res.failed ? await story.effect(res.effect, o, res) : null;
+      if ((extra && extra.close) || game.state !== 'play') break;
+      v = viewObject(base, game.run, objCtx(o));
+      v = { ...v, text: (extra && extra.text) || res.text || v.text, img: (extra && extra.img) || v.img, shock: false };
     }
     if (o.id === 'gaveta') A.play('objetos/gaveta_fechar', { pos: P });
     if (o.id === 'tv') A.play('objetos/tv_desligar', { pos: P });
+    if (phone) A.play('objetos/telefone_pousar', { pos: P });
   }
-  const USES = []; // usar itens em objetos da estação: nenhum por agora (cabine, alavanca e mapa vêm com o comboio)
-  function useOn(item, o) {
-    const res = useItemOn(item, o, game.run, USES);
+  const USES = [...TRAIN_USES]; // usar itens em objetos (estação e comboio)
+  async function useOn(item, o) {
+    const res = useItemOn(item, o, game.run, USES, objCtx(o));
     if (!res.ok) { if (res.reason === 'sem_fosforos') { A.play('objetos/fosforo_falha', { vol: 0.8 }); hud.say(TXT.noMatches, 2.4); } else hud.say(TXT.notHere, 1.8); return; }
+    if (res.free) { await overlay.show({ img: o.img || null, text: res.text }); return; }
     A.play('objetos/fosforo_riscar', { pos: [player.x, 1.2, player.z], vol: 0.8 });
-    if (res.text) overlay.show({ img: o.img, text: res.text });
+    const extra = res.effect ? await story.effect(res.effect, o, res) : null;
+    const text = (extra && extra.text) || res.text;
+    if (text && game.state === 'play') await overlay.show({ img: (extra && extra.img) || o.img || null, text });
   }
   async function openInventory() {
     if (game.state !== 'play') return;
@@ -443,6 +495,7 @@ async function boot() {
       hud.say(TXT.newLoop.replace('{n}', ev.loop), 2);
       music.setStage(stageFor(ev.loop));
     } else if (ev.type === 'fim_v6') endGame(1);
+    story.onLoopEvent(ev);
   }
   // Final (versão da fase 2: imagem + texto; os ecrãs de final completos vêm na fase 5)
   async function endGame(n) {
@@ -450,9 +503,11 @@ async function boot() {
     game.state = 'ending';
     lighter.on = false;
     music.final(n === 4 ? 'alvorada' : 'desfazer');
-    const e = ENDINGS.find((x) => x.n === n);
+    const e = ENDINGS.find((x) => x.n === n), F = TXT.endings[n];
     addEnding(meta, n); saveMeta();
-    await overlay.show({ img: 'img_final_maquinista', text: `${e.titulo}\n\n${TXT.endingMaquinista}\n\n${TXT.endingOf.replace('{n}', n)}`, minTime: 2 });
+    const extra = n === 3 && game.run.flags.ines_tunel ? `\n\n${F.ines}` : '';
+    await overlay.show({ img: F.img, text: `${e.titulo}\n\n${F.text}${extra}${F.img2 ? '' : `\n\n${TXT.endingOf.replace('{n}', n)}`}`, minTime: 2 });
+    if (F.img2) await overlay.show({ img: F.img2, text: `${F.text2}\n\n${TXT.endingOf.replace('{n}', n)}`, minTime: 2 });
     toTitle();
   }
   function toTitle() {
@@ -516,9 +571,9 @@ async function boot() {
       if (changed) { game.fadeIn = 0.9; game.camTarget.set(player.x, 0.8, player.z); } // estação ↔ viagem, fora de vista
     }
     // portas (só abrem as que dão para a plataforma)
-    game.doorK += ((ts.doorsOpen ? 1 : 0) - game.doorK) * Math.min(1, dt * 3);
+    game.doorK += ((ts.doorsOpen || game.tunnelDoors ? 1 : 0) - game.doorK) * Math.min(1, dt * 3);
     for (const d of tr.doors) {
-      const usable = doorUsable(TRAIN, d.x, STATION.platform.x0, STATION.platform.x1);
+      const usable = game.tunnelDoors || doorUsable(TRAIN, d.x, STATION.platform.x0, STATION.platform.x1);
       for (const m of d.leaves) m.position.x = m.userData.base + m.userData.s * (usable ? game.doorK : 0) * (TRAIN.doorW / 2 - 0.05);
     }
     // viagem: a paisagem passa; túnel
@@ -537,7 +592,7 @@ async function boot() {
     } else game.trainDist = 0;
     game.wasStopped = ts.stopped;
     // luzes interiores
-    const lk = ts.lightsOn ? 1 : 0;
+    const lk = story.trainLight(ts, t);
     for (const L of trainLights) { L.x = tx + L.lx; L.z = TZ + L.lz; L.k = lk; }
     headLight.x = tx + tr.length + 6; headLight.k = ts.travel && !game.aboard ? 0 : 1;
     const pk = game.doorK * lk;
@@ -548,7 +603,7 @@ async function boot() {
       if (game.aboard) g.uniforms.uEmissive.value.setRGB(0.024, 0.03, 0.027);
       else g.uniforms.uEmissive.value.setRGB(0.024 + 0.3 * lk, 0.03 + 0.36 * lk, 0.027 + 0.3 * lk);
     }
-    M.tube.uniforms.uEmissive.value.setScalar(lk ? 0.85 : 0.04);
+    M.tube.uniforms.uEmissive.value.setScalar(0.04 + 0.81 * lk);
     // faixas de luz a passar pelas janelas (candeeiros lá fora; no túnel, luzes de serviço)
     if (ts.travel && ts.speed > 4 && game.aboard) {
       game.passT -= dt;
@@ -592,8 +647,9 @@ async function boot() {
     game.t += dt;
     const t = game.t;
     const flags = dbg ? dbg.flags : {};
-    const paused = overlay.open || hud.helpOpen || inventory.open || notebook.open || menu.open;
+    const paused = overlay.open || hud.helpOpen || inventory.open || notebook.open || menu.open || draw.open;
     const ts = trainState(game.run, TRAIN);
+    game.ts = ts;
     if (game.doorMsgT > 0) game.doorMsgT -= dt;
 
     for (const l of lampLights) {
@@ -641,7 +697,7 @@ async function boot() {
       // cliques: objeto primeiro, depois chão
       while (input.clicks.length) {
         const c = input.clicks.shift();
-        const o = game.aboard ? null : pickObject(c.x, c.y);
+        const o = pickObject(c.x, c.y);
         let tx, tz;
         game.trainPend = null;
         if (o) { game.pending = o; [tx, tz] = o.stand; }
@@ -676,7 +732,7 @@ async function boot() {
           const e = path[path.length - 1];
           marker.position.set(game.aboard ? e.x + tr.group.position.x : e.x, game.aboard ? TRAIN.floor : 0, game.aboard ? e.z + TZ : e.z);
           marker.visible = !o; markT = 0.6;
-        } else if (o && Math.hypot(player.x - tx, player.z - tz) < 1.6) openObject(o);
+        } else if (o && Math.hypot(P.x - tx, P.z - tz) < 1.6) openObject(o);
       }
       const ax = input.axis();
       if (Math.hypot(ax.x, ax.y) > 0.15) game.pending = null;
@@ -691,7 +747,7 @@ async function boot() {
         const d = doorAt(TRAIN, pLocal.x, pLocal.z, 0.6);
         const wantOut = (game.trainPend && game.trainPend.exit !== undefined && !pLocal.path) || (d >= 0 && wz < -0.4);
         if (d >= 0 && wantOut && ts.doorsOpen && ts.stopped && doorUsable(TRAIN, d, STATION.platform.x0, STATION.platform.x1)) leaveTrain(d);
-        else if (d >= 0 && wz < -0.4 && !ts.doorsOpen && game.doorMsgT <= 0) { hud.say(TXT.doorsClosed, 1.6); game.doorMsgT = 2.5; }
+        else if (d >= 0 && wz < -0.4 && !ts.doorsOpen && !game.tunnelDoors && game.doorMsgT <= 0) { hud.say(TXT.doorsClosed, 1.6); game.doorMsgT = 2.5; }
         // passagem entre carruagens
         const car = TRAIN.cars.findIndex((c) => pLocal.x >= c.x0 - 0.2 && pLocal.x <= c.x1 + 0.2);
         if (car >= 0 && game.car >= 0 && car !== game.car) A.play('comboio/porta_entre_carruagens_bate', { pos: [player.x, 1.2, player.z], vol: 0.5 });
@@ -708,9 +764,10 @@ async function boot() {
       }
       updateLighter(lighter, dt, flags.infiniteGas);
       for (const ev of tick(game.run, dt)) onLoopEvent(ev);
-      if (game.pending && !player.path) {
+      const PP = game.aboard ? pLocal : player;
+      if (game.pending && !PP.path) {
         const o = game.pending;
-        if (Math.hypot(player.x - o.stand[0], player.z - o.stand[1]) < 1.6) openObject(o);
+        if (Math.hypot(PP.x - o.stand[0], PP.z - o.stand[1]) < 1.6 || (o.dyn && Math.hypot(PP.x - o.hit[0], PP.z - o.hit[2]) < 2)) openObject(o);
         else game.pending = null;
       }
       // tutorial
@@ -737,7 +794,7 @@ async function boot() {
       } else game.stepT = 0.15;
 
       // alma de teste
-      const res = game.aboard ? null : updateSoul(soul, { grid: soulGrid, player, lights, cfg: CONFIG.soul, rng: rnd, active: !flags.soulsOff }, dt);
+      const res = game.aboard ? null : updateSoul(soul, { grid: soulGrid, player, lights, cfg: CONFIG.soul, rng: rnd, active: !flags.soulsOff && game.testSoul }, dt);
       const sd = game.aboard ? 99 : Math.hypot(soul.x - player.x, soul.z - player.z);
       game.scaredCd -= dt; game.approachCd -= dt;
       if (soul.stepped) {
@@ -747,7 +804,7 @@ async function boot() {
         if (sd < 3 && game.scaredCd <= 0) { nuno.play('HitRecieve', 0.1, { once: true }); A.play('corpo/respiracao_assustada', { pos: [player.x, 1.5, player.z], vol: 0.7 }); game.scaredCd = 7; }
       }
       if (res === 'touch') die();
-      const near = flags.soulsOff ? 99 : sd;
+      const near = flags.soulsOff ? 99 : Math.min(game.testSoul ? sd : 99, game.soulNear ?? 99);
       if (amb.whisper) {
         amb.whisper.set({ vol: Math.max(0, 1 - near / 10) * 0.8 });
         amb.heartSlow.set({ vol: near < 6 && near >= 2.5 ? 0.7 : 0 });
@@ -774,7 +831,8 @@ async function boot() {
 
     // ---------- desenho ----------
     updateTrain(dt, ts, t);
-    const fy = game.aboard ? TRAIN.floor : 0;
+    game.soulNear = story.update(dt, ts, t, game.state === 'play' && !paused, flags) ?? 99;
+    const fy = game.aboard ? (game.outside ? STATION.track.bed + 0.13 : TRAIN.floor) : 0;
     nuno.root.position.set(player.x, fy, player.z);
     nuno.root.rotation.y = player.facing;
     if (!paused) {
@@ -807,7 +865,7 @@ async function boot() {
         soulA.bones.Head.rotation.z = Math.max(-0.5, Math.min(0.5, soulA.bones.Head.rotation.z));
       }
     }
-    soulA.root.visible = sShadow.visible = !flags.soulsOff && game.state !== 'intro';
+    soulA.root.visible = sShadow.visible = !flags.soulsOff && game.testSoul && game.state !== 'intro';
 
     // candeeiros: emissão, brilho, zumbido e falhas
     for (let i = 0; i < st.lamps.length; i++) {
@@ -825,8 +883,10 @@ async function boot() {
     st.roadLamp.mat.uniforms.uEmissive.value.setRGB(rk, 0.62 * rk, 0.3 * rk);
     st.roadLamp.glowMat.uniforms.uColor.value.setRGB(0.7 * rk, 0.42 * rk, 0.18 * rk);
     st.roadLamp.glow.quaternion.copy(camera.quaternion);
-    st.clock.hour.rotation.z = -((11 + 59 / 60) / 12) * Math.PI * 2;
-    st.clock.minute.rotation.z = -(59 / 60) * Math.PI * 2;
+    if (game.run.loop < 4) { // na V4+ anda para trás (src/game/story.js)
+      st.clock.hour.rotation.z = -((11 + 59 / 60) / 12) * Math.PI * 2;
+      st.clock.minute.rotation.z = -(59 / 60) * Math.PI * 2;
+    }
 
     // câmara de jogo (com o comboio na estação, recua para ele caber no ecrã)
     if (game.state !== 'intro') {
@@ -843,11 +903,27 @@ async function boot() {
     hoverObj = null;
     if (game.state === 'play' && !paused && input.hover && !touch) hoverObj = pickObject(input.hover.x, input.hover.y);
     canvas.classList.toggle('over-obj', !!hoverObj);
+    hitBoxes = [];
+    const RF = game.run.flags, RL = game.run.loop;
     for (const c of clickables) {
-      const d = Math.hypot(player.x - c.o.hit[0], player.z - c.o.hit[2]);
-      const want = game.state !== 'play' ? 0 : c.o === hoverObj ? 1 : d < 2.8 ? 0.55 * (1 - d / 2.8) + 0.2 : d < 9 ? 0.13 : 0;
+      const o = c.o;
+      if (o.dyn) { c.active = story.dynActive(o); if (c.active) story.dynSync(o); }
+      else if (o.tunnel) { c.active = game.outside; if (c.active) { o.hit[0] = o.stand[0] = pLocal.x; o.hit[2] = o.stand[1] = pLocal.z; o.hit[1] = STATION.track.bed + 0.2; } }
+      else if (o.train) c.active = game.aboard && !game.outside && (!o.loops || (RL >= o.loops[0] && RL <= o.loops[1])) && (!o.needFlag || RF[o.needFlag]);
+      else {
+        c.active = !game.aboard;
+        if (!o._hit0) { o._hit0 = o.hit; o._stand0 = o.stand; }
+        const vo = variantFor({ ...o, hit: o._hit0, stand: o._stand0 }, RL, story.ready);
+        o.hit = vo.hit; o.stand = vo.stand;
+      }
+      c.box.position.set(o.hit[0], o.hit[1], o.hit[2]);
+      c.glow.position.set(o.hit[0], o.hit[1] + 0.05, o.hit[2] + 0.2);
+      if (c.active) hitBoxes.push(c.box);
+      const ow = objWorld(o);
+      const d = c.active ? Math.hypot(player.x - ow[0], player.z - ow[2]) : 99;
+      const want = game.state !== 'play' || !c.active ? 0 : o === hoverObj ? 1 : d < 2.8 ? 0.55 * (1 - d / 2.8) + 0.2 : d < 9 ? 0.13 : 0;
       c.k += (want - c.k) * Math.min(1, dt * 6);
-      const pulse = 0.85 + 0.15 * Math.sin(t * 3 + c.o.hit[0]);
+      const pulse = 0.85 + 0.15 * Math.sin(t * 3 + o.hit[0]);
       c.gm.uniforms.uColor.value.setRGB(0.32 * c.k * pulse, 0.3 * c.k * pulse, 0.24 * c.k * pulse);
       c.glow.visible = c.k > 0.01;
       c.glow.quaternion.copy(camera.quaternion);
@@ -877,7 +953,8 @@ async function boot() {
       const occT = !game.aboard && hT && camera.position.distanceTo(hT) < dist - 0.2;
       game.cutK += ((game.aboard || occT ? 1 : 0) - game.cutK) * Math.min(1, dt * 8);
       const hy = (y) => 6 + (y - 6) * game.cutK;
-      if (game.aboard) { C.uClip.value.set(-1e9, hy(1.05), TZ + W2 - 0.1, hy(0.55)); CF.uClip.value.set(1e9, 0, 1e9, 0); }
+      if (game.aboard && game.outside) { C.uClip.value.set(-1e9, hy(0.3), -1e9, hy(0.3)); CF.uClip.value.copy(C.uClip.value); }
+      else if (game.aboard) { C.uClip.value.set(-1e9, hy(1.05), TZ + W2 - 0.1, hy(0.55)); CF.uClip.value.set(1e9, 0, 1e9, 0); }
       else { C.uClip.value.set(-1e9, hy(0.95), -1e9, hy(0.95)); CF.uClip.value.copy(C.uClip.value); }
       game.roofA = game.aboard ? 0 : 1;
       for (const m of tr.cut.roof) m.uniforms.uAlpha.value = game.roofA;

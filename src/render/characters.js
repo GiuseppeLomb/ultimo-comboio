@@ -82,13 +82,35 @@ export function makeHomeless(lib, M, S) {
   return { a, papers };
 }
 
-// Sentado: pernas dobradas a 90° a partir do Idle; devolve a altura da anca acima dos pés (para pousar no banco).
+// Roda um osso à volta de um eixo do corpo (no referencial do personagem, não no do osso).
+const _pq = new THREE.Quaternion(), _rq = new THREE.Quaternion(), _qa = new THREE.Quaternion();
+function rotBody(a, name, axis, angle) {
+  const bone = a.bones[name];
+  if (!bone) return;
+  a.root.updateMatrixWorld(true);
+  bone.parent.getWorldQuaternion(_pq);
+  a.root.getWorldQuaternion(_rq);
+  _qa.setFromAxisAngle(axis.clone().applyQuaternion(_rq), angle);
+  bone.quaternion.premultiply(_pq.clone().invert().multiply(_qa).multiply(_pq));
+}
+const AX = new THREE.Vector3(1, 0, 0);
+
+// Sentado: coxas para a frente e pernas para baixo, a partir do Idle; devolve a altura da anca acima da raiz.
 export function sitPose(a, headDrop = 0) {
   a.pose('Idle', 0.4);
-  const r = (n, x) => { const b = a.bones[n]; if (b) b.rotateX(x); };
-  r('UpperLegL', -1.45); r('UpperLegR', -1.45);
-  r('LowerLegL', 1.5); r('LowerLegR', 1.5);
-  if (headDrop) { r('Neck', headDrop * 0.5); r('Head', headDrop); }
+  // os pés são ossos à parte (presos à raiz): guarda o comprimento da canela para os pôr no fim da perna
+  a.root.updateMatrixWorld(true);
+  const shin = {};
+  for (const sd of ['L', 'R']) shin[sd] = a.bones['LowerLeg' + sd].getWorldPosition(new THREE.Vector3()).distanceTo(a.bones['Foot' + sd].getWorldPosition(new THREE.Vector3()));
+  for (const sd of ['L', 'R']) rotBody(a, 'UpperLeg' + sd, AX, -Math.PI / 2);
+  for (const sd of ['L', 'R']) rotBody(a, 'LowerLeg' + sd, AX, Math.PI / 2);
+  a.root.updateMatrixWorld(true);
+  for (const sd of ['L', 'R']) {
+    const foot = a.bones['Foot' + sd];
+    const knee = a.bones['LowerLeg' + sd].getWorldPosition(new THREE.Vector3());
+    if (foot) foot.position.copy(foot.parent.worldToLocal(knee.add(new THREE.Vector3(0, -shin[sd], 0.05))));
+  }
+  if (headDrop) { rotBody(a, 'Neck', AX, headDrop * 0.5); rotBody(a, 'Head', AX, headDrop * 0.6); }
   a.root.updateMatrixWorld(true);
   const hip = a.bones.Hips.getWorldPosition(new THREE.Vector3());
   return hip.y - a.root.position.y;
@@ -97,7 +119,7 @@ export function sitPose(a, headDrop = 0) {
 // Em pé, parado (frame fixo do Idle). Cabeça caída opcional.
 export function standPose(a, headDrop = 0) {
   a.pose('Idle', 0.2);
-  if (headDrop) { a.bones.Head.rotateX(headDrop); }
+  if (headDrop) rotBody(a, 'Head', AX, headDrop);
 }
 
 export function makeInes(lib, M) {
