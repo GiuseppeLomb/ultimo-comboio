@@ -1,6 +1,6 @@
 # Plano do produto — gráficos
 
-**Só plano: nada disto é construído sem aprovação.**
+**Aprovado com o look L3 e as alterações marcadas "Aprovado:" abaixo.** Ordem: P1, P2, cena de teste; P3–P5 só depois de aprovada a cena de teste.
 
 Objetivo: gráficos melhores (não topo de gama) e o mais próximos possível das imagens do jogo (`assets/imagens`), mantendo a mecânica e a história do protótipo (tag `v1.0-prototipo`, jogável em `/prototipo/`). Ponto de partida: os 31 problemas da [AUDITORIA.md](AUDITORIA.md).
 
@@ -14,6 +14,8 @@ Fiz três maquetes a partir do próprio jogo (mesma cena e mesma câmara, sem al
 - `docs/plano/look_estacao.jpg`: estação junto ao banco, comparada com `img_poca_reflexo`.
 - `docs/plano/look_carruagem.jpg`: carruagem 3 com as almas, comparada com `img_ines_levada`.
 
+**Aprovado: imagens-alvo** em `docs/plano/`: `alvo_estacao_v1.png`, `alvo_carruagem_v3.png`, `alvo_estacao_v4.png`. São o alvo de P2 e da cena de teste, junto com as referências de `assets/imagens`; cada comparação diz o que já bate e o que falta. O letreiro delas diz outro nome; no jogo é SANTA LUZIA.
+
 | | L1 "PS1 fiel" | L2 "PS1 HD" | L3 "Pintura fotográfica" |
 |---|---|---|---|
 | Render | 400×225, como agora | 960×540 | 1280×720 internos |
@@ -26,6 +28,7 @@ Fiz três maquetes a partir do próprio jogo (mesma cena e mesma câmara, sem al
 **O que as maquetes mostram:**
 - A pós-produção sozinha não chega. Mesmo com o filtro das imagens (L3), a distância para as referências está no conteúdo: superfícies molhadas e reflexos, sujidade e ferrugem fotográficas, sangue, formas credíveis e luz âmbar a recortar volumes.
 - A L3 acerta o tom. A L1 mostra o que temos.
+- **Aprovado (correção):** a maquete L3 perdeu o âmbar e ficou lavada, porque a paleta foi aplicada por igual a toda a imagem e os pretos subiram. O alvo é **verde-água + UMA luz âmbar forte + pretos esmagados**, como nas imagens-alvo.
 
 **Recomendação: L3 "Pintura fotográfica", com estes parâmetros:**
 - **Resolução de render:** 640×360 no telemóvel e até 960×540 no computador, adaptativa pelo tempo de fotograma. Píxeis inteiros e quadrados como agora; o "PS1" fica no grão, no dither e na posterização, não na resolução minúscula.
@@ -34,6 +37,8 @@ Fiz três maquetes a partir do próprio jogo (mesma cena e mesma câmara, sem al
 - **Superfícies molhadas:** brilho especular por vértice e poças com reflexo simples (cena espelhada a baixa resolução, só onde há poças).
 - **Nevoeiro em três camadas:** nevoeiro de altura no shader, placas de nevoeiro com ruído a deslizar, e cones de luz nos candeeiros e faróis.
 - **Pós-produção num só passe:** paleta, posterização com Bayer, grão de película, vinheta e aberração cromática leve. Sem flashes brancos.
+  - **Aprovado:** o passe preserva o âmbar nas fontes de luz e no que elas tocam: os tons quentes e saturados acima de um limiar de luminância não passam pela paleta verde-água (máscara por matiz e luminância, com transição suave), e o resto vai para verde-água.
+  - **Aprovado:** pretos esmagados (cerca de 12%): curva com o ponto negro em 12% de luminância, para as sombras ficarem pretas e não cinzento-esverdeadas.
 - **Low-poly mas credível:** silhuetas corretas (bancos com pés, carruagens com portas, frisos, engates), chanfros simples e oclusão ambiente nos vértices.
 
 **Opções técnicas comparadas:**
@@ -59,9 +64,18 @@ Fiz três maquetes a partir do próprio jogo (mesma cena e mesma câmara, sem al
 | [OpenGameArt](https://opengameart.org) (filtro CC0) | CC0 ou mista | adereços low-poly, alguns packs ao estilo PS1 | qualidade e licença variam: verificar peça a peça |
 | Sketchfab (filtro CC0/CC-BY) | CC0 ou CC-BY | peças específicas (telefone de disco, TV de tubo, cofre) | CC-BY obriga a crédito; qualidade e polígonos muito variáveis |
 
-**Recomendação:**
-- **Comboio e cabine:** modelação própria no Blender, com base num regional dos anos 80 (Allan ou UTD português, sem copiar marcas nem números reais). Não existe CC0 que sirva. Texturas da ambientCG; via e para-choques da Kenney.
-- **Estação:** kit modular próprio (paredes, cantos, portas, janelas, telhado, plataforma em troços, bordo amarelo) com texturas da ambientCG e da Poly Haven.
+**Aprovado: origem dos assets**
+
+| O quê | Origem | O que faço eu |
+|---|---|---|
+| Nuno, Inês e Custódio | GLB texturizados e com rig, fornecidos por ti | limpeza no Blender (escala, origem, redução de polígonos, materiais) e conversão das animações da Universal Animation Library para esse esqueleto. Plano B: Universal Base Characters |
+| Almas | Universal Base Characters | roupa de 1983 por textura e malhas simples (casacos, saias, sotaina, farda) |
+| Objetos principais: lanterna, banco do Custódio, telefone, TV, cofre, mala, rádio, intercomunicador, alavanca, rolo de destino | GLB fornecidos por ti | limpeza no Blender, materiais do jogo, compressão |
+| Estrutura: carruagem, interiores do comboio, estação | primeiro modelos CC0/CC-BY existentes (Sketchfab, Poly Haven, OpenGameArt) de carruagem regional europeia e interiores de comboio; se não houver, kit modular no Blender | texturas fotográficas, chanfros e decalques. **Nunca caixas lisas** |
+
+**Recomendação (resto):**
+- **Comboio e cabine:** depois da procura acima, modelação própria no Blender só no que faltar, com base num regional dos anos 80 (Allan ou UTD português, sem copiar marcas nem números reais). Texturas da ambientCG; via e para-choques da Kenney.
+- **Estação:** a mesma ordem: modelos existentes primeiro; senão kit modular próprio (paredes, cantos, portas, janelas, telhado, plataforma em troços, bordo amarelo) com texturas da ambientCG e da Poly Haven.
 - **Vegetação:** Quaternius e Poly Haven, retexturizadas e reduzidas.
 - **Adereços:** Poly Haven, reduzidos; OpenGameArt CC0; e Sketchfab só quando faltar algo, com crédito.
 - **Blender (GPL, open-source):** é preciso, para modelar comboio, cabine e kit da estação, reduzir os modelos da Poly Haven, fazer atlas de UV, cozer oclusão ambiente nos vértices e exportar glTF. Depois, glTF-Transform (MIT) com meshopt e KTX2.
@@ -104,12 +118,13 @@ Fiz três maquetes a partir do próprio jogo (mesma cena e mesma câmara, sem al
 2. **Manter os modelos atuais e converter as animações da biblioteca** para o esqueleto deles (`SkeletonUtils.retargetClip` ou Blender). Funciona, mas os esqueletos são diferentes (62 ossos, com dedos e pés IK) e cada animação precisa de afinação.
 3. Mixamo e semelhantes: excluídos (licença não aberta).
 
-**Recomendação: opção 1.**
-- Trocar Nuno, Inês, Custódio e almas por personagens base com o esqueleto da biblioteca.
-- Vestir cada um no Blender: gabardina e ganga do Nuno, casaco de ganga da Inês, farda do maquinista, roupas de 1983 das almas.
+**Aprovado (substitui a recomendação anterior):**
+- **Nuno, Inês e Custódio:** os teus GLB com rig. Limpo-os no Blender e converto para o esqueleto de cada um as animações da Universal Animation Library (opção 2 aplicada a modelos bons). Se um GLB não converter bem, plano B: Universal Base Characters vestidos no Blender (gabardina e ganga do Nuno, casaco de ganga da Inês, farda do maquinista).
+- **Almas:** Universal Base Characters com o esqueleto da biblioteca (opção 1), roupa de 1983 por textura e malhas simples.
 - Converter as animações uma vez no Blender e guardar só as usadas, num `.glb` por personagem.
 - Validar com um teste que mede a posição das mãos e dos pés (o mesmo da auditoria).
-- **Limitação:** a compatibilidade entre as personagens base e a biblioteca é a que o autor indica; ainda não foi verificada osso a osso. Primeira tarefa da fase 3: um protótipo com uma personagem e três animações.
+- **Aprovado: Universal Animation Library 2 só na versão gratuita.** Se uma animação da lista abaixo só existir na versão paga, digo-te qual antes de a substituir.
+- **Limitação:** cada esqueleto fornecido precisa de um mapa de ossos para a conversão; dedos e pés IK podem precisar de afinação. Se os GLB das personagens ainda não existirem quando chegar à cena de teste, aviso e paro.
 
 **Animações novas, com transições suaves** (misturas de 0,2–0,4 s e máquina de estados por personagem):
 - **Nuno:**
@@ -179,12 +194,13 @@ Fiz três maquetes a partir do próprio jogo (mesma cena e mesma câmara, sem al
 - Muito gore onde faz sentido e, quando aparece, ultra exagerado.
 - Nunca flashes brancos: o choque é vermelho, preto e som.
 - **Gore reduzido** corta para o mínimo: sem desmembramento nem jatos, sangue escuro e pouco, e a câmara afasta-se.
+- **Aprovado: morte.** O gore 3D acontece antes de `img_morte`: no pico, corte seco para a imagem. O sangue fica no chão até ao fim da volta (as poças e rastos só se limpam quando a volta recomeça).
 
 **Momentos:**
 
 | Momento | O que se vê no 3D |
 |---|---|
-| Morte por uma alma | as almas cercam e agarram; jato de sangue do pescoço, salpicos na câmara, o corpo arrastado para o escuro deixa um rasto e uma poça a crescer |
+| Morte por uma alma | as almas cercam e agarram; jato de sangue do pescoço, salpicos na câmara, o corpo arrastado para o escuro deixa um rasto e uma poça a crescer; no pico, corte seco para `img_morte`; o rasto e a poça ficam até ao fim da volta |
 | Inês levada (V5) | puxada pelos tornozelos para debaixo dos bancos, unhas a riscar o chão (rasto), sangue nos bancos; fica o casaco numa poça |
 | Rosto do Custódio (V4) | vira-se: pele esticada sem rosto que rasga; sangue escuro a escorrer pela farda; jornais encharcados |
 | Estação a apodrecer (V4) | água negra-avermelhada nas poças, manchas a escorrer das paredes, moscas, carcaças pequenas, letras do letreiro caídas e manchadas |
@@ -212,7 +228,8 @@ Cada fase acaba com commit, push, PROGRESSO.md, `npm test`, o site publicado abe
 | Fase | O quê | Feito quando |
 |---|---|---|
 | **P1 Pipeline** | Blender → glTF → glTF-Transform (meshopt, KTX2); `KTX2Loader`; imagens em WebP/AVIF já filtradas; carregamento por cena e pré-compilação; manifesto de assets; orçamentos como testes | o protótipo corre com os assets comprimidos sem mudar a imagem; download do arranque ≤ 15 MB; picos D03 e D04 abaixo de 33 ms com a CPU 4×; testes verdes |
-| **P2 Look** | look L3: resolução adaptativa, luz âmbar única, nevoeiro de altura com placas e cones, passe final com paleta, posterização, Bayer e grão; texturas fotográficas CC0 nas superfícies que já existem | capturas lado a lado com as referências aprovadas; 60 fps com a CPU 4× (p95 ≤ 16,6 ms) |
+| **P2 Look** | look L3: resolução adaptativa, luz âmbar única, nevoeiro de altura com placas e cones, passe final com paleta, posterização, Bayer e grão; texturas fotográficas CC0 nas superfícies que já existem; âmbar preservado nas luzes e pretos esmagados (~12%) | capturas lado a lado com as imagens-alvo e as referências, a dizer o que já bate e o que falta; 60 fps com a CPU 4× (p95 ≤ 16,6 ms) |
+| **Cena de teste** (aprovado, depois de P2) | banco do Custódio, 10 m de plataforma, candeeiro, Nuno e Custódio, em V1 e V4; comparada lado a lado com `alvo_estacao_v1`, `alvo_estacao_v4` e `ret_custodio_jornais` | capturas com o que bate e o que falta; **paro para aprovação antes de P3–P5**; se faltarem os GLB das personagens, aviso e paro |
 | **P3 Personagens** | personagens base com a biblioteca de animação, roupas, máquinas de estados, prender a lanterna à mão | A01–A08 fechados; teste das mãos e pés verde; nenhuma interseção visível nos grandes planos da auditoria |
 | **P4 Comboio** | composição e cabine novas (exterior, interior, WC, cabine legível), variações por carruagem, vidros, versões V4 e V5 | B02–B05 e C01–C03 fechados; o script dos clicáveis sem zeros |
 | **P5 Estação e ambiente** | kit modular, bilheteira nova, vegetação, adereços, cartazes, cabos, sinalização, regras de variação e corte por planos na bilheteira | B01 e B06–B12 e C04 fechados; nenhum vizinho igual (teste); B07 sem objetos entre a câmara e o Nuno |

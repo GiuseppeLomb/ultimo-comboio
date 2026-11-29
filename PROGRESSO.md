@@ -120,6 +120,9 @@ Depois de pôr imagens em `assets/imagens/<id>.png`: `node tools/listar-imagens.
 - Testado no browser (1280×720 e 390×844, consola sem erros): aviso, título com e sem progresso, confirmação, créditos até ao fim, Definições a partir do título, finais 3 (com Inês) e 4 até ao cartão e de volta ao título com o final marcado, final 2 a partir do jogo.
 - Limitação: `img_final_troca` e `img_final_alvorada_1` ainda não existem (aparecem o marcador escuro e, no 4, a luz branca).
 
+## Produto — passo 2: plano aprovado com alterações
+- [PLANO_PRODUTO.md](PLANO_PRODUTO.md) marcado como aprovado (look L3), com as alterações em "Aprovado:": verde-água + uma luz âmbar forte + pretos esmagados (~12%), com o passe final a preservar o âmbar nas luzes e no que elas tocam; origem dos assets (GLB das personagens e dos objetos principais fornecidos por ti, almas com Universal Base Characters, estrutura de modelos CC0/CC-BY existentes ou kit modular, nunca caixas lisas); cena de teste depois de P2, com paragem para aprovação; gore na morte antes de `img_morte` e sangue no chão até ao fim da volta; Universal Animation Library 2 só na versão gratuita.
+
 ## Produto — passo 1: imagens-alvo
 - Três imagens-alvo aprovadas em `docs/plano/`: `alvo_estacao_v1.png`, `alvo_carruagem_v3.png`, `alvo_estacao_v4.png` (1344×752, geradas no Higgsfield). O letreiro delas diz outro nome; no jogo é SANTA LUZIA.
 - Servem, com as referências de `assets/imagens`, para as comparações lado a lado de P2 e da cena de teste.
