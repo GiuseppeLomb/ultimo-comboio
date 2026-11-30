@@ -25,6 +25,8 @@ triangulos = int(opt['triangulos']) if 'triangulos' in opt else None  # alvo de 
 origem = opt.get('origem', 'pes')
 frente = '--frente' in argv  # personagens: virar para -Y do Blender (+Z do glTF), pela direção pé → dedos
 banco = '--banco' in argv    # bancos: eixo longo em X e costas para +Y (frente para +Z do glTF)
+eixo_x = '--eixo-x' in argv  # objetos planos (placa, porta, janela): a maior medida horizontal em X
+rodar_graus = float(opt['rodar']) if 'rodar' in opt else 0.0  # rotação manual em torno da vertical, em graus
 
 # cena vazia
 bpy.ops.wm.read_factory_settings(use_empty=True)
@@ -164,6 +166,13 @@ if frente:
             L = (arm.matrix_world @ e.head_local) - (arm.matrix_world @ d_.head_local)
             rodar(-round(math.atan2(L.y, L.x) / (math.pi / 2)) * (math.pi / 2))  # a 90°: um pé pode estar à frente do outro
             print(f'FRENTE pé esquerdo em ({L.x:.2f}, {L.y:.2f}) → +X')
+if eixo_x:
+    lo, hi = bbox()
+    if (hi.y - lo.y) > (hi.x - lo.x): rodar(math.pi / 2)
+    print('EIXO maior medida em X')
+if rodar_graus:
+    rodar(math.radians(rodar_graus))
+    print(f'RODAR {rodar_graus:.0f}°')
 if banco:
     lo, hi = bbox()
     if (hi.y - lo.y) > (hi.x - lo.x): rodar(math.pi / 2)

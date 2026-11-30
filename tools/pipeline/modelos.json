@@ -74,5 +74,60 @@
  },
  "jornais_custodio": {
   "fonte": "gerado por tools/pipeline/blender_jornais.py (simulação de tecido do Blender) a partir do custodio_rig"
+ },
+ "candeeiro": {
+  "blender": [
+   "--altura",
+   "3.8",
+   "--triangulos",
+   "3000"
+  ],
+  "soCor": true,
+  "fonte": "gerado no Higgsfield (Tripo H3.1)"
+ },
+ "caixote_rede": {
+  "blender": [
+   "--altura",
+   "0.75",
+   "--triangulos",
+   "2500"
+  ],
+  "soCor": true,
+  "fonte": "gerado no Higgsfield (Tripo H3.1)"
+ },
+ "placa_apeadeiro": {
+  "blender": [
+   "--eixo-x",
+   "--comprimento",
+   "1.9",
+   "--triangulos",
+   "2000"
+  ],
+  "soCor": true,
+  "fonte": "gerado no Higgsfield (Tripo H3.1)"
+ },
+ "porta_dupla": {
+  "blender": [
+   "--eixo-x",
+   "--altura",
+   "2.4",
+   "--triangulos",
+   "2000"
+  ],
+  "soCor": true,
+  "fonte": "gerado no Higgsfield (Tripo H3.1)"
+ },
+ "janela": {
+  "blender": [
+   "--eixo-x",
+   "--rodar",
+   "180",
+   "--altura",
+   "1.55",
+   "--triangulos",
+   "2200"
+  ],
+  "soCor": true,
+  "fonte": "gerado no Higgsfield (Tripo H3.1)"
  }
 }

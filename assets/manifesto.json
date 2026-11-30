@@ -4,10 +4,10 @@
   "total": 60000000
  },
  "resumo": {
-  "arranque": 6107340,
+  "arranque": 7173706,
   "imagens": 6217682,
   "som": 7734836,
-  "total": 20059858
+  "total": 21126224
  },
  "ficheiros": [
   {
@@ -73,7 +73,7 @@
   {
    "f": "src/data/config.js",
    "grupo": "arranque",
-   "bytes": 1285
+   "bytes": 1494
   },
   {
    "f": "src/data/items.js",
@@ -103,7 +103,7 @@
   {
    "f": "src/data/texts.js",
    "grupo": "arranque",
-   "bytes": 9170
+   "bytes": 9235
   },
   {
    "f": "src/data/train_objects.js",
@@ -188,7 +188,7 @@
   {
    "f": "src/main.js",
    "grupo": "arranque",
-   "bytes": 65799
+   "bytes": 65927
   },
   {
    "f": "src/render/actors.js",
@@ -248,7 +248,7 @@
   {
    "f": "src/teste/cena.js",
    "grupo": "arranque",
-   "bytes": 23523
+   "bytes": 26679
   },
   {
    "f": "src/ui/debug.js",
@@ -671,6 +671,16 @@
    "bytes": 52632
   },
   {
+   "f": "assets/modelos/caixote_rede.glb",
+   "grupo": "modelos",
+   "bytes": 194968
+  },
+  {
+   "f": "assets/modelos/candeeiro.glb",
+   "grupo": "modelos",
+   "bytes": 230952
+  },
+  {
    "f": "assets/modelos/custodio_rig.glb",
    "grupo": "modelos",
    "bytes": 422404
@@ -679,6 +689,11 @@
    "f": "assets/modelos/fern_02.glb",
    "grupo": "modelos",
    "bytes": 120052
+  },
+  {
+   "f": "assets/modelos/janela.glb",
+   "grupo": "modelos",
+   "bytes": 208352
   },
   {
    "f": "assets/modelos/jornais_custodio.glb",
@@ -699,6 +714,16 @@
    "f": "assets/modelos/nuno_rig.glb",
    "grupo": "modelos",
    "bytes": 404064
+  },
+  {
+   "f": "assets/modelos/placa_apeadeiro.glb",
+   "grupo": "modelos",
+   "bytes": 214244
+  },
+  {
+   "f": "assets/modelos/porta_dupla.glb",
+   "grupo": "modelos",
+   "bytes": 214292
   },
   {
    "f": "assets/modelos/weed_plant_02.glb",

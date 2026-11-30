@@ -34,7 +34,7 @@ Sem passo de build: `index.html` + ES modules + importmap. Three.js com shader p
 - [three.js](https://threejs.org) 0.187 — licença MIT (`vendor/three/LICENSE`).
 - Fonte [VT323](https://fonts.google.com/specimen/VT323) de Peter Hull — SIL Open Font License 1.1 (`fonts/OFL.txt`).
 - Personagens 3D de [Quaternius](https://quaternius.com) — CC0 (`assets/modelos/LICENCA.md`).
-- Nuno, Custódio e o banco do Custódio: gerados no Higgsfield (Tripo H3.1 + rigging) — `assets/modelos/LICENCA.md`.
+- Nuno, Custódio, o banco do Custódio, o candeeiro, o caixote, a placa do apeadeiro, a porta e a janela: gerados no Higgsfield (Tripo H3.1 + rigging) — `assets/modelos/LICENCA.md`.
 - Imagens: ver [`assets/imagens/CREDITOS_IMAGENS.md`](assets/imagens/CREDITOS_IMAGENS.md).
 - Som e música: ver [`assets/CREDITOS_AUDIO.md`](assets/CREDITOS_AUDIO.md) (o apito do comboio é CC BY 3.0, com atribuição).
 - Redução dos modelos com glTF-Transform e meshoptimizer (MIT).

@@ -20,7 +20,7 @@ Depois de pôr imagens em `assets/imagens/<id>.png`: `node tools/listar-imagens.
 | 7 Testes e versão final | **feita** (versão 1.0, agora o protótipo em `/prototipo/`) |
 | Produto P1 Pipeline | **feita** (KTX2 ativo desde a cena de teste) |
 | Produto P2 Look L3 | **feita** (o protótipo continua em `?look=L1`) |
-| Produto: cena de teste | **corrigida (2.ª versão)**, à espera de aprovação antes de P3–P5 |
+| Produto: cena de teste | **direção aprovada**; passo A (objetos novos) feito, B (correções) e C (lista de assets) a seguir |
 
 ## Feito na fase 1b
 - **Personagens CC0 animadas** (Quaternius): Nuno (casaco cinzento, ganga), Custódio deitado no banco (pose de "Death", de costas, um braço de fora com a chave triangular, jornais por cima), alma de teste (fato, jornal amarrotado colado à cara, anda aos solavancos: a animação só avança a cada passo). Animações: Idle, Walk, Run, HitRecieve (susto), Death, Interact. Shader PS1 com skinning, normais suaves (Gouraud), texturas pintadas por código (tecido gasto com sujidade, pele com manchas, cabelo).
@@ -123,7 +123,12 @@ Depois de pôr imagens em `assets/imagens/<id>.png`: `node tools/listar-imagens.
 - Testado no browser (1280×720 e 390×844, consola sem erros): aviso, título com e sem progresso, confirmação, créditos até ao fim, Definições a partir do título, finais 3 (com Inês) e 4 até ao cartão e de volta ao título com o final marcado, final 2 a partir do jogo.
 - Limitação: `img_final_troca` e `img_final_alvorada_1` ainda não existem (aparecem o marcador escuro e, no 4, a luz branca).
 
-## Produto — cena de teste, 2.ª versão (à espera de aprovação)
+## Produto — cena de teste, passo A: objetos 3D novos
+- **Cinco objetos gerados no Higgsfield (Tripo H3.1)** em `assets/modelos/fontes/` (imagens de origem em `docs/plano/fontes_3d/`), passados pelo pipeline (`tools/pipeline/modelos.json`): escala real, origem na base, maior medida horizontal em X (opção nova `--eixo-x`; `--rodar` para virar a janela), redução e textura de cor em KTX2. Candeeiro 3,8 m (3 000 triângulos), caixote de rede 0,75 m (2 500), placa 1,9 m de largura (2 000), porta dupla 2,4 m (2 000), janela 1,55 m (2 200).
+- **Na cena trocam os feitos por código:** o candeeiro (a posição da cúpula e da luz âmbar mede-se no modelo), o caixote (sai o da Poly Haven), a placa (o SANTA LUZIA é um decalque pintado por cima do painel em branco; na V4 com o A e o I caídos), a porta e a janela. A parede da fachada tem agora uma abertura onde entra o reboco da janela, para a moldura recolhida se ver. **O telhadinho da janela fica:** está 0,8 m abaixo do beiral e não toca nas mãos-francesas.
+- Créditos em `assets/modelos/LICENCA.md`, nos Créditos do jogo e no README ("gerado no Higgsfield").
+
+## Produto — cena de teste, 2.ª versão (direção aprovada)
 - **Cor, medida** (`tools/pipeline/medir_cor.py`: âmbar = matiz 15–55°, saturação ≥ 0,35; verde-água = matiz 140–210°):
 
   | imagem | âmbar | verde-água | escuro/neutro | só dos píxeis com cor (verde-água / âmbar) |

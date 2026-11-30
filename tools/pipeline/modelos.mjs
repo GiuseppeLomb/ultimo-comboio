@@ -115,7 +115,7 @@ async function main() {
       const tmp = join(tmpdir(), `uc-${nome}-limpo.glb`);
       const extra = cfg.animar ? ['--animar', await animConfig()] : [];
       const out = execFileSync(blender, ['-b', '--factory-startup', '-P', join(R, 'tools', 'pipeline', 'blender_limpar.py'), '--', src, tmp, ...cfg.blender, ...extra], { encoding: 'utf8', maxBuffer: 64 << 20 });
-      for (const l of out.split('\n')) if (/^(RESUMO|FRENTE|BANCO|ALTURA|RELIGAR|FORA|ANIMAR)/.test(l)) console.log('  ' + l.replace(/ \S+ -> \S+:/, ':'));
+      for (const l of out.split('\n')) if (/^(RESUMO|FRENTE|BANCO|ALTURA|RELIGAR|FORA|ANIMAR|EIXO|RODAR)/.test(l)) console.log('  ' + l.replace(/ \S+ -> \S+:/, ':'));
       src = tmp;
       // jornais em tecido sobre a personagem deitada (blender_jornais.py), gravados como fonte de outro modelo
       if (cfg.jornais) {

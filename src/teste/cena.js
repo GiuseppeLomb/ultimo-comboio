@@ -87,6 +87,23 @@ const tPoca = tex(256, 256, (g, w, h) => {
   for (let i = 0; i <= 24; i++) { const a = (i / 24) * 6.283, r = w * (0.36 + rnd() * 0.12); i ? g.lineTo(w / 2 + Math.cos(a) * r, h / 2 + Math.sin(a) * r) : g.moveTo(w / 2 + Math.cos(a) * r, h / 2 + Math.sin(a) * r); }
   g.fill();
 });
+// letras SANTA LUZIA pintadas no painel em branco da placa, gastas; na V4 caem o 2.º A e o I (SANT  LUZ A)
+function tLetras(podre) {
+  return tex(512, 128, (g, w, h) => {
+    const s = 'SANTA LUZIA', cai = podre ? [4, 9] : [];
+    let z = 96, ws, tot;
+    do { g.font = `bold ${z}px Arial, sans-serif`; ws = [...s].map((ch) => g.measureText(ch).width); tot = ws.reduce((a, b) => a + b, 0) * 1.04; z -= 2; } while (tot > w * 0.9);
+    g.textBaseline = 'middle';
+    let x = (w - tot) / 2;
+    [...s].forEach((ch, i) => {
+      if (cai.includes(i)) { g.fillStyle = 'rgba(60,50,40,0.25)'; g.fillText(ch, x, h / 2 + 4); } // marca da letra que caiu
+      else { g.fillStyle = '#1d2733'; g.save(); g.translate(x, h / 2 + 4); if (podre && i === 3) g.rotate(0.12); g.fillText(ch, 0, 0); g.restore(); }
+      x += ws[i] * 1.04;
+    });
+    g.globalCompositeOperation = 'destination-out'; // tinta gasta
+    for (let i = 0; i < (podre ? 900 : 500); i++) { g.fillStyle = `rgba(0,0,0,${0.3 + rnd() * 0.7})`; g.fillRect(rnd() * w, rnd() * h, 1 + rnd() * 4, 1 + rnd() * 3); }
+  });
+}
 const decal = (t, opts = {}) => ps1Mat({ map: t, transparent: true, alphaTest: 0.05, ...opts });
 const mAmarelo = ps1Mat({ map: tAmarelo, wet: 0.6 });
 const mAzulejo = ps1Mat({ map: tAzulejo, emissive: 0x3a4048, wet: 0.5 }); // vidrado claro, lê-se mesmo à sombra do beiral
@@ -94,8 +111,9 @@ const mAzulejo = ps1Mat({ map: tAzulejo, emissive: 0x3a4048, wet: 0.5 }); // vid
 // ---------- geometria (cor por vértice branca, que o shader PS1 espera; planos subdivididos a 0,5 m) ----------
 const branco = (g) => { g.setAttribute('color', new THREE.Float32BufferAttribute(new Array(g.attributes.position.count * 3).fill(1), 3)); return g; };
 const uvs = (g, su, sv) => { const a = g.attributes.uv; for (let i = 0; i < a.count; i++) a.setXY(i, a.getX(i) * su, a.getY(i) * sv); return g; };
-function plano(mat, w, d, x, y, z, { tile = 2, rx = -Math.PI / 2, ry = 0, rz = 0, sub = 0.5 } = {}) {
-  const m = new THREE.Mesh(branco(uvs(new THREE.PlaneGeometry(w, d, Math.max(1, Math.ceil(w / sub)), Math.max(1, Math.ceil(d / sub))), w / tile, d / tile)), mat);
+function plano(mat, w, d, x, y, z, { tile = 2, rx = -Math.PI / 2, ry = 0, rz = 0, sub = 0.5 } = {}) { // tile: metros por repetição, ou [repetições em u, em v]
+  const [su, sv] = Array.isArray(tile) ? tile : [w / tile, d / tile];
+  const m = new THREE.Mesh(branco(uvs(new THREE.PlaneGeometry(w, d, Math.max(1, Math.ceil(w / sub)), Math.max(1, Math.ceil(d / sub))), su, sv)), mat);
   m.position.set(x, y, z); m.rotation.set(rx, ry, rz); scene.add(m); return m;
 }
 function caixa(mat, w, h, d, x, y, z, tile = 1) {
@@ -122,15 +140,27 @@ plano(M.dirt, 40, 14, 22, -0.02, Z0 - 7, { tile: 3, sub: 1 });
 
 // ---------- fachada: paredes, porta, janela, telhado de telha com beiral e mãos-francesas, azulejo ----------
 const FX0 = -6, FX1 = 1.2, FH = 3.0, FZ = Z0, FD = 3.2;
-plano(M.wallExt, FX1 - FX0, FH, (FX0 + FX1) / 2, FH / 2, FZ, { rx: 0, tile: 2.2 });
+// parede com aberturas [x0, x1, y0, y1]: grelha de 0,5 m (para a luz por vértice) com as arestas das aberturas
+function parede(mat, x0, x1, h, z, buracos, tile) {
+  const xs = new Set([x0, x1]), ys = new Set([0, h]);
+  for (let x = x0; x < x1; x += 0.5) xs.add(+x.toFixed(3));
+  for (let y = 0; y < h; y += 0.5) ys.add(+y.toFixed(3));
+  for (const b of buracos) { xs.add(b[0]); xs.add(b[1]); ys.add(b[2]); ys.add(b[3]); }
+  const X = [...xs].sort((a, b) => a - b), Y = [...ys].sort((a, b) => a - b), pos = [], uv = [];
+  for (let i = 0; i < X.length - 1; i++) for (let j = 0; j < Y.length - 1; j++) {
+    const cx = (X[i] + X[i + 1]) / 2, cy = (Y[j] + Y[j + 1]) / 2;
+    if (buracos.some((b) => cx > b[0] && cx < b[1] && cy > b[2] && cy < b[3])) continue;
+    for (const [x, y] of [[X[i], Y[j]], [X[i + 1], Y[j]], [X[i + 1], Y[j + 1]], [X[i], Y[j]], [X[i + 1], Y[j + 1]], [X[i], Y[j + 1]]]) { pos.push(x, y, z); uv.push(x / tile, y / tile); }
+  }
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); g.computeVertexNormals();
+  const m = new THREE.Mesh(branco(g), mat); scene.add(m); return m;
+}
+const JX = 0.15, JY = 0.55; // janela (modelo): o reboco dela tapa a abertura na parede, a moldura fica recolhida
+parede(M.wallExt, FX0, FX1, FH, FZ, [[JX - 0.55, JX + 0.55, JY + 0.08, JY + 1.45]], 2.2);
 plano(M.wallExt, FD, FH, FX1, FH / 2, FZ - FD / 2, { rx: 0, ry: Math.PI / 2, tile: 2.2 });
 caixa(M.wallLow, FX1 - FX0, 0.35, 0.06, (FX0 + FX1) / 2, 0, FZ + 0.03, 1); // rodapé
-// porta (moldura, folha de madeira) e janela (moldura, vidro escuro, grades)
-caixa(M.wood, 1.25, 2.35, 0.08, -1.6, 0, FZ + 0.04, 1);
-plano(M.door, 1.0, 2.15, -1.6, 1.08, FZ + 0.09, { rx: 0, tile: 1 });
-caixa(M.wood, 1.2, 1.3, 0.08, 0.15, 0.9, FZ + 0.04, 1);
-plano(M.glass, 1.0, 1.1, 0.15, 1.55, FZ + 0.09, { rx: 0, tile: 1 });
-for (let i = 0; i < 4; i++) caixa(M.metalDark, 0.025, 1.1, 0.025, -0.24 + i * 0.26, 1.0, FZ + 0.12, 1);
+// (a porta e a janela são modelos: ver mais abaixo, em "modelos")
 plano(mAzulejo, 2.2, 0.69, -4.0, 2.05, FZ + 0.03, { rx: 0, tile: 2.2 });
 // telhado: água da frente, do cume (z −4) ao beiral (z −1.35), com tabeira, viga e mãos-francesas; empena
 {
@@ -147,32 +177,11 @@ plano(mAzulejo, 2.2, 0.69, -4.0, 2.05, FZ + 0.03, { rx: 0, tile: 2.2 });
   plano(M.wallExt, FD, 1.25, FX1 + 0.01, FH + 0.6, FZ - FD / 2, { rx: 0, ry: Math.PI / 2, tile: 2.2 }); // empena
 }
 
-// ---------- candeeiro de sódio: poste, braço curvo, cúpula; luz âmbar ----------
+// candeeiro de sódio (modelo, mais abaixo): o poste fica em (LX, LZ); a cabeça e a luz medem-se no modelo
 const LX = 1.6, LZ = 0.55, LH = STATION.lampHeight;
-caixa(M.concrete, 0.3, 0.3, 0.3, LX, 0, LZ, 0.5);
-barra(M.metalDark, P(LX, 0.3, LZ), P(LX, LH - 0.1, LZ), 0.06, 0.045, 8);
-const braco = new THREE.CubicBezierCurve3(P(LX, LH - 0.12, LZ), P(LX, LH + 0.35, LZ), P(LX - 0.15, LH + 0.42, LZ - 0.5), P(LX - 0.2, LH + 0.2, LZ - 0.72));
-scene.add(new THREE.Mesh(branco(new THREE.TubeGeometry(braco, 12, 0.03, 6)), M.metalDark));
-const HX = LX - 0.2, HY = LH + 0.12, HZ = LZ - 0.74;
-const cupula = new THREE.Mesh(branco(new THREE.SphereGeometry(0.22, 12, 6, 0, 6.283, 0, Math.PI / 2)), M.metalDark);
-cupula.position.set(HX, HY, HZ); cupula.scale.set(1, 0.6, 1); scene.add(cupula);
-const lampada = new THREE.Mesh(branco(new THREE.CircleGeometry(0.16, 12)), ps1Mat({ color: 0xffffff, emissive: 0xffb050, unlit: true }));
-lampada.position.set(HX, HY - 0.01, HZ); lampada.rotation.x = Math.PI / 2; scene.add(lampada);
-const brilho = new THREE.Mesh(branco(new THREE.PlaneGeometry(0.55, 0.55)), ps1Mat({ map: T.glow, additive: true, unlit: true, color: 0xb05514 }));
-brilho.position.set(HX, HY - 0.08, HZ); scene.add(brilho);
+let HX = LX, HY = LH, HZ = LZ - 0.7, brilho = null;
+// vedação de postes e arame (a placa do apeadeiro é um modelo, mais abaixo)
 {
-  const h = HY - 0.05, g = new THREE.CylinderGeometry(0.16, 1.5, h, 18, 6, true), p = g.attributes.position, col = [];
-  for (let i = 0; i < p.count; i++) { const y = (p.getY(i) + h / 2) / h, k = Math.pow(y, 2.2) * 0.9 + 0.02; col.push(0.11 * k, 0.055 * k, 0.016 * k); }
-  g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3));
-  const cone = new THREE.Mesh(g, ps1Mat({ additive: true, unlit: true, color: 0xffffff, fogMode: 1 }));
-  cone.position.set(HX, h / 2, HZ); scene.add(cone);
-}
-// placa do apeadeiro em dois postes (com letras caídas na V4) e vedação de postes e arame
-{
-  const sx = 4.6, sz = Z0 + 0.35;
-  for (const dx of [-0.75, 0.75]) barra(M.metalDark, P(sx + dx, 0, sz), P(sx + dx, 2.25, sz), 0.04);
-  caixa(M.metalDark, 1.75, 0.5, 0.04, sx, 1.8, sz, 1);
-  plano(ps1Mat({ map: V === 4 ? T.signSantaLuziaRot : T.signSantaLuzia, emissive: 0x161a22 }), 1.7, 0.44, sx, 2.05, sz + 0.025, { rx: 0, tile: 1.7 });
   for (let x = 2.2; x <= 26; x += 2.1) barra(M.woodRaw, P(x, -0.05, Z0 - 0.35), P(x + (rnd() - 0.5) * 0.06, 1.25, Z0 - 0.35), 0.045);
   for (const y of [0.45, 0.8, 1.12]) caixa(M.metalDark, 24, 0.012, 0.012, 14.1, y, Z0 - 0.35, 1);
 }
@@ -210,7 +219,7 @@ for (let i = 0; i < 14; i++) {
 
 // ---------- modelos (GLB com geometria meshopt e textura KTX2) ----------
 const L = gltfLoader(R.renderer);
-const nomes = ['banco_custodio', 'nuno_rig', 'custodio_rig', 'metal_trash_can', 'weed_plant_02', 'nettle_plant', 'fern_02', 'jornais_custodio'];
+const nomes = ['banco_custodio', 'nuno_rig', 'custodio_rig', 'caixote_rede', 'candeeiro', 'placa_apeadeiro', 'porta_dupla', 'janela', 'weed_plant_02', 'nettle_plant', 'fern_02', 'jornais_custodio'];
 const G = Object.fromEntries(await Promise.all(nomes.map(async (n) => [n, await L.loadAsync('../assets/modelos/' + n + '.glb')])));
 function ps1(root, { wet = 0, rim = [0.05, 0.07, 0.07], mat = null, wrap = 0.35, claro = 1 } = {}) {
   root.traverse((o) => {
@@ -225,14 +234,55 @@ const copia = (n, opts) => { const o = ps1(G[n].scene.clone(true), opts); scene.
 const banco = ps1(G.banco_custodio.scene, { wet: 0.25 }); scene.add(banco);
 banco.position.set(-3.1, 0, Z0 + 0.72);
 const MB = medirBanco(banco);
-// caixote: só um dos dois caixotes do modelo da Poly Haven
+// vértices de um modelo no mundo, para medir onde ficam o poste e a cabeça do candeeiro, o painel da placa, a folha
+// da porta e o reboco da janela (os modelos gerados não trazem estas medidas)
+function vertices(root, fn) {
+  root.updateMatrixWorld(true);
+  const v = new THREE.Vector3();
+  root.traverse((o) => { if (!o.isMesh) return; const p = o.geometry.attributes.position; for (let i = 0; i < p.count; i++) fn(v.fromBufferAttribute(p, i).applyMatrix4(o.matrixWorld)); });
+}
+function medir(root, filtro) { // caixa e centro dos vértices que passam o filtro
+  const b = new THREE.Box3(), c = P(0, 0, 0); let n = 0;
+  vertices(root, (v) => { if (filtro(v)) { b.expandByPoint(v); c.add(v); n++; } });
+  return { b, c: c.multiplyScalar(1 / Math.max(1, n)), n };
+}
+// caixote de rede ferrugento, encostado à fachada
+copia('caixote_rede', { wet: 0.35, wrap: 0.8, rim: [0.12, 0.17, 0.17], claro: 1.8 }).position.set(-5.0, 0, -1.75);
+// candeeiro: o poste em (LX, LZ), a cabeça virada para a fachada; a lâmpada no fundo da cúpula
 {
-  const c = copia('metal_trash_can', { wet: 0.35, wrap: 0.6, rim: [0.1, 0.14, 0.14], claro: 1.5 });
-  // fica o ferrugento e sem tampa, como no alvo; põe-no no sítio pela sua própria caixa
-  c.traverse((o) => { if (o.isMesh && !/rust/.test(o.name)) o.visible = false; });
-  c.updateMatrixWorld(true);
-  const bb = new THREE.Box3(); c.traverse((o) => { if (o.isMesh && o.visible) bb.expandByObject(o); });
-  c.position.set(-5.0 - (bb.min.x + bb.max.x) / 2, 0, -1.75 - (bb.min.z + bb.max.z) / 2); c.rotation.y = 0;
+  const c = copia('candeeiro', { wet: 0.4, wrap: 0.5, rim: [0.08, 0.11, 0.11] });
+  const poste = medir(c, (v) => v.y < 1.6).c;
+  c.position.set(LX - poste.x, 0, LZ - poste.z);
+  const cab = medir(c, (v) => v.y > 2.7 && Math.hypot(v.x - LX, v.z - LZ) > 0.4);
+  HX = cab.c.x; HZ = cab.c.z; HY = cab.b.min.y;
+  const lampada = new THREE.Mesh(branco(new THREE.CircleGeometry(0.075, 10)), ps1Mat({ color: 0xffffff, emissive: 0xffb050, unlit: true }));
+  lampada.position.set(HX, HY + 0.03, HZ); lampada.rotation.x = Math.PI / 2; scene.add(lampada);
+  brilho = new THREE.Mesh(branco(new THREE.PlaneGeometry(0.55, 0.55)), ps1Mat({ map: T.glow, additive: true, unlit: true, color: 0xb05514 }));
+  brilho.position.set(HX, HY - 0.04, HZ); scene.add(brilho);
+  const h = HY - 0.05, g = new THREE.CylinderGeometry(0.16, 1.5, h, 18, 6, true), p = g.attributes.position, col = [];
+  for (let i = 0; i < p.count; i++) { const y = (p.getY(i) + h / 2) / h, k = Math.pow(y, 2.2) * 0.9 + 0.02; col.push(0.11 * k, 0.055 * k, 0.016 * k); }
+  g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3));
+  const cone = new THREE.Mesh(g, ps1Mat({ additive: true, unlit: true, color: 0xffffff, fogMode: 1 }));
+  cone.position.set(HX, h / 2, HZ); scene.add(cone);
+}
+// placa do apeadeiro: painel em branco com SANTA LUZIA por cima, em decalque (na V4 com letras caídas)
+{
+  const c = copia('placa_apeadeiro', { wet: 0.3, wrap: 0.5 });
+  c.position.set(4.6, 0, Z0 + 0.35);
+  const pn = medir(c, (v) => v.y > 1.2 && Math.abs(v.x - 4.6) < 0.3); // o painel, entre os dois postes
+  const w = 1.75, h = pn.b.max.y - pn.b.min.y - 0.12;
+  plano(decal(tLetras(V === 4)), w, h, 4.6, (pn.b.min.y + pn.b.max.y) / 2, pn.b.max.z + 0.012, { rx: 0, tile: [1, 1] });
+}
+// porta dupla de madeira e janela de grades, com a frente rente à parede (o resto do modelo fica dentro dela)
+{
+  const p = copia('porta_dupla', { wet: 0.3, wrap: 0.5 });
+  p.position.set(-1.6, 0, FZ);
+  const fl = medir(p, (v) => v.y > 1.0 && v.y < 2.0 && Math.abs(v.x + 1.6) < 0.35); // folhas
+  p.position.z += FZ + 0.03 - fl.b.max.z;
+  const j = copia('janela', { wet: 0.3, wrap: 0.5 });
+  j.position.set(JX, JY, FZ);
+  const rb = medir(j, (v) => v.y > JY + 0.15 && v.y < JY + 1.05 && Math.abs(v.x - JX) > 0.5); // reboco dos lados
+  j.position.z += FZ + 0.03 - rb.b.max.z;
 }
 // ervas: nas juntas da borda, na base da fachada, junto à vedação e no terreno
 const ervas = ['weed_plant_02', 'nettle_plant', 'fern_02'];
