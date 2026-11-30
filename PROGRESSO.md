@@ -20,7 +20,7 @@ Depois de pôr imagens em `assets/imagens/<id>.png`: `node tools/listar-imagens.
 | 7 Testes e versão final | **feita** (versão 1.0, agora o protótipo em `/prototipo/`) |
 | Produto P1 Pipeline | **feita** (KTX2 ativo desde a cena de teste) |
 | Produto P2 Look L3 | **feita** (o protótipo continua em `?look=L1`) |
-| Produto: cena de teste | **direção aprovada**; passos A (objetos novos) e B (correções) feitos, C (lista de assets) a seguir |
+| Produto: cena de teste | **direção aprovada**; A (objetos novos), B (correções) e C (lista de assets) feitos, **à espera de aprovação** antes de P3–P5 |
 
 ## Feito na fase 1b
 - **Personagens CC0 animadas** (Quaternius): Nuno (casaco cinzento, ganga), Custódio deitado no banco (pose de "Death", de costas, um braço de fora com a chave triangular, jornais por cima), alma de teste (fato, jornal amarrotado colado à cara, anda aos solavancos: a animação só avança a cada passo). Animações: Idle, Walk, Run, HitRecieve (susto), Death, Interact. Shader PS1 com skinning, normais suaves (Gouraud), texturas pintadas por código (tecido gasto com sujidade, pele com manchas, cabelo).
@@ -122,6 +122,13 @@ Depois de pôr imagens em `assets/imagens/<id>.png`: `node tools/listar-imagens.
 - **Finais** (`TXT.endingSlides`): cena em diapositivos (imagem com o filtro, texto à máquina, clique/Espaço avança) e cartão com o título do final, "Final N de 4", finais encontrados, Créditos / Voltar ao título. Final 3 com a Inês acrescenta "Saímos dois. Às 23:59 ela ainda acorda a gritar." Final 4: luz branca, almas com rosto, os seis nomes um a um, o Custódio com rosto ("Obrigado. Sai na próxima."), amanhecer em Santa Luzia com o comboio normal e o maquinista a acenar, "Às 23:59, nenhum comboio voltou a parar em Santa Luzia." Música `final_alvorada` no 4, `final_desfazer` nos outros.
 - Testado no browser (1280×720 e 390×844, consola sem erros): aviso, título com e sem progresso, confirmação, créditos até ao fim, Definições a partir do título, finais 3 (com Inês) e 4 até ao cartão e de volta ao título com o final marcado, final 2 a partir do jogo.
 - Limitação: `img_final_troca` e `img_final_alvorada_1` ainda não existem (aparecem o marcador escuro e, no 4, a luz branca).
+
+## Produto — cena de teste, passo C: lista de assets (só pesquisa)
+- [`ASSETS_LISTA.md`](ASSETS_LISTA.md): tudo o que falta para a estação (exterior e bilheteira), o comboio (exterior, interior, WC, cabine), o túnel e os finais, com 2–3 candidatos grátis por peça (link, licença, autor, triângulos antes e depois de reduzir, tamanho estimado, se encaixa no L3) e folhas de capturas numeradas em `docs/plano/assets/`. Só CC0 e CC-BY (pesquisa pela API pública do Sketchfab e pelo catálogo da Poly Haven; Quaternius, Kenney e OpenGameArt vistos e postos de lado).
+- **Descarregados** (sem conta): 19 modelos da Poly Haven e três céus de amanhecer em `assets/candidatos/` (fora do git até escolheres; `polyhaven.mjs --pasta`).
+- **Para descarregares tu** (Sketchfab, com conta): 23 modelos, com link direto, formato glTF e o nome do ficheiro para `assets/modelos/fontes/sketchfab/`.
+- **Gerar no Higgsfield** (não há grátis com qualidade): 12 peças, com a descrição da imagem de origem (mão-francesa, marco quilométrico, chaves, giz, bagageiro, alavanca de emergência, consola e cadeira do maquinista, rolo de destino, apito e ganchos, espelho do WC; banco duplo só se os candidatos não servirem).
+- **Limitações:** nenhum candidato é uma automotora portuguesa (a mais próxima é italiana e precisa de pintura nova); não há cabine de maquinista grátis com qualidade; tamanhos depois de reduzir estimados, confirmo no pipeline.
 
 ## Produto — cena de teste, passo B: correções
 - **Reflexos:** só as poças espelham as luzes (opção `poca` do material): o reflexo é curto, a ondular e partido em traços (as rugas da água); o resto do chão molhado tem um brilho largo e fraco, sem riscos. A poça da frente do Nuno está onde a câmara de três quartos vê a imagem do candeeiro.
