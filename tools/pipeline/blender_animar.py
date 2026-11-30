@@ -163,7 +163,7 @@ def animar(tgt, cfg):
                     mw = m.matrix_world
                     low = min(low, min((mw @ v.co).z for v in me.vertices))
                     m.evaluated_get(dg).to_mesh_clear()
-                dzs[f] = -low
+                dzs[f] = -low + 0.015  # 1,5 cm de folga: depois da reamostragem e da quantização os pés não afundam
             for pb in tgt.pose.bones: pb.matrix_basis.identity()
         dz = sum(dzs.values()) / len(dzs)
         act = bpy.data.actions.new(nome)

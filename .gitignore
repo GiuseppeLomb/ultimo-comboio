@@ -5,3 +5,4 @@ folhas/
 tools/pipeline/_cache/
 __pycache__/
 assets/candidatos/
+assets/modelos/fontes/sketchfab/*.glb

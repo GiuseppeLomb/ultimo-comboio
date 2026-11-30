@@ -43,6 +43,12 @@ Modelos de https://polyhaven.com, licença **CC0 1.0 (domínio público)**, desc
 - nettle_plant.glb — "Nettle Plant": https://polyhaven.com/a/nettle_plant (1 800)
 - fern_02.glb — "Fern 02": https://polyhaven.com/a/fern_02 (1 200)
 
+## P3: almas, Inês provisória e isqueiro
+
+- alma_h.glb, alma_v.glb, alma_m.glb: as personagens CC0 da Quaternius acima (business, adventurer, woman), com os ossos renomeados, os pés presos às pernas e as animações da Universal Animation Library 1 e 2 (Quaternius, CC0) convertidas para o esqueleto delas (`tools/pipeline/blender_limpar.py --quaternius`, `blender_animar.py`).
+- isqueiro.glb — "Vintage Lighter": https://polyhaven.com/a/vintage_lighter (Poly Haven, CC0), 600 triângulos.
+- Modelos do Sketchfab (CC-BY e CC0), descarregados pela API: autores e links em `fontes/sketchfab/creditos.json`; entram nos Créditos do jogo quando são usados.
+
 ## Gerados
 
 - jornais_custodio.glb — jornais em tecido sobre o Custódio deitado: simulação de tecido do Blender

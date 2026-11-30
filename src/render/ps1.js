@@ -119,6 +119,8 @@ uniform vec3 uColor, uEmissive, uFogColor;
 uniform vec4 uClip;
 uniform vec2 uClipX;
 uniform float uClipSoft;
+// recorte por caixa (em mundo): o que fica dentro não se desenha (ex.: o casaco do Custódio por baixo do assento)
+uniform vec3 uCaixaMin, uCaixaMax;
 // L3: brilho molhado por píxel (as superfícies com uWet refletem as luzes, sobretudo a âmbar). Só as poças (uPoca)
 // espelham as luzes: reflexo curto, partido em traços e a ondular; o resto do chão molhado tem um brilho largo e fraco.
 uniform vec3 uLightPos[${MAXL}];
@@ -139,6 +141,7 @@ void main() {
     if (vWP.z > uClip.z && vWP.y > uClip.w) discard;
     if (f1 > fract(sin(dot(floor(gl_FragCoord.xy), vec2(12.9898, 78.233))) * 43758.5453)) discard;
   }
+  if (all(greaterThan(vWP, uCaixaMin)) && all(lessThan(vWP, uCaixaMax))) discard;
   vec2 uv = vUvA / vW;
   vec4 t = vec4(1.0);
   if (uHasMap > 0.5) t = texture2D(uMap, uv);
@@ -219,6 +222,7 @@ export function ps1Mat(opts = {}) {
       uPoca: { value: +(opts.poca || 0) }, // 1 água, 2 sangue
       uSemLuz: { value: opts.semLuz ?? -1 },
       uClipSoft: { value: 0 },
+      uCaixaMin: { value: new THREE.Vector3(1e9, 1e9, 1e9) }, uCaixaMax: { value: new THREE.Vector3(1e9, 1e9, 1e9) },
       uScroll: { value: new THREE.Vector2() },
       uRim: { value: new THREE.Vector3(...(opts.rim || [0, 0, 0])) },
       uFogMode: { value: opts.fogMode ?? (opts.additive ? 1 : 0) },

@@ -5,19 +5,53 @@ import { clone as skClone } from 'three/addons/utils/SkeletonUtils.js';
 import { gltfLoader } from './loaders.js';
 import { ps1Mat } from './ps1.js';
 
-// modelos comprimidos por tools/pipeline/modelos.mjs (meshopt); as fontes estão em assets/modelos/fontes/
-const FILES = { casual: 'base_anim.glb', business: 'business.glb', woman: 'woman.glb', adventurer: 'adventurer.glb' };
+// P3: cada personagem com as suas animações (Universal Animation Library, CC0, convertida para o esqueleto dela por
+// tools/pipeline/blender_animar.py). Nuno e Custódio trazem a textura de cor (KTX2); as almas (personagens CC0 da
+// Quaternius) levam a roupa de 1983 por paleta, com UV em caixa. Fontes em assets/modelos/fontes/.
+const FILES = { nuno: 'nuno_rig.glb', custodio: 'custodio_rig.glb', almaH: 'alma_h.glb', almaV: 'alma_v.glb', almaM: 'alma_m.glb' };
+const TEXTURADOS = new Set(['nuno', 'custodio']);
+// nomes antigos (o resto do jogo) → animações novas
+const ALIAS = { Idle: 'Parado', Walk: 'Andar', Run: 'Correr', Death: 'Morte', HitRecieve: 'Susto', Interact: 'Interagir' };
+// ossos antigos → ossos novos
+const OSSOS = { WristL: 'LeftHand', WristR: 'RightHand', UpperLegL: 'LeftUpLeg', UpperLegR: 'RightUpLeg', LowerLegL: 'LeftLeg', LowerLegR: 'RightLeg', FootL: 'LeftFoot', FootR: 'RightFoot', Neck: 'neck' };
+// braço de uma animação por cima de outra (andar com a lanterna ou com o isqueiro aceso): as pistas do ombro, braço,
+// antebraço e mão do lado que segura vêm da animação do braço; o resto da base
+const BRACO = (lado) => ['Shoulder', 'Arm', 'ForeArm', 'Hand'].map((b) => lado + b);
+function camada(base, braco, lado, nome) {
+  const ossos = new Set(BRACO(lado));
+  const doBraco = (t) => ossos.has(t.name.split('.')[0]);
+  return new THREE.AnimationClip(nome, base.duration, [...base.tracks.filter((t) => !doBraco(t)), ...braco.tracks.filter(doBraco)]);
+}
 
 export async function loadActorLib(T, base = 'assets/modelos/', renderer = null) {
   const loader = gltfLoader(renderer);
   const entries = await Promise.all(Object.entries(FILES).map(async ([k, f]) => [k, await loader.loadAsync(base + f)]));
-  const lib = { T, protos: {}, clips: {}, mats: new Map() };
+  const lib = { T, protos: {}, clipsOf: {}, mats: new Map() };
   for (const [k, g] of entries) {
-    prepare(g.scene);
+    if (!TEXTURADOS.has(k)) prepare(g.scene);
+    else g.scene.traverse((o) => { if (o.isSkinnedMesh) o.frustumCulled = false; });
     lib.protos[k] = g.scene;
-    for (const c of g.animations) lib.clips[c.name] = c;
+    const clips = Object.fromEntries(g.animations.map((c) => [c.name, c]));
+    // o lado que segura: a mão que sobe mais da animação parada para a do braço
+    for (const [bracoN, sufixo] of [['Lanterna', 'Lanterna'], ['Isqueiro', 'Isqueiro']]) {
+      if (!clips[bracoN] || !clips.Andar) continue;
+      const lado = ladoDoBraco(g.scene, clips.Parado || clips.Andar, clips[bracoN]);
+      for (const b of ['Andar', 'Correr', 'Parado']) if (clips[b]) clips[b + sufixo] = camada(clips[b], clips[bracoN], lado, b + sufixo);
+      clips[bracoN].userData = { lado };
+    }
+    lib.clipsOf[k] = clips;
   }
   return lib;
+}
+function ladoDoBraco(scene, base, braco) {
+  const mx = new THREE.AnimationMixer(scene), alt = {};
+  for (const [nome, c] of [['base', base], ['braco', braco]]) {
+    mx.stopAllAction(); const a = mx.clipAction(c); a.reset().play(); mx.update(0.3); scene.updateMatrixWorld(true);
+    alt[nome] = ['Left', 'Right'].map((l) => { const o = scene.getObjectByName(l + 'Hand'); return o ? new THREE.Vector3().setFromMatrixPosition(o.matrixWorld).y : 0; });
+    a.stop();
+  }
+  mx.uncacheRoot(scene);
+  return alt.braco[0] - alt.base[0] > alt.braco[1] - alt.base[1] ? 'Left' : 'Right';
 }
 
 // Normais suaves, UV em caixa e cor por vértice (pés e zonas baixas mais escuros).
@@ -74,19 +108,28 @@ function matFor(lib, palette, name, key, mesh = '') {
 export class Actor {
   constructor(lib, kind, palette, height = 1.75) {
     this.lib = lib;
+    this.kind = kind;
     this.root = new THREE.Group();
     this.model = skClone(lib.protos[kind]);
     this.root.add(this.model);
     const key = kind + JSON.stringify(Object.keys(palette)) + Math.random().toString(36).slice(2, 6);
     this.model.traverse((o) => {
       if (!o.isSkinnedMesh) return;
+      if (TEXTURADOS.has(kind)) { // a textura do próprio modelo, com o recorte verde-água e o envolvimento de luz
+        const m = ps1Mat({ map: o.material.map, rim: palette._rim || [0.16, 0.24, 0.23], wrap: palette._wrap ?? 0.35 });
+        m.uniforms.uColor.value.setScalar(palette._claro || 1); m.vertexColors = false;
+        o.material = m; return;
+      }
       const mats = o.userData.matNames.map((nm) => matFor(lib, palette, nm, palette._id || key, o.name.replace(/_\d+$/, '')));
       o.material = mats.length === 1 ? mats[0] : mats;
     });
     // escala para a altura pedida
     this.mixer = new THREE.AnimationMixer(this.model);
     this.actions = {};
-    for (const [nm, clip] of Object.entries(lib.clips)) this.actions[nm] = this.mixer.clipAction(clip);
+    const clips = lib.clipsOf[kind];
+    for (const [nm, clip] of Object.entries(clips)) this.actions[nm] = this.mixer.clipAction(clip);
+    for (const [velho, novo] of Object.entries(ALIAS)) if (this.actions[novo]) this.actions[velho] = this.actions[novo];
+    this.braco = null; // 'Lanterna' ou 'Isqueiro': anda e pára com esse braço levantado
     this.play('Idle', 0);
     this.mixer.update(0);
     this.root.updateMatrixWorld(true);
@@ -98,6 +141,7 @@ export class Actor {
     this.model.position.y -= bb2.min.y;
     this.bones = {};
     this.model.traverse((o) => { if (o.isBone) this.bones[o.name] = o; });
+    for (const [velho, novo] of Object.entries(OSSOS)) if (this.bones[novo] && !this.bones[velho]) this.bones[velho] = this.bones[novo];
     this.cur = 'Idle';
     this.frozen = false;
     // Desempenho: uma personagem parada (frozen) só recalcula os ossos e só envia a textura dos ossos para a GPU
@@ -154,12 +198,19 @@ export class Actor {
     this.cur = name;
   }
 
-  // Andar/correr/parado conforme a velocidade (m/s).
+  // Andar/correr/parado conforme a velocidade (m/s), com o braço da lanterna ou do isqueiro se o tiver levantado.
   locomote(speed, run) {
     if (this.cur === 'HitRecieve' && this.actions.HitRecieve.isRunning()) return;
-    if (speed < 0.15) this.play('Idle', 0.25);
-    else if (run || speed > 2.8) this.play('Run', 0.2, { speed: speed / 3.6 });
-    else this.play('Walk', 0.2, { speed: speed / 1.9 });
+    const b = this.braco && this.actions['Parado' + this.braco] ? this.braco : '';
+    if (speed < 0.15) this.play(b ? 'Parado' + b : 'Idle', 0.3);
+    else if (run || speed > 2.8) this.play(b && this.actions['Correr' + b] ? 'Correr' + b : 'Run', 0.25, { speed: speed / 3.6 });
+    else this.play(b ? 'Andar' + b : 'Walk', 0.25, { speed: speed / 1.9 });
+  }
+  // a mão que segura (lanterna ou isqueiro): o osso da mão desse lado
+  maoDe(braco) {
+    const c = this.lib.clipsOf[this.kind][braco];
+    const lado = c && c.userData && c.userData.lado ? c.userData.lado : 'Right';
+    return this.bones[lado + 'Hand'];
   }
 
   update(dt) {
@@ -202,7 +253,7 @@ export const PALETTES = {
     Hair: [0.11, 0.085, 0.07], Eyebrows: [0.1, 0.08, 0.06], Eye: [0.05, 0.05, 0.05],
   },
   custodio: {
-    _id: 'custodio',
+    _id: 'custodio', _rim: [0.22, 0.32, 0.3], _claro: 1.3, _wrap: 0.6,
     Suit: { color: [0.3, 0.27, 0.22] }, White: [0.6, 0.56, 0.46], Tie: [0.2, 0.16, 0.13], Black: [0.16, 0.14, 0.12],
     Skin: [0.78, 0.68, 0.6], Hair: [0.55, 0.54, 0.52], Eyebrows: [0.5, 0.5, 0.48], Eye: [0.05, 0.05, 0.05],
   },

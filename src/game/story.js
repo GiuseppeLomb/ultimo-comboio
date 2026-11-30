@@ -11,7 +11,7 @@ import { lightAt } from '../logic/lights.js';
 import { findPath } from '../logic/nav.js';
 import { createPlayer, updatePlayer, setPath } from '../logic/player.js';
 import { checkSaimao } from '../logic/saimao.js';
-import { makeSoul, makeInes, makeLantern, sitPose, standPose, newspaperFaceMesh, makeShadow } from '../render/characters.js';
+import { makeSoul, makeInes, makeLantern, sitPose, sitAt, standPose, deitarNoBanco, recorte, newspaperFaceMesh, makeShadow } from '../render/characters.js';
 import { Builder, T as TM, V } from '../render/builder.js';
 import { ps1Mat } from '../render/ps1.js';
 
@@ -73,22 +73,26 @@ export function createStory(K) {
     const seat = seatOf(3, def.lugar);
     return { def, a, sh, seat, s: createSoul(i + 1, seat.x, 0), mode: 'off', read: false };
   });
+  // assento dos bancos do comboio a 0,50 m (src/render/train.js)
+  const SEAT_Y = 0.5;
   function placeSoul(so) {
-    so.a.root.position.set(so.s.x, so.mode === 'seat' ? so.sitY : TRAIN.floor, so.s.z);
-    so.a.root.rotation.y = so.mode === 'seat' ? (so.seat.face > 0 ? Math.PI / 2 : -Math.PI / 2) : so.s.facing;
+    if (so.mode === 'seat') sitAt(so.a, so.sp, so.seat.x, SEAT_Y, so.seat.z, so.seat.face > 0 ? Math.PI / 2 : -Math.PI / 2);
+    else { so.a.root.position.set(so.s.x, TRAIN.floor, so.s.z); so.a.root.rotation.y = so.s.facing; }
     so.sh.position.set(so.s.x, TRAIN.floor + 0.012, so.s.z);
   }
+  // sentada (A02): a animação "Sentado", com a anca por cima do assento e as mãos no colo
   function soulSeat(so) {
     so.mode = 'seat';
-    const hip = sitPose(so.a);
-    so.sitY = 0.52 - hip;
+    so.sp = sitPose(so.a, 0.15);
     so.s.x = so.s.hx = so.seat.x; so.s.z = so.s.hz = so.seat.z;
     so.s.path = null;
     placeSoul(so);
   }
+  // de pé (A03): o balançar de zombie, cada uma noutro instante; anda aos solavancos com o andar de zombie
   function soulStand(so, x, z, facing) {
     so.mode = 'stand';
-    so.a.play('Walk', 0); so.a.mixer.update(0.3);
+    standPose(so.a, 0, 'Balancar');
+    so.a.actions.Balancar.time = (so.def.lugar * 0.37) % 1.1; so.a.mixer.update(0); so.a.touch();
     so.s.x = so.s.hx = x; so.s.z = so.s.hz = z; so.s.facing = facing; so.s.path = null;
     placeSoul(so);
   }
@@ -99,7 +103,7 @@ export function createStory(K) {
       if (!on) { so.mode = 'off'; return; }
       if (l === 3 || l === 5) soulSeat(so);
       else if (l === 4) soulStand(so, so.seat.x + 0.3, (i % 2 ? 0.18 : -0.18), so.seat.face > 0 ? Math.PI / 2 : -Math.PI / 2);
-      else soulStand(so, 16.6 + (i % 3) * 0.55, -0.3 + Math.floor(i / 3) * 0.6, Math.PI / 2); // V6: fecham o caminho para trás
+      else soulStand(so, 16.4 + (i % 3) * 0.75, -0.42 + Math.floor(i / 3) * 0.84, Math.PI / 2); // V6: fecham o caminho para trás (75–84 cm entre elas)
     });
   }
 
@@ -112,7 +116,8 @@ export function createStory(K) {
   scene.add(inesSh);
   const inesSeat = seatOf(2, 10);
   const ines = { st: 'off', p: createPlayer(0, 0), repath: 0, dark: 0, talked: 0, seated: false, cueGone: false };
-  function inesSit() { const hip = sitPose(inesA); ines.sitY = 0.52 - hip; ines.seated = true; inesA.frozen = true; ines.p.x = inesSeat.x; ines.p.z = inesSeat.z; setPath(ines.p, null); }
+  // sentada encolhida, de cabeça baixa (com medo)
+  function inesSit() { ines.sp = sitPose(inesA, 0.35); ines.seated = true; inesA.frozen = true; ines.p.x = inesSeat.x; ines.p.z = inesSeat.z; setPath(ines.p, null); }
   function inesStand() { if (ines.seated) { ines.seated = false; inesA.pose('Idle', 0); inesA.frozen = false; inesA.play('Idle', 0); } }
 
   // ---------- lanterna ----------
@@ -147,15 +152,17 @@ export function createStory(K) {
     const f = run().flags;
     // Custódio
     const HL = K.HL, a = HL.a;
-    if (!HL.base) HL.base = { pos: a.root.position.clone(), rot: a.root.rotation.y };
     a.root.rotation.set(0, 0, 0);
-    if (l <= 1) { a.pose('Death', 99); a.root.position.copy(HL.base.pos); a.root.rotation.y = HL.base.rot; HL.papers.visible = true; }
-    else if (l <= 3) {
-      const hip = sitPose(a, 0.55);
-      a.root.position.set(STATION.homeless.x, 0.5 - hip, STATION.homeless.z + 0.05);
+    recorte(a);
+    if (l <= 1) { deitarNoBanco(a, STATION); HL.papers.visible = true; } // V1: deitado de lado, coberto de jornais
+    else if (l <= 3) { // V2–V3: sentado no banco, de cabeça caída
+      const sp = sitPose(a, 0.55);
+      sitAt(a, sp, STATION.homeless.x, 0.46, -3.58, 0, 0); // pés no chão
       HL.papers.visible = false;
-    } else {
-      standPose(a, 0.15);
+      // o casaco que pende por baixo do assento fica dentro do banco (não atravessa à vista)
+      recorte(a, new THREE.Vector3(STATION.bench.x0 + 0.02, -1, -3.96), new THREE.Vector3(STATION.bench.x1 - 0.02, 0.455, -3.37));
+    } else { // V4–V6: de pé na beira da plataforma, a balançar, ombros caídos, virado para a via
+      standPose(a, 0.15, 'Balancar');
       a.root.position.set(-6.5, 0, 0.78);
       a.root.rotation.y = f.viu_rosto ? Math.PI : 0; // de costas para a plataforma até se virar
       HL.papers.visible = false;
@@ -163,7 +170,7 @@ export function createStory(K) {
     a.frozen = true;
     a.touch();
     a.key.visible = !f.roubou_chave;
-    if (f.tapou_cara && !HL.face) { HL.face = newspaperFaceMesh(M); a.attach(HL.face, 'Head', a.boneLocal('Head').clone().add(new THREE.Vector3(0, 0.1, 0.13))); }
+    if (f.tapou_cara && !HL.face) { HL.face = newspaperFaceMesh(M); a.attach(HL.face, 'Head', a.boneLocal('Head').clone().add(new THREE.Vector3(0, 0.08, 0.02))); }
     if (HL.face) HL.face.visible = !!f.tapou_cara;
     // estação e comboio
     puddles.visible = l >= 4;
@@ -238,8 +245,9 @@ export function createStory(K) {
     // lanterna: onde está e a luz que dá
     if (l >= 2) {
       const L = r.lantern;
-      if (L && L.by === 'nuno') { K.nuno.bones.WristL.getWorldPosition(wrist); lantern.position.set(wrist.x, wrist.y - 0.28, wrist.z); }
-      else if (L && L.by === 'ines' && inesA.root.visible) { inesA.bones.WristL.getWorldPosition(wrist); lantern.position.set(wrist.x, wrist.y - 0.28, wrist.z); }
+      // na mão (A05): pendurada pela asa na mão que a segura (a da animação "Lanterna", com o braço afastado do corpo)
+      if (L && L.by === 'nuno') { K.nuno.maoDe('Lanterna').getWorldPosition(wrist); lantern.position.set(wrist.x, wrist.y - 0.35, wrist.z); }
+      else if (L && L.by === 'ines' && inesA.root.visible) { inesA.maoDe('Lanterna').getWorldPosition(wrist); lantern.position.set(wrist.x, wrist.y - 0.35, wrist.z); }
       else if (f.lanterna_gancho) lantern.position.set(G + HOOK.x, HOOK.y, TZ + HOOK.z);
       else lantern.position.set(G + SUP.x, SUP.y, TZ + SUP.z);
       lantern.userData.glow.quaternion.copy(K.camera.quaternion);
@@ -312,7 +320,8 @@ export function createStory(K) {
       }
       const res = updateSoul(so.s, { grid, player: pLocal, lights: localLights, cfg, rng: rnd, active: active && !inSign }, dt);
       if (so.s.stepped) {
-        if (so.mode === 'seat') { so.mode = 'stand'; so.a.play('Walk', 0); }
+        if (so.mode === 'seat') so.mode = 'stand';
+        if (so.a.cur !== 'ZumbiAndar') so.a.play('ZumbiAndar', 0);
         so.a.mixer.update(0.22 + rnd() * 0.12);
         placeSoul(so);
         const d = Math.hypot(so.s.x - pLocal.x, so.s.z - pLocal.z);
@@ -373,12 +382,13 @@ export function createStory(K) {
     }
     if (!ines.seated) {
       updatePlayer(ines.p, { x: 0, z: 0 }, K.trainGrid(), CONFIG.player, dt);
+      inesA.braco = r.lantern && r.lantern.by === 'ines' ? 'Lanterna' : null;
       inesA.locomote(ines.p.speed, false);
       inesA.update(dt);
     }
-    const y = ines.seated ? ines.sitY : ines.p.z < -W2 - 0.25 ? STATION.track.bed + 0.13 : TRAIN.floor;
-    inesA.root.position.set(G + ines.p.x, y, TZ + ines.p.z);
-    inesA.root.rotation.y = ines.seated ? (inesSeat.face > 0 ? Math.PI / 2 : -Math.PI / 2) : ines.p.facing;
+    const y = ines.p.z < -W2 - 0.25 ? STATION.track.bed + 0.13 : TRAIN.floor;
+    if (ines.seated) sitAt(inesA, ines.sp, G + inesSeat.x, SEAT_Y, TZ + inesSeat.z, inesSeat.face > 0 ? Math.PI / 2 : -Math.PI / 2);
+    else { inesA.root.position.set(G + ines.p.x, y, TZ + ines.p.z); inesA.root.rotation.y = ines.p.facing; }
     inesSh.position.set(G + ines.p.x, (ines.seated ? TRAIN.floor : y) + 0.012, TZ + ines.p.z);
     inesA.root.visible = inesSh.visible = !(ts.travel && !game.aboard);
     // V5: as luzes falham 20 s; sem luz por perto (ou um fósforo dela), as almas levam-na

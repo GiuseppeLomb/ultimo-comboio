@@ -4,10 +4,10 @@
   "total": 60000000
  },
  "resumo": {
-  "arranque": 13533150,
+  "arranque": 14382063,
   "imagens": 6217682,
   "som": 7734836,
-  "total": 27485668
+  "total": 28334581
  },
  "ficheiros": [
   {
@@ -128,7 +128,7 @@
   {
    "f": "src/game/story.js",
    "grupo": "arranque",
-   "bytes": 24739
+   "bytes": 25788
   },
   {
    "f": "src/logic/interact.js",
@@ -193,12 +193,12 @@
   {
    "f": "src/main.js",
    "grupo": "arranque",
-   "bytes": 66292
+   "bytes": 66753
   },
   {
    "f": "src/render/actors.js",
    "grupo": "arranque",
-   "bytes": 9971
+   "bytes": 13801
   },
   {
    "f": "src/render/builder.js",
@@ -208,7 +208,7 @@
   {
    "f": "src/render/characters.js",
    "grupo": "arranque",
-   "bytes": 7079
+   "bytes": 11532
   },
   {
    "f": "src/render/fx.js",
@@ -233,7 +233,7 @@
   {
    "f": "src/render/ps1.js",
    "grupo": "arranque",
-   "bytes": 25027
+   "bytes": 25379
   },
   {
    "f": "src/render/station.js",
@@ -676,24 +676,24 @@
    "bytes": 50494
   },
   {
-   "f": "assets/modelos/adventurer.glb",
+   "f": "assets/modelos/alma_h.glb",
    "grupo": "modelos",
-   "bytes": 69320
+   "bytes": 352024
+  },
+  {
+   "f": "assets/modelos/alma_m.glb",
+   "grupo": "modelos",
+   "bytes": 595156
+  },
+  {
+   "f": "assets/modelos/alma_v.glb",
+   "grupo": "modelos",
+   "bytes": 385520
   },
   {
    "f": "assets/modelos/banco_custodio.glb",
    "grupo": "modelos",
    "bytes": 1000628
-  },
-  {
-   "f": "assets/modelos/base_anim.glb",
-   "grupo": "modelos",
-   "bytes": 130012
-  },
-  {
-   "f": "assets/modelos/business.glb",
-   "grupo": "modelos",
-   "bytes": 52632
   },
   {
    "f": "assets/modelos/caixote_rede.glb",
@@ -708,12 +708,17 @@
   {
    "f": "assets/modelos/custodio_rig.glb",
    "grupo": "modelos",
-   "bytes": 1091140
+   "bytes": 1108504
   },
   {
    "f": "assets/modelos/fern_02.glb",
    "grupo": "modelos",
    "bytes": 120052
+  },
+  {
+   "f": "assets/modelos/isqueiro.glb",
+   "grupo": "modelos",
+   "bytes": 46552
   },
   {
    "f": "assets/modelos/janela.glb",
@@ -726,11 +731,6 @@
    "bytes": 97780
   },
   {
-   "f": "assets/modelos/metal_trash_can.glb",
-   "grupo": "modelos",
-   "bytes": 367844
-  },
-  {
    "f": "assets/modelos/nettle_plant.glb",
    "grupo": "modelos",
    "bytes": 148880
@@ -738,7 +738,7 @@
   {
    "f": "assets/modelos/nuno_rig.glb",
    "grupo": "modelos",
-   "bytes": 954560
+   "bytes": 1066740
   },
   {
    "f": "assets/modelos/placa_apeadeiro.glb",
@@ -754,11 +754,6 @@
    "f": "assets/modelos/weed_plant_02.glb",
    "grupo": "modelos",
    "bytes": 144888
-  },
-  {
-   "f": "assets/modelos/woman.glb",
-   "grupo": "modelos",
-   "bytes": 50220
   },
   {
    "f": "assets/audio/musica/instrumentos/clarinete/A3_oitava_abaixo.ogg",

@@ -51,6 +51,73 @@
    "LayToIdle",
    "primeiro",
    "lado"
+  ],
+  "Lanterna": [
+   "ual2",
+   "Idle_Lantern_Loop",
+   "chao"
+  ],
+  "Interagir": [
+   "ual1",
+   "Interact",
+   "chao"
+  ],
+  "Apanhar": [
+   "ual1",
+   "PickUp_Table",
+   "chao"
+  ],
+  "Abrir": [
+   "ual2",
+   "Chest_Open",
+   "chao"
+  ],
+  "Agachar": [
+   "ual1",
+   "Crouch_Idle_Loop",
+   "chao"
+  ],
+  "Susto": [
+   "ual1",
+   "Hit_Chest",
+   "chao"
+  ],
+  "Morte": [
+   "ual1",
+   "Death01"
+  ],
+  "Telefone": [
+   "ual2",
+   "Idle_TalkingPhone_Loop",
+   "chao"
+  ],
+  "Empurrar": [
+   "ual1",
+   "Push_Loop",
+   "chao"
+  ],
+  "Sentar": [
+   "ual1",
+   "Sitting_Enter"
+  ],
+  "Levantar": [
+   "ual1",
+   "Sitting_Exit"
+  ],
+  "ZumbiAndar": [
+   "ual2",
+   "Zombie_Walk_Fwd_Loop",
+   "chao"
+  ],
+  "Agarrar": [
+   "ual2",
+   "Zombie_Scratch",
+   "chao"
+  ],
+  "Medo": [
+   "ual2",
+   "Idle_FoldArms_Loop",
+   "chao"
   ]
  }
 }

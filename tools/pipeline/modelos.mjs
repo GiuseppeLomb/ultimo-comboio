@@ -33,7 +33,7 @@ export function findKtx() {
 
 // Universal Animation Library (CC0, gratuita): em cache em tools/pipeline/_cache/ (fora do git); descarrega e extrai
 // do zip do OpenGameArt se faltar. Devolve o caminho de uma configuração para blender_animar.py.
-async function animConfig() {
+async function animConfig(lista) {
   const A = JSON.parse(readFileSync(join(R, 'tools', 'pipeline', 'animacoes.json'), 'utf8'));
   const cache = join(R, 'tools', 'pipeline', '_cache');
   mkdirSync(cache, { recursive: true });
@@ -51,7 +51,9 @@ async function animConfig() {
     fontes[k] = dst;
   }
   const p = join(tmpdir(), 'uc-animacoes.json');
-  writeFileSync(p, JSON.stringify({ fontes, clips: A.clips }));
+  // só as animações que a personagem usa ("clips" em modelos.json), para não pesar
+  const clips = lista ? Object.fromEntries(Object.entries(A.clips).filter(([k]) => lista.includes(k))) : A.clips;
+  writeFileSync(p, JSON.stringify({ fontes, clips }));
   return p;
 }
 
@@ -106,19 +108,23 @@ async function main() {
   console.log(ktx ? 'KTX-Software: ' + ktx.bin : 'KTX-Software: não encontrado (texturas sem KTX2)');
   const only = process.argv.slice(2);
   const CFG = JSON.parse(readFileSync(join(R, 'tools', 'pipeline', 'modelos.json'), 'utf8'));
-  for (const f of readdirSync(SRC).filter((n) => n.endsWith('.glb'))) {
+  // fontes: assets/modelos/fontes/*.glb e assets/modelos/fontes/sketchfab/*.glb (descarregados por sketchfab.mjs)
+  const SF = join(SRC, 'sketchfab');
+  const lista = [...readdirSync(SRC).filter((n) => n.endsWith('.glb')).map((f) => [f, SRC]), ...(existsSync(SF) ? readdirSync(SF).filter((n) => n.endsWith('.glb')).map((f) => [f, SF]) : [])];
+  for (const [f, dir] of lista) {
     const nome = f.replace(/\.glb$/, '');
     if (only.length && !only.includes(nome)) continue;
     const cfg = CFG[nome] || {};
-    let src = join(SRC, f);
+    if (dir === SF && !CFG[nome]) continue; // do Sketchfab só os que têm opções em modelos.json
+    let src = join(dir, f);
     // 1) limpeza no Blender (escala, frente, origem, redução), se o modelo tiver opções em modelos.json
     if (cfg.blender) {
       const blender = findBlender();
       if (!blender) throw new Error('Blender não encontrado (PATH ou C:/Program Files/Blender Foundation)');
       const tmp = join(tmpdir(), `uc-${nome}-limpo.glb`);
-      const extra = cfg.animar ? ['--animar', await animConfig()] : [];
+      const extra = cfg.animar ? ['--animar', await animConfig(cfg.clips)] : [];
       const out = execFileSync(blender, ['-b', '--factory-startup', '-P', join(R, 'tools', 'pipeline', 'blender_limpar.py'), '--', src, tmp, ...cfg.blender, ...extra], { encoding: 'utf8', maxBuffer: 64 << 20 });
-      for (const l of out.split('\n')) if (/^(RESUMO|FRENTE|BANCO|ALTURA|RELIGAR|FORA|ANIMAR|EIXO|RODAR|CORTE|NORMAIS)/.test(l)) console.log('  ' + l.replace(/ \S+ -> \S+:/, ':'));
+      for (const l of out.split('\n')) if (/^(RESUMO|FRENTE|BANCO|ALTURA|RELIGAR|FORA|ANIMAR|EIXO|RODAR|CORTE|NORMAIS|QUATERNIUS)/.test(l)) console.log('  ' + l.replace(/ \S+ -> \S+:/, ':'));
       src = tmp;
       // jornais em tecido sobre a personagem deitada (blender_jornais.py), gravados como fonte de outro modelo
       if (cfg.jornais) {
@@ -133,7 +139,7 @@ async function main() {
     const nk = await texturasKtx2(doc, ktx, cfg);
     doc.createExtension(EXTMeshoptCompression).setRequired(true).setEncoderOptions({ method: EXTMeshoptCompression.EncoderMethod.FILTER });
     await io.write(join(OUT, f), doc);
-    const a = statSync(join(SRC, f)).size, b = statSync(join(OUT, f)).size;
+    const a = statSync(join(dir, f)).size, b = statSync(join(OUT, f)).size;
     console.log(`${nome}: ${(a / 1024).toFixed(0)} KB → ${(b / 1024).toFixed(0)} KB${nk ? `, ${nk} texturas KTX2` : ''}`);
   }
 }

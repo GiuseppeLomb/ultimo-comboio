@@ -8,6 +8,7 @@ import { makeTextures } from './render/textures.js';
 import { makeMaterials } from './render/materials.js';
 import { buildStation, quadMesh } from './render/station.js';
 import { loadActorLib } from './render/actors.js';
+import { gltfLoader } from './render/loaders.js';
 import { makeNuno, makeSoul, makeHomeless, makeShadow } from './render/characters.js';
 import { makeFogLayers, updateFog } from './render/fx.js';
 import { Builder } from './render/builder.js';
@@ -122,9 +123,10 @@ async function boot() {
     im.onerror = () => res();
     im.src = 'assets/texturas/' + k + '.webp';
   });
-  const [lib] = await Promise.all([loadActorLib(T, undefined, R.renderer), loadImageManifest(), ...(L3 ? ['concrete', 'wallExt', 'gravel', 'wood', 'roof'].map(photo) : [])]);
+  const GL = gltfLoader(R.renderer), glb = (n) => GL.loadAsync('assets/modelos/' + n + '.glb');
+  const [lib, , isqGlb, jornGlb] = await Promise.all([loadActorLib(T, undefined, R.renderer), loadImageManifest(), glb('isqueiro'), glb('jornais_custodio'), ...(L3 ? ['concrete', 'wallExt', 'gravel', 'wood', 'roof'].map(photo) : [])]);
 
-  const nuno = makeNuno(lib, M);
+  const nuno = makeNuno(lib, M, isqGlb.scene);
   scene.add(nuno.root);
   const pShadow = makeShadow(M, 0.75);
   scene.add(pShadow);
@@ -132,8 +134,8 @@ async function boot() {
   scene.add(soulA.root);
   const sShadow = makeShadow(M, 0.7);
   scene.add(sShadow);
-  const HL = makeHomeless(lib, M, STATION);
-  scene.add(HL.a.root, HL.papers);
+  const HL = makeHomeless(lib, M, STATION, jornGlb.scene);
+  scene.add(HL.a.root); // os jornais vão presos ao corpo
 
   // marcador do destino
   const mb = new Builder();
@@ -987,6 +989,8 @@ async function boot() {
     nuno.root.position.set(player.x, fy, player.z);
     nuno.root.rotation.y = player.facing;
     if (!paused) {
+      // braço levantado: a lanterna na mão (A05) ou o isqueiro aceso
+      nuno.braco = game.run && game.run.lantern && game.run.lantern.by === 'nuno' ? 'Lanterna' : lighter.on ? 'Isqueiro' : null;
       nuno.locomote(walkSpeed, run);
       nuno.update(dt);
     }

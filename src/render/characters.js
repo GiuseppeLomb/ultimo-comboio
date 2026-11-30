@@ -1,8 +1,10 @@
-// Montagem das personagens a partir dos modelos CC0: Nuno, sem-abrigo (Custódio) e almas.
+// Montagem das personagens (P3): Nuno e Custódio (GLB com rig, UAL convertida), almas e Inês provisória (personagens
+// CC0 da Quaternius com a UAL convertida para o esqueleto delas). Poses pelas animações, não à mão.
 import * as THREE from 'three';
 import { Builder, T, V } from './builder.js';
 import { quadMesh } from './station.js';
 import { Actor, PALETTES } from './actors.js';
+import { ps1Mat } from './ps1.js';
 
 export function makeShadow(M, size = 0.8) {
   const b = new Builder();
@@ -12,74 +14,123 @@ export function makeShadow(M, size = 0.8) {
   return m;
 }
 
-// Jornal amarrotado colado à cara (em metros, centrado na frente da cabeça).
+// Jornal amarrotado colado à cara (A06): folha com volume, dobrada à volta da cabeça (a 180°), com vincos e ondas
+// de papel molhado, mais escura (tinta e humidade); centrada na frente da cabeça, em metros.
+let matJornalCara = null;
 function newspaperFace(M) {
-  const nb = new Builder();
-  nb.quad4(M.newspaper, V(-0.13, -0.13, 0.0), V(0.01, -0.14, 0.04), V(0.02, 0.17, 0.035), V(-0.12, 0.16, -0.005), { uv: [0, 0, 0.55, 1] });
-  nb.quad4(M.newspaper, V(0.01, -0.14, 0.04), V(0.14, -0.12, -0.005), V(0.13, 0.16, -0.01), V(0.02, 0.17, 0.035), { uv: [0.55, 0, 1, 1] });
-  nb.quad4(M.newspaper, V(0.14, -0.12, -0.005), V(0.12, -0.08, -0.17), V(0.11, 0.13, -0.16), V(0.13, 0.16, -0.01), { uv: [0, 0, 0.4, 0.8] });
-  nb.quad4(M.newspaper, V(-0.12, -0.08, -0.16), V(-0.13, -0.13, 0.0), V(-0.12, 0.16, -0.005), V(-0.11, 0.13, -0.15), { uv: [0.6, 0, 1, 0.8] });
-  return nb.mesh();
+  if (!matJornalCara) matJornalCara = ps1Mat({ map: M.newspaper.uniforms.uMap.value, color: 0x9a9184, wrap: 0.6, side: THREE.DoubleSide });
+  const nu = 10, nv = 12, R = 0.12, H = 0.32, pos = [], uv = [], idx = [];
+  let sd = 11; const rnd = () => ((sd = (sd * 16807) % 2147483647) / 2147483647);
+  const vinco = Array.from({ length: (nu + 1) * (nv + 1) }, () => (rnd() - 0.5) * 0.02);
+  for (let j = 0; j <= nv; j++) for (let i = 0; i <= nu; i++) {
+    const a = (i / nu - 0.5) * Math.PI * 1.05, v = j / nv;
+    const r = R + 0.012 + vinco[j * (nu + 1) + i] + 0.008 * Math.sin(i * 1.7 + j * 2.3); // vincos e ondas
+    const encolhe = 1 - 0.18 * Math.abs(v - 0.5) * 2; // aperta em cima e em baixo (a cabeça é mais estreita)
+    pos.push(Math.sin(a) * r * encolhe, (v - 0.45) * H, Math.cos(a) * r * encolhe - 0.02);
+    uv.push(i / nu * 0.8 + 0.1, v * 0.9 + 0.05);
+  }
+  for (let j = 0; j < nv; j++) for (let i = 0; i < nu; i++) { const k = j * (nu + 1) + i; idx.push(k, k + 1, k + nu + 1, k + 1, k + nu + 2, k + nu + 1); }
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
+  g.setAttribute('color', new THREE.Float32BufferAttribute(new Array(pos.length).fill(1), 3));
+  g.setIndex(idx); g.computeVertexNormals();
+  return new THREE.Mesh(g, matJornalCara);
 }
 
-export function makeNuno(lib, M) {
-  const a = new Actor(lib, 'business', PALETTES.nuno, 1.76);
-  // isqueiro prateado e chama na mão direita
-  const lb = new Builder();
-  lb.box(M.key, 0.035, 0.055, 0.016, { m: T(0, 0, 0) });
-  const lighter = lb.mesh();
+export function makeNuno(lib, M, isqueiroGlb = null) {
+  const a = new Actor(lib, 'nuno', PALETTES.nuno, 1.78);
+  // isqueiro e chama na mão que o levanta (a da animação "Isqueiro"); o isqueiro é o modelo CC0 se houver
+  const mao = a.maoDe('Isqueiro'), nm = mao ? mao.name : 'RightHand';
+  let lighter;
+  if (isqueiroGlb) {
+    lighter = isqueiroGlb.clone(true);
+    lighter.traverse((o) => { if (o.isMesh) { o.material = ps1Mat({ map: o.material.map, wet: 0.6, rim: [0.1, 0.12, 0.12] }); o.material.vertexColors = false; } });
+  } else { const lb = new Builder(); lb.box(M.key, 0.035, 0.055, 0.016, { m: T(0, 0, 0) }); lighter = lb.mesh(); }
   const flame = quadMesh(M.flame, 0.1, 0.17, 0.5, 0);
-  const wrist = a.boneLocal('WristR');
-  a.attach(lighter, 'WristR', wrist.clone().add(new THREE.Vector3(0, -0.06, 0.06)));
-  a.attach(flame, 'WristR', wrist.clone().add(new THREE.Vector3(0, -0.02, 0.07)));
+  const wrist = a.boneLocal(nm);
+  a.attach(lighter, nm, wrist.clone().add(new THREE.Vector3(0, 0.02, 0.05)));
+  a.attach(flame, nm, wrist.clone().add(new THREE.Vector3(0, 0.1, 0.06)));
   lighter.visible = flame.visible = false;
   a.lighter = lighter; a.flame = flame;
   return a;
 }
 
+// corpo de cada alma (souls.js: modelo) e a paleta da roupa
+const CORPO = { woman: 'almaM', business: 'almaH', adventurer: 'almaV', casual: 'almaH' };
 export function makeSoul(lib, M, kind = 'business') {
-  const a = new Actor(lib, kind, kind === 'woman' ? PALETTES.almaW : PALETTES.alma, kind === 'woman' ? 1.66 : 1.74);
+  const a = new Actor(lib, CORPO[kind] || 'almaH', kind === 'woman' ? PALETTES.almaW : PALETTES.alma, kind === 'woman' ? 1.64 : 1.74);
   const head = a.boneLocal('Head');
-  a.attach(newspaperFace(M), 'Head', head.clone().add(new THREE.Vector3(0, 0.1, 0.13)));
-  a.play('Walk', 0);
-  a.frozen = true; // só avança aos solavancos (ver main.js)
+  a.attach(newspaperFace(M), 'Head', head.clone().add(new THREE.Vector3(0, 0.08, 0.02)));
+  a.play('ZumbiAndar', 0);
+  a.frozen = true; // só avança aos solavancos (ver story.js)
   return a;
 }
 
-// Custódio deitado de costas no banco, coberto de jornais; um braço de fora, com a chave triangular.
-export function makeHomeless(lib, M, S) {
-  const a = new Actor(lib, 'business', PALETTES.custodio, 1.72);
-  a.pose('Death', 99);
+// Custódio no banco da plataforma (A04): deitado de lado, virado para a plataforma, com o braço de cima caído e a
+// chave na mão; os jornais são uma malha de tecido simulada no Blender sobre esta pose (jornais_custodio.glb), presa
+// ao corpo. O banco: S.bench ao longo de X, assento a 0,46 m, costas em −Z.
+export function bancoPlataforma(S) {
+  const BN = S.bench;
+  return { seatY: 0.46, x0: BN.x0, x1: BN.x1, z0: -3.95, z1: -3.39, cz: -3.62 };
+}
+// V1: deitado no banco da plataforma (de novo a cada volta)
+export function deitarNoBanco(a, S) {
+  a.pose('DeitadoLado', 0);
+  deitar(a.root, null, bancoPlataforma(S), -1);
+  a.touch();
+}
+export function makeHomeless(lib, M, S, jornaisGlb = null) {
+  const a = new Actor(lib, 'custodio', PALETTES.custodio, 1.74);
+  a.pose('DeitadoLado', 0);
   a.frozen = true;
-  a.root.rotation.y = -Math.PI / 2; // cabeça para nascente, braços para a frente e para trás
+  deitar(a.root, null, bancoPlataforma(S), -1);
+  // chave na mão de baixo (a que cai do banco)
   a.root.updateMatrixWorld(true);
-  const bb = new THREE.Box3().setFromObject(a.model, true);
-  const c = bb.getCenter(new THREE.Vector3());
-  a.root.position.set(S.homeless.x - c.x, 0.47 - bb.min.y, S.homeless.z - c.z + 0.02);
-  // chave na mão que fica de fora (a que aponta para a câmara, +z)
-  a.root.updateMatrixWorld(true);
-  const wl = a.bones['WristL'].getWorldPosition(new THREE.Vector3());
-  const wr = a.bones['WristR'].getWorldPosition(new THREE.Vector3());
-  const hand = wl.z > wr.z ? 'WristL' : 'WristR';
+  const wl = a.bones.LeftHand.getWorldPosition(new THREE.Vector3()), wr = a.bones.RightHand.getWorldPosition(new THREE.Vector3());
+  const hand = wl.y < wr.y ? 'LeftHand' : 'RightHand';
   const kb = new Builder();
   kb.box(M.key, 0.09, 0.016, 0.018, { m: T(0, 0, 0) });
   kb.box(M.key, 0.016, 0.016, 0.07, { m: T(0, 0, 0.04) });
   kb.cyl(M.key, 0.024, 0.03, { m: T(0, -0.01, 0.08), seg: 3 });
   const key = kb.mesh();
-  a.attach(key, hand, a.root.worldToLocal((hand === 'WristL' ? wl : wr).clone()).add(new THREE.Vector3(0, -0.02, 0)));
+  a.attach(key, hand, a.root.worldToLocal((hand === 'LeftHand' ? wl : wr).clone()).add(new THREE.Vector3(0, -0.04, 0.02)));
   a.key = key;
-  // jornais por cima (no mundo)
-  const jb = new Builder();
-  const x = S.homeless.x, z = S.homeless.z;
-  const sheet = (dx, y, dz, w, hh, ry, rx, rz) => jb.vdecal(M.newspaper, 0, 0, 0, w, hh, 0, { m: T(x + dx, y, z + dz, ry, rx, rz) });
-  sheet(-0.8, 0.62, 0.22, 0.64, 0.5, 0.1, -1.25, 0.05);
-  sheet(-0.25, 0.66, 0.2, 0.6, 0.5, -0.15, -1.3, -0.1);
-  sheet(0.3, 0.64, 0.2, 0.56, 0.46, 0.2, -1.2, 0.12);
-  sheet(0.78, 0.68, 0.1, 0.42, 0.4, -0.3, -0.9, 0.3);
-  sheet(-0.45, 0.2, 0.32, 0.58, 0.3, 0.08, -0.15, 0.02);
-  jb.decal(M.newspaper, x - 0.6, 0.01, z + 0.95, 0.55, 0.42, 0.5);
-  const papers = jb.mesh();
+  // jornais em tecido, no referencial da personagem (só na pose deitada)
+  const papers = new THREE.Group();
+  if (jornaisGlb) {
+    const j = jornaisGlb.clone(true);
+    j.traverse((o) => { if (o.isMesh) { o.material = M.newspaper; o.frustumCulled = false; } });
+    papers.add(j);
+  }
+  a.root.add(papers);
   return { a, papers };
+}
+
+// Deitado ao comprido no assento (a pose já está ao longo de X), assente pelo corpo, com a anca a meio do assento
+function deitar(o, _b, B, cabeca = -1) {
+  o.rotation.set(0, cabeca < 0 ? 0 : Math.PI, 0);
+  o.position.set(0, B.seatY + 0.5, 0);
+  o.updateMatrixWorld(true);
+  const bx = new THREE.Box3().setFromObject(o, true);
+  o.position.x += (B.x0 + B.x1) / 2 - (bx.min.x + bx.max.x) / 2;
+  const hips = new THREE.Vector3().setFromMatrixPosition(o.getObjectByName('Hips').matrixWorld);
+  o.position.z += B.cz - hips.z;
+  const low = baixoNoAssento(o, B, 0.6, 0.6);
+  if (low < Infinity) o.position.y += B.seatY + 0.01 - low;
+}
+function baixoNoAssento(o, B, baixo, cima) {
+  const v = new THREE.Vector3();
+  let low = Infinity;
+  o.updateMatrixWorld(true);
+  o.traverse((m) => {
+    if (!m.isSkinnedMesh) return;
+    const p = m.geometry.attributes.position;
+    for (let i = 0; i < p.count; i += 2) {
+      m.getVertexPosition(i, v).applyMatrix4(m.matrixWorld);
+      if (v.x > B.x0 + 0.05 && v.x < B.x1 - 0.05 && v.z > B.z0 + 0.12 && v.z < B.z1 - 0.02 && v.y > B.seatY - baixo && v.y < B.seatY + cima) low = Math.min(low, v.y);
+    }
+  });
+  return low;
 }
 
 // Roda um osso à volta de um eixo do corpo (no referencial do personagem, não no do osso).
@@ -95,37 +146,63 @@ function rotBody(a, name, axis, angle) {
 }
 const AX = new THREE.Vector3(1, 0, 0);
 
-// Sentado: coxas para a frente e pernas para baixo, a partir do Idle; devolve a altura da anca acima da raiz.
+// Sentado (A02): a animação "Sentado" da UAL (pernas e braços a sério, mãos no colo), parada; cabeça caída opcional.
+// Devolve, no referencial da personagem: hip = altura das nádegas (o vértice mais baixo junto à anca) e dx, dz = onde
+// fica a anca (para a pôr por cima do assento). Para assento à altura S: raiz em S − hip e recuada (dx, dz).
 export function sitPose(a, headDrop = 0) {
-  a.pose('Idle', 0.4);
-  // os pés são ossos à parte (presos à raiz): guarda o comprimento da canela para os pôr no fim da perna
+  const pos = a.root.position.clone(), rot = a.root.rotation.y, par = a.root.parent;
+  a.root.position.set(0, 0, 0); a.root.rotation.set(0, 0, 0);
+  if (par) par.updateMatrixWorld(true);
+  a.pose('Sentado', 0.6);
+  if (headDrop) { rotBody(a, 'neck', AX, headDrop * 0.5); rotBody(a, 'Head', AX, headDrop * 0.6); }
   a.root.updateMatrixWorld(true);
-  const shin = {};
-  for (const sd of ['L', 'R']) shin[sd] = a.bones['LowerLeg' + sd].getWorldPosition(new THREE.Vector3()).distanceTo(a.bones['Foot' + sd].getWorldPosition(new THREE.Vector3()));
-  for (const sd of ['L', 'R']) rotBody(a, 'UpperLeg' + sd, AX, -Math.PI / 2);
-  for (const sd of ['L', 'R']) rotBody(a, 'LowerLeg' + sd, AX, Math.PI / 2);
-  a.root.updateMatrixWorld(true);
-  for (const sd of ['L', 'R']) {
-    const foot = a.bones['Foot' + sd];
-    const knee = a.bones['LowerLeg' + sd].getWorldPosition(new THREE.Vector3());
-    if (foot) foot.position.copy(foot.parent.worldToLocal(knee.add(new THREE.Vector3(0, -shin[sd], 0.05))));
-  }
-  if (headDrop) { rotBody(a, 'Neck', AX, headDrop * 0.5); rotBody(a, 'Head', AX, headDrop * 0.6); }
-  a.root.updateMatrixWorld(true);
-  const hip = a.bones.Hips.getWorldPosition(new THREE.Vector3());
+  const inv = a.root.matrixWorld.clone().invert();
+  const hips = a.bones.Hips.getWorldPosition(new THREE.Vector3()).applyMatrix4(inv);
+  let low = hips.y;
+  const v = new THREE.Vector3();
+  a.model.traverse((m) => {
+    if (!m.isSkinnedMesh) return;
+    const p = m.geometry.attributes.position;
+    for (let i = 0; i < p.count; i += 2) {
+      m.getVertexPosition(i, v).applyMatrix4(m.matrixWorld).applyMatrix4(inv);
+      // só à volta das nádegas (até 16 cm abaixo da anca): a bainha dos casacos compridos pende mais abaixo
+      if (Math.abs(v.x - hips.x) < 0.18 && v.z > hips.z - 0.2 && v.z < hips.z + 0.15 && v.y < hips.y && v.y > hips.y - 0.16) low = Math.min(low, v.y);
+    }
+  });
+  a.root.position.copy(pos); a.root.rotation.y = rot;
   a.touch();
-  return hip.y - a.root.position.y;
+  return { hip: low, dx: hips.x, dz: hips.z };
+}
+// recorte por caixa nos materiais de uma personagem (em mundo): o casaco comprido que pende por baixo do assento fica
+// escondido dentro do banco, como se estivesse sentado em cima dele; sem argumentos, desliga
+export function recorte(a, min = null, max = null) {
+  a.model.traverse((o) => {
+    if (!o.isMesh) return;
+    for (const m of Array.isArray(o.material) ? o.material : [o.material]) {
+      if (!m.uniforms || !m.uniforms.uCaixaMin) continue;
+      if (min) { m.uniforms.uCaixaMin.value.copy(min); m.uniforms.uCaixaMax.value.copy(max); }
+      else { m.uniforms.uCaixaMin.value.setScalar(1e9); m.uniforms.uCaixaMax.value.setScalar(1e9); }
+    }
+  });
+}
+// raiz de quem se senta no assento (sx, sy, sz) virado para o ângulo ry: a anca fica por cima do assento
+// (chao: a raiz não desce abaixo dele; para quem a animação pede um assento mais alto, os pés ficam no chão)
+export function sitAt(a, sp, sx, sy, sz, ry, chao = -Infinity) {
+  const c = Math.cos(ry), s = Math.sin(ry);
+  a.root.position.set(sx - (c * sp.dx + s * sp.dz), Math.max(chao, sy - sp.hip), sz - (-s * sp.dx + c * sp.dz));
+  a.root.rotation.y = ry;
 }
 
-// Em pé, parado (frame fixo do Idle). Cabeça caída opcional.
-export function standPose(a, headDrop = 0) {
-  a.pose('Idle', 0.2);
+// Em pé, parado (A08): o balançar de zombie da UAL2, ombros caídos, ou o parado; cabeça caída opcional.
+export function standPose(a, headDrop = 0, clip = 'Balancar') {
+  a.pose(a.actions[clip] ? clip : 'Idle', 0.4);
   if (headDrop) rotBody(a, 'Head', AX, headDrop);
   a.touch();
 }
 
+// Inês (provisória, até chegar o modelo dela): o corpo CC0 da Quaternius com as animações da UAL
 export function makeInes(lib, M) {
-  const a = new Actor(lib, 'woman', PALETTES.ines, 1.64);
+  const a = new Actor(lib, 'almaM', PALETTES.ines, 1.64);
   return a;
 }
 

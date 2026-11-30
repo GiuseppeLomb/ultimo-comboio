@@ -81,6 +81,30 @@ if '--sem-animacoes' in argv:
     for a in list(bpy.data.actions): bpy.data.actions.remove(a)
     bpy.context.view_layer.update()
 
+# --quaternius: personagens antigas da Quaternius (Ultimate Animated Characters) para o retarget da UAL: os ossos
+# passam a ter os nomes que o blender_animar.py espera (as vertex groups mudam de nome com eles), os pés (ossos de IK
+# presos à raiz) passam a filhos da perna, saem os ossos de polo (PT) e ganham dedos (ToeBase) na ponta do pé
+if '--quaternius' in argv:
+    armq = next((o for o in objs if o.type == 'ARMATURE'), None)
+    NOMES = {'Abdomen': 'Spine02', 'Torso': 'Spine01', 'Chest': 'Spine', 'Neck': 'neck'}
+    for q, (T, s) in {'L': ('Left', 'L'), 'R': ('Right', 'R')}.items():
+        NOMES.update({f'Shoulder.{s}': T + 'Shoulder', f'UpperArm.{s}': T + 'Arm', f'LowerArm.{s}': T + 'ForeArm', f'Wrist.{s}': T + 'Hand',
+                      f'UpperLeg.{s}': T + 'UpLeg', f'LowerLeg.{s}': T + 'Leg', f'Foot.{s}': T + 'Foot'})
+    for b in armq.data.bones:
+        if b.name in NOMES: b.name = NOMES[b.name]
+    bpy.context.view_layer.objects.active = armq
+    bpy.ops.object.mode_set(mode='EDIT')
+    eb = armq.data.edit_bones
+    for T in ('Left', 'Right'):
+        pe, perna = eb[T + 'Foot'], eb[T + 'Leg']
+        pe.use_connect = False; pe.parent = perna
+        d = pe.tail - pe.head; d.z = 0
+        if d.length < 1e-4: d = Vector((0, -0.05, 0))
+        dedo = eb.new(T + 'ToeBase'); dedo.head = pe.tail.copy(); dedo.tail = pe.tail + d.normalized() * 0.05; dedo.parent = pe
+    for n in [b.name for b in eb if b.name.startswith('PT.')]: eb.remove(eb[n])
+    bpy.ops.object.mode_set(mode='OBJECT')
+    print('QUATERNIUS ossos renomeados, pés presos às pernas, dedos criados')
+
 # Reparar os pesos de rigs gerados (ex.: Tripo): a malha funde as mãos ao casaco e às coxas, e os ossos do braço
 # ficam com vértices longe do braço (no Nuno, o osso RightHand apanhava vértices à altura do joelho). Mantêm-se os
 # pesos originais (certos nas pernas, tronco e cabeça); os vértices dominados por um osso do braço mas a mais de

@@ -13,7 +13,22 @@
   "soCor": true,
   "animar": true,
   "uastc": true,
-  "maxtex": 1024
+  "maxtex": 1024,
+  "clips": [
+   "Parado",
+   "Andar",
+   "Correr",
+   "Isqueiro",
+   "Lanterna",
+   "Interagir",
+   "Apanhar",
+   "Abrir",
+   "Agachar",
+   "Susto",
+   "Morte",
+   "Telefone",
+   "Empurrar"
+  ]
  },
  "custodio_rig": {
   "blender": [
@@ -32,7 +47,18 @@
    "pose": "DeitadoLado"
   },
   "uastc": true,
-  "maxtex": 1024
+  "maxtex": 1024,
+  "clips": [
+   "Parado",
+   "Andar",
+   "Sentado",
+   "Deitado",
+   "DeitadoLado",
+   "Balancar",
+   "Lanterna",
+   "Interagir",
+   "Susto"
+  ]
  },
  "banco_custodio": {
   "blender": [
@@ -155,5 +181,79 @@
   "fonte": "gerado no Higgsfield (Tripo H3.1)",
   "uastc": true,
   "maxtex": 1024
+ },
+ "alma_h": {
+  "blender": [
+   "--sem-animacoes",
+   "--quaternius",
+   "--frente",
+   "--altura",
+   "1.74"
+  ],
+  "animar": true,
+  "fonte": "Quaternius (CC0), Ultimate Animated Characters; animações da Universal Animation Library (CC0)",
+  "clips": [
+   "Parado",
+   "Andar",
+   "Sentado",
+   "Balancar",
+   "ZumbiAndar",
+   "Agarrar"
+  ]
+ },
+ "alma_v": {
+  "blender": [
+   "--sem-animacoes",
+   "--quaternius",
+   "--frente",
+   "--altura",
+   "1.72"
+  ],
+  "animar": true,
+  "fonte": "Quaternius (CC0), Ultimate Animated Characters; animações da Universal Animation Library (CC0)",
+  "clips": [
+   "Parado",
+   "Andar",
+   "Sentado",
+   "Balancar",
+   "ZumbiAndar",
+   "Agarrar"
+  ]
+ },
+ "alma_m": {
+  "blender": [
+   "--sem-animacoes",
+   "--quaternius",
+   "--frente",
+   "--altura",
+   "1.64"
+  ],
+  "animar": true,
+  "fonte": "Quaternius (CC0), Ultimate Animated Characters; animações da Universal Animation Library (CC0)",
+  "clips": [
+   "Parado",
+   "Andar",
+   "Correr",
+   "Sentado",
+   "Balancar",
+   "ZumbiAndar",
+   "Agarrar",
+   "Lanterna",
+   "Susto",
+   "Morte",
+   "Interagir",
+   "Medo"
+  ]
+ },
+ "isqueiro": {
+  "blender": [
+   "--altura",
+   "0.06",
+   "--triangulos",
+   "600"
+  ],
+  "soCor": true,
+  "maxtex": 256,
+  "fonte": "Poly Haven (CC0): https://polyhaven.com/a/vintage_lighter"
  }
 }
