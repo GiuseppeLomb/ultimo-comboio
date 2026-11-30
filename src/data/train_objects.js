@@ -30,7 +30,7 @@ export const TRAIN_OBJECTS = [
       more: "Atrás do espelho, a página dobrada: 'Um maquinista sem rosto não sai da linha.' E o desenho de uma fotografia presa no suporte do horário da cabine." } },
   },
   {
-    id: 'alavanca', hit: [26.4, 1.55, -1.33, 0.4, 0.5, 0.3], stand: [26.4, -0.3],
+    id: 'alavanca', hit: [27.21, 1.55, -1.33, 0.4, 0.5, 0.3], stand: [27.21, -0.3],
     text: 'Alavanca de emergência. Uma fechadura quadrada por baixo.',
   },
   {
@@ -55,7 +55,7 @@ export const TRAIN_OBJECTS = [
     text: 'Ninguém conduz. O manípulo mexe-se sozinho.', facts: ['cabine_vazia'],
   },
   {
-    id: 'lanterna', img: 'img_lanterna', loops: [2, 6], hit: [57.55, 1.55, -1.25, 0.45, 0.55, 0.45], stand: [57.6, -0.3], needFlag: 'cabine_aberta',
+    id: 'lanterna', img: 'img_lanterna', loops: [2, 6], hit: [57.27, 1.55, -1.25, 0.45, 0.55, 0.45], stand: [57.3, -0.3], needFlag: 'cabine_aberta',
     text: 'A lanterna de serviço. Acesa. Não tem pilhas nem pavio.',
     actions: [
       { id: 'pegar', label: 'Pegar na lanterna', cost: 1, notFlag: ['lanterna_na_mao', 'lanterna_gancho', 'ines_lanterna'], effect: 'lanterna_pegar' },
@@ -85,7 +85,7 @@ export const TRAIN_OBJECTS = [
     actions: [{ id: 'puxar', label: 'Puxar o apito três vezes', cost: 1, effect: 'apito' }],
   },
   {
-    id: 'radio', hit: [NX - 0.5, 1.2, 0.75, 0.45, 0.3, 0.45], stand: [NX - 1.2, 0.4], needFlag: 'cabine_aberta',
+    id: 'radio', hit: [NX - 0.5, 0.92, -1.16, 0.5, 0.3, 0.45], stand: [NX - 1.0, -0.4], needFlag: 'cabine_aberta',
     text: "Uma voz no meio da estática: 'um... quatro... um... um...'", facts: ['data_1411'],
   },
   {
@@ -93,7 +93,7 @@ export const TRAIN_OBJECTS = [
     text: "Riscado no vidro, por dentro: 'Três apitos não são para ti.'", frases: ['apitos'],
   },
   {
-    id: 'suporte', hit: [NX - 1.1, 1.5, -1.3, 0.5, 0.45, 0.3], stand: [NX - 1.1, -0.4], needFlag: 'cabine_aberta',
+    id: 'suporte', hit: [NX - 2.07, 1.5, -1.3, 0.5, 0.45, 0.3], stand: [NX - 2.07, -0.4], needFlag: 'cabine_aberta',
     text: 'Um suporte para o horário. Vazio.', facts: ['suporte_horario'],
     after: [{ flags: ['foto_suporte'], text: 'A fotografia do Custódio, presa no suporte do horário. Sorri para a linha.' }],
   },

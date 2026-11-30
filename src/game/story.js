@@ -180,6 +180,7 @@ export function createStory(K) {
     swapTex(Tex.trainGlass, l >= 5 ? Tex.trainGlassBroken : null);
     papers.visible = hand.visible = l >= 2;
     blood.visible = l >= 4;
+    if (tr.aoMudarVolta) tr.aoMudarVolta(l); // bancos de napa mais gastos na V4+ (comboio_modelos.js)
     lantern.visible = l >= 2;
     soulsForLoop(l);
     if (l < 3 || f.ines_morta) { ines.st = f.ines_morta ? 'gone' : 'off'; inesA.root.visible = inesSh.visible = false; }
@@ -225,6 +226,7 @@ export function createStory(K) {
       const line = intercomLine(r.loop);
       if (line && game.aboard) {
         A.play('objetos/intercomunicador_aviso', { vol: 0.9 });
+        if (tr.intercomLuz) { tr.intercomLuz.visible = true; setTimeout(() => { tr.intercomLuz.visible = false; }, 5500); } // a luz do intercomunicador acende enquanto fala
         setTimeout(() => hud.say(`${TXT.intercomOn} ${line}`, 4), 1300);
       }
     }

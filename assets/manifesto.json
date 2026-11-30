@@ -4,10 +4,11 @@
   "total": 60000000
  },
  "resumo": {
-  "arranque": 14382063,
+  "arranque": 14537549,
+  "comboio": 1839404,
   "imagens": 6217682,
   "som": 7734836,
-  "total": 28334581
+  "total": 30329471
  },
  "ficheiros": [
   {
@@ -108,12 +109,12 @@
   {
    "f": "src/data/texts.js",
    "grupo": "arranque",
-   "bytes": 9233
+   "bytes": 10736
   },
   {
    "f": "src/data/train_objects.js",
    "grupo": "arranque",
-   "bytes": 9016
+   "bytes": 9022
   },
   {
    "f": "src/data/train.js",
@@ -128,7 +129,7 @@
   {
    "f": "src/game/story.js",
    "grupo": "arranque",
-   "bytes": 25788
+   "bytes": 26065
   },
   {
    "f": "src/logic/interact.js",
@@ -193,7 +194,7 @@
   {
    "f": "src/main.js",
    "grupo": "arranque",
-   "bytes": 66753
+   "bytes": 68125
   },
   {
    "f": "src/render/actors.js",
@@ -211,6 +212,11 @@
    "bytes": 11532
   },
   {
+   "f": "src/render/comboio_modelos.js",
+   "grupo": "arranque",
+   "bytes": 9823
+  },
+  {
    "f": "src/render/fx.js",
    "grupo": "arranque",
    "bytes": 1206
@@ -223,7 +229,7 @@
   {
    "f": "src/render/materials.js",
    "grupo": "arranque",
-   "bytes": 4766
+   "bytes": 5251
   },
   {
    "f": "src/render/poses.js",
@@ -243,12 +249,12 @@
   {
    "f": "src/render/textures.js",
    "grupo": "arranque",
-   "bytes": 28904
+   "bytes": 38025
   },
   {
    "f": "src/render/train.js",
    "grupo": "arranque",
-   "bytes": 17067
+   "bytes": 22090
   },
   {
    "f": "src/teste/cena.js",
@@ -409,6 +415,101 @@
    "f": "vendor/three/three.module.js",
    "grupo": "arranque",
    "bytes": 658900
+  },
+  {
+   "f": "assets/modelos/comboio/alavanca.glb",
+   "grupo": "comboio",
+   "bytes": 10404
+  },
+  {
+   "f": "assets/modelos/comboio/apito.glb",
+   "grupo": "comboio",
+   "bytes": 54944
+  },
+  {
+   "f": "assets/modelos/comboio/bagageiro.glb",
+   "grupo": "comboio",
+   "bytes": 65844
+  },
+  {
+   "f": "assets/modelos/comboio/bancos_napa.glb",
+   "grupo": "comboio",
+   "bytes": 35696
+  },
+  {
+   "f": "assets/modelos/comboio/espelho.glb",
+   "grupo": "comboio",
+   "bytes": 109292
+  },
+  {
+   "f": "assets/modelos/comboio/farol_locomotiva.glb",
+   "grupo": "comboio",
+   "bytes": 790440
+  },
+  {
+   "f": "assets/modelos/comboio/gancho.glb",
+   "grupo": "comboio",
+   "bytes": 22360
+  },
+  {
+   "f": "assets/modelos/comboio/intercomunicador.glb",
+   "grupo": "comboio",
+   "bytes": 57200
+  },
+  {
+   "f": "assets/modelos/comboio/lavatorio.glb",
+   "grupo": "comboio",
+   "bytes": 57500
+  },
+  {
+   "f": "assets/modelos/comboio/mala.glb",
+   "grupo": "comboio",
+   "bytes": 121000
+  },
+  {
+   "f": "assets/modelos/comboio/porta_rolos.glb",
+   "grupo": "comboio",
+   "bytes": 26776
+  },
+  {
+   "f": "assets/modelos/comboio/radio.glb",
+   "grupo": "comboio",
+   "bytes": 150424
+  },
+  {
+   "f": "assets/modelos/comboio/rolo_destino.glb",
+   "grupo": "comboio",
+   "bytes": 64452
+  },
+  {
+   "f": "assets/modelos/comboio/sanita.glb",
+   "grupo": "comboio",
+   "bytes": 57260
+  },
+  {
+   "f": "assets/modelos/comboio/suporte_lanterna.glb",
+   "grupo": "comboio",
+   "bytes": 23228
+  },
+  {
+   "f": "assets/texturas/comboio/trainFloor.webp",
+   "grupo": "comboio",
+   "bytes": 27542
+  },
+  {
+   "f": "assets/texturas/comboio/trainPaint.webp",
+   "grupo": "comboio",
+   "bytes": 77122
+  },
+  {
+   "f": "assets/texturas/comboio/trainRoof.webp",
+   "grupo": "comboio",
+   "bytes": 86838
+  },
+  {
+   "f": "assets/texturas/comboio/trainWall.webp",
+   "grupo": "comboio",
+   "bytes": 1082
   },
   {
    "f": "assets/imagens/web/face_custodio_novo.webp",
@@ -729,6 +830,16 @@
    "f": "assets/modelos/jornais_custodio.glb",
    "grupo": "modelos",
    "bytes": 97780
+  },
+  {
+   "f": "assets/modelos/mao_francesa.glb",
+   "grupo": "modelos",
+   "bytes": 64304
+  },
+  {
+   "f": "assets/modelos/marco_km.glb",
+   "grupo": "modelos",
+   "bytes": 63572
   },
   {
    "f": "assets/modelos/nettle_plant.glb",

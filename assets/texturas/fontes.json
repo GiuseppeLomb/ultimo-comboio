@@ -34,5 +34,45 @@
   "altura": 256,
   "fonte": "https://polyhaven.com/a/roof_09",
   "licenca": "CC0"
+ },
+ "trainPaint": {
+  "id": "PaintedMetal006",
+  "px": 1024,
+  "k": 1,
+  "pasta": "comboio",
+  "pintura": true,
+  "cache": true,
+  "fonte": "https://ambientcg.com/view?id=PaintedMetal006",
+  "licenca": "CC0"
+ },
+ "trainRoof": {
+  "id": "Metal046B",
+  "px": 1024,
+  "k": 0.8,
+  "pasta": "comboio",
+  "cache": true,
+  "fonte": "https://ambientcg.com/view?id=Metal046B",
+  "licenca": "CC0"
+ },
+ "trainFloor": {
+  "id": "Rubber004",
+  "px": 512,
+  "k": 0.9,
+  "pasta": "comboio",
+  "fonte": "https://ambientcg.com/view?id=Rubber004",
+  "licenca": "CC0"
+ },
+ "trainWall": {
+  "id": "Plastic010",
+  "px": 512,
+  "k": 1,
+  "pasta": "comboio",
+  "tom": [
+   0.86,
+   0.8,
+   0.66
+  ],
+  "fonte": "https://ambientcg.com/view?id=Plastic010",
+  "licenca": "CC0"
  }
 }

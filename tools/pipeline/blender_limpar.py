@@ -41,6 +41,12 @@ for o in list(bpy.context.scene.objects):
 for o in list(bpy.data.objects):
     if o.name.lower().startswith('icosphere') and not any(m.type == 'ARMATURE' for m in getattr(o, 'modifiers', [])):
         print('FORA', o.name); bpy.data.objects.remove(o, do_unlink=True)
+# --manter a,b,c: só ficam as malhas com estes nomes (do objeto ou da malha; o Blender pode juntar .001)
+if 'manter' in opt:
+    pref = [x for x in opt['manter'].split(',') if x]
+    for o in list(bpy.context.scene.objects):
+        if o.type == 'MESH' and not any(n == x or n.startswith(x + '.') for x in pref for n in (o.name, o.data.name if o.data else '')):
+            print('FORA', o.name); bpy.data.objects.remove(o, do_unlink=True)
 objs = list(bpy.context.scene.objects)
 meshes = [o for o in objs if o.type == 'MESH']
 

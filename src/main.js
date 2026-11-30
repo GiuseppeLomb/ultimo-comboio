@@ -9,6 +9,7 @@ import { makeMaterials } from './render/materials.js';
 import { buildStation, quadMesh } from './render/station.js';
 import { loadActorLib } from './render/actors.js';
 import { gltfLoader } from './render/loaders.js';
+import { decorarComboio, trocarLanterna, bancosDaVolta } from './render/comboio_modelos.js';
 import { makeNuno, makeSoul, makeHomeless, makeShadow } from './render/characters.js';
 import { makeFogLayers, updateFog } from './render/fx.js';
 import { Builder } from './render/builder.js';
@@ -91,6 +92,7 @@ async function boot() {
   const camera = new THREE.PerspectiveCamera(CONFIG.cam.fov, 16 / 9, 0.3, 120);
 
   const T = makeTextures();
+  if (L3) for (const t of [T.glow, T.beam]) { t.magFilter = t.minFilter = THREE.LinearFilter; t.needsUpdate = true; } // L3: brilhos suaves, sem quadrados
   const M = makeMaterials(T);
   const st = buildStation(scene, M, STATION);
   // L3: cones de luz dos candeeiros (o âmbar mais forte e mais largo), com cor por vértice a desvanecer para baixo
@@ -117,14 +119,14 @@ async function boot() {
   scene.add(trv.group);
   // L3: texturas fotográficas CC0 (assets/texturas, tools/pipeline/texturas.mjs) no lugar das geradas por código;
   // a mesma textura muda de imagem, por isso todos os materiais que a usam ficam com a nova
-  const photo = (k) => new Promise((res) => {
+  const photo = (k, pasta = '') => new Promise((res) => {
     const im = new Image();
     im.onload = () => { const t = T[k]; t.image = im; t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearMipmapLinearFilter; t.generateMipmaps = true; t.anisotropy = 4; t.needsUpdate = true; res(); };
     im.onerror = () => res();
-    im.src = 'assets/texturas/' + k + '.webp';
+    im.src = 'assets/texturas/' + pasta + k + '.webp';
   });
   const GL = gltfLoader(R.renderer), glb = (n) => GL.loadAsync('assets/modelos/' + n + '.glb');
-  const [lib, , isqGlb, jornGlb] = await Promise.all([loadActorLib(T, undefined, R.renderer), loadImageManifest(), glb('isqueiro'), glb('jornais_custodio'), ...(L3 ? ['concrete', 'wallExt', 'gravel', 'wood', 'roof'].map(photo) : [])]);
+  const [lib, , isqGlb, jornGlb] = await Promise.all([loadActorLib(T, undefined, R.renderer), loadImageManifest(), glb('isqueiro'), glb('jornais_custodio'), ...(L3 ? ['concrete', 'wallExt', 'gravel', 'wood', 'roof'].map((k) => photo(k)) : [])]);
 
   const nuno = makeNuno(lib, M, isqGlb.scene);
   scene.add(nuno.root);
@@ -268,6 +270,21 @@ async function boot() {
   });
   for (const o of story.dyn) makeClickable(o, tr.group);
   story.reset();
+  // P4: o comboio novo (modelos e texturas fotográficas em assets/*/comboio/) carrega depois do título, sem atrasar o
+  // arranque: o comboio só chega a meio da primeira volta. Até lá ficam as peças do train.js.
+  const COMBOIO = ['bancos_napa', 'sanita', 'lavatorio', 'espelho', 'porta_rolos', 'alavanca', 'intercomunicador', 'farol_locomotiva', 'radio', 'mala', 'bagageiro', 'rolo_destino', 'apito', 'gancho', 'suporte_lanterna'];
+  const comboioPronto = Promise.all([
+    ...(L3 ? ['trainPaint', 'trainRoof', 'trainFloor', 'trainWall'].map((k) => photo(k, 'comboio/')) : []),
+    Promise.all(COMBOIO.map((n) => GL.loadAsync('assets/modelos/comboio/' + n + '.glb').then((g) => [n, g.scene]).catch(() => [n, null]))),
+  ]).then((r) => {
+    const G = Object.fromEntries(r[r.length - 1].filter(([, s]) => s));
+    const feito = decorarComboio(tr, G, TRAIN, M);
+    tr.aoMudarVolta = (l) => bancosDaVolta(tr, l);
+    bancosDaVolta(tr, game.run ? game.run.loop : 1);
+    trocarLanterna(story.lantern, G.farol_locomotiva);
+    return feito;
+  });
+  window.__comboioPronto = comboioPronto;
   if (DEBUG) {
     const { createDebug } = await import('./ui/debug.js');
     dbg = createDebug(game);

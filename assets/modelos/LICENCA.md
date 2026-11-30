@@ -49,6 +49,22 @@ Modelos de https://polyhaven.com, licença **CC0 1.0 (domínio público)**, desc
 - isqueiro.glb — "Vintage Lighter": https://polyhaven.com/a/vintage_lighter (Poly Haven, CC0), 600 triângulos.
 - Modelos do Sketchfab (CC-BY e CC0), descarregados pela API: autores e links em `fontes/sketchfab/creditos.json`; entram nos Créditos do jogo quando são usados.
 
+## P4: comboio (`comboio/`)
+
+Do Sketchfab, descarregados pela API depois de confirmar a licença (autor e link também em `fontes/sketchfab/creditos.json`); alterados: reduzidos, recortados, à escala do comboio, comprimidos (KTX2, meshopt), cor e materiais do jogo.
+- bancos_napa.glb — "Old Train Seats", octane2, CC BY 4.0: https://sketchfab.com/3d-models/5c06813c8bdc40bb8e4f257ed92ad6fa
+- sanita.glb — "Filthy Prison Toilet", Mark Peters, CC BY 4.0: https://sketchfab.com/3d-models/b8bdb85f59a44a8ea4b0783c8d22f373
+- lavatorio.glb — "Old Dirty Pedestal Sink", Renend Studio, CC BY 4.0: https://sketchfab.com/3d-models/4a9095d3540144c7bd8bcefe0de2a227
+- espelho.glb — "Mirror", Difficult, CC BY 4.0: https://sketchfab.com/3d-models/237787f29d904c0fb685d76c928c612a
+- porta_rolos.glb — "Toilet Paper Holder", Mehdi Shahsavan, CC BY 4.0: https://sketchfab.com/3d-models/a725f835410b418ab6be823f29caf2a6
+- alavanca.glb — "CC0 - Lever", plaggy (a licença registada no Sketchfab é CC BY 4.0): https://sketchfab.com/3d-models/1d4a93a0427a43ffabb5cc47c8a819be
+- intercomunicador.glb — "Loudspeaker", HippoStance, CC BY 4.0: https://sketchfab.com/3d-models/c68ab3d0b1eb46c7973ab1b64f4f904a
+- farol_locomotiva.glb — "Locomotive Headlamp", Scottish Maritime Museum, CC0: https://sketchfab.com/3d-models/f4f2e2d5cbda44ae8f059a267b459269
+
+Da Poly Haven (CC0): radio.glb — "Vintage Radio Transceiver" (https://polyhaven.com/a/vintage_radio_transceiver); mala.glb — "Vintage Suitcase" (https://polyhaven.com/a/vintage_suitcase).
+
+Feitos no Blender para este jogo (`tools/pipeline/kit.mjs`, `blender_kit.py`), com texturas da ambientCG (CC0): bagageiro, rolo_destino, apito, gancho, suporte_lanterna; e, para a estação, mao_francesa e marco_km.
+
 ## Gerados
 
 - jornais_custodio.glb — jornais em tecido sobre o Custódio deitado: simulação de tecido do Blender

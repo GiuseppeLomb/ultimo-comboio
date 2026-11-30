@@ -41,11 +41,16 @@ test('imagens: cada imagem existente tem WebP no tamanho do ecrã, feito a parti
 
 test('modelos: todos comprimidos com meshopt e com a fonte guardada', () => {
   const dir = join(R, 'assets/modelos');
-  const glbs = readdirSync(dir).filter((f) => f.endsWith('.glb'));
+  // os do Sketchfab não ficam no git: a fonte conta se estiver registada (autor, link, licença) em creditos.json
+  const cf = join(dir, 'fontes', 'sketchfab', 'creditos.json');
+  const cred = existsSync(cf) ? JSON.parse(readFileSync(cf, 'utf8')) : {};
+  const glbs = [...readdirSync(dir).filter((f) => f.endsWith('.glb')).map((f) => ['', f]),
+    ...(existsSync(join(dir, 'comboio')) ? readdirSync(join(dir, 'comboio')).filter((f) => f.endsWith('.glb')).map((f) => ['comboio', f]) : [])];
   assert.ok(glbs.length >= 4);
-  for (const f of glbs) {
-    const j = glbJson(readFileSync(join(dir, f)));
+  for (const [sub, f] of glbs) {
+    const j = glbJson(readFileSync(join(dir, sub, f)));
     assert.ok((j.extensionsRequired || []).includes('EXT_meshopt_compression'), f + ' sem meshopt');
-    assert.ok(existsSync(join(dir, 'fontes', f)), f + ' sem fonte em assets/modelos/fontes/');
+    const nome = f.replace(/\.glb$/, '');
+    assert.ok(existsSync(join(dir, 'fontes', f)) || cred[nome], f + ' sem fonte em assets/modelos/fontes/ nem em creditos.json');
   }
 });

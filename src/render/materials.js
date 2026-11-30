@@ -59,7 +59,12 @@ export function makeMaterials(T) {
     trainSeat: ps1Mat({ map: T.trainSeat }),
     trainFloor: ps1Mat({ map: T.trainFloor }),
     trainGlass: ps1Mat({ map: T.trainGlass, emissive: 0x060807 }),
-    trainRoof: ps1Mat({ map: T.metal, color: 0xb4b8b2, emissive: 0x1a201c }), // chapa molhada: apanha o céu
+    trainRoof: ps1Mat({ map: T.trainRoof || T.metal, color: 0xb4b8b2, emissive: 0x1a201c, wet: 0.5 }), // chapa molhada: apanha o céu
+    // P4: metal fotografado (frisos, engates), números das carruagens, painel da consola, risco no para-brisas
+    metalFoto: ps1Mat({ map: T.trainRoof || T.metal, color: 0xc8c8c0, wet: 0.4 }),
+    trainNumero: ps1Mat({ map: T.trainNumero, transparent: true, alphaTest: 0.05 }),
+    painel: ps1Mat({ map: T.painel, emissive: 0x0c100e, wet: 0.3 }),
+    risco: ps1Mat({ map: T.risco, transparent: true, alphaTest: 0.04, color: 0xe4ece8, emissive: 0x1a2220 }),
     lineMap: ps1Mat({ map: T.lineMap, emissive: 0x101410 }),
     tube: ps1Mat({ color: 0xffffff, emissive: 0xd8ecd8, unlit: true }),
     plain: ps1Mat({}),

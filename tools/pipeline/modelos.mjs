@@ -138,8 +138,11 @@ async function main() {
     await doc.transform(dedup(), prune(), resample(), weld(), reorder({ encoder: MeshoptEncoder }), quantize());
     const nk = await texturasKtx2(doc, ktx, cfg);
     doc.createExtension(EXTMeshoptCompression).setRequired(true).setEncoderOptions({ method: EXTMeshoptCompression.EncoderMethod.FILTER });
-    await io.write(join(OUT, f), doc);
-    const a = statSync(join(dir, f)).size, b = statSync(join(OUT, f)).size;
+    // pasta: os do comboio vão para assets/modelos/comboio/ (carregam depois do título, fora do arranque)
+    const destino = cfg.pasta ? join(OUT, cfg.pasta) : OUT;
+    mkdirSync(destino, { recursive: true });
+    await io.write(join(destino, f), doc);
+    const a = statSync(join(dir, f)).size, b = statSync(join(destino, f)).size;
     console.log(`${nome}: ${(a / 1024).toFixed(0)} KB → ${(b / 1024).toFixed(0)} KB${nk ? `, ${nk} texturas KTX2` : ''}`);
   }
 }

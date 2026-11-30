@@ -22,6 +22,7 @@ Depois de pôr imagens em `assets/imagens/<id>.png`: `node tools/listar-imagens.
 | Produto P2 Look L3 | **feita** (o protótipo continua em `?look=L1`) |
 | Produto: cena de teste | **aprovada** |
 | Produto P3 Personagens | **feita** (A01–A08 fechados; teste das mãos e dos pés verde) |
+| Produto P4 Comboio | **feita** (B02–B05 e C01–C03 fechados; nenhum clicável do comboio sem nada à vista) |
 
 ## Feito na fase 1b
 - **Personagens CC0 animadas** (Quaternius): Nuno (casaco cinzento, ganga), Custódio deitado no banco (pose de "Death", de costas, um braço de fora com a chave triangular, jornais por cima), alma de teste (fato, jornal amarrotado colado à cara, anda aos solavancos: a animação só avança a cada passo). Animações: Idle, Walk, Run, HitRecieve (susto), Death, Interact. Shader PS1 com skinning, normais suaves (Gouraud), texturas pintadas por código (tecido gasto com sujidade, pele com manchas, cabelo).
@@ -123,6 +124,17 @@ Depois de pôr imagens em `assets/imagens/<id>.png`: `node tools/listar-imagens.
 - **Finais** (`TXT.endingSlides`): cena em diapositivos (imagem com o filtro, texto à máquina, clique/Espaço avança) e cartão com o título do final, "Final N de 4", finais encontrados, Créditos / Voltar ao título. Final 3 com a Inês acrescenta "Saímos dois. Às 23:59 ela ainda acorda a gritar." Final 4: luz branca, almas com rosto, os seis nomes um a um, o Custódio com rosto ("Obrigado. Sai na próxima."), amanhecer em Santa Luzia com o comboio normal e o maquinista a acenar, "Às 23:59, nenhum comboio voltou a parar em Santa Luzia." Música `final_alvorada` no 4, `final_desfazer` nos outros.
 - Testado no browser (1280×720 e 390×844, consola sem erros): aviso, título com e sem progresso, confirmação, créditos até ao fim, Definições a partir do título, finais 3 (com Inês) e 4 até ao cartão e de volta ao título com o final marcado, final 2 a partir do jogo.
 - Limitação: `img_final_troca` e `img_final_alvorada_1` ainda não existem (aparecem o marcador escuro e, no 4, a luz branca).
+
+## Produto — P4: comboio
+- **Estrutura:** o comboio continua a ser o do `train.js` (cortes por planos, portas, caixas de clique), mas com tudo à vista trocado: pintura, tejadilho, chão e paredes passam a fotografias da ambientCG (CC0) com a libré da automotora dos anos 80 pintada por cima (`texturas.mjs`, faixas vermelho escuro/vermelho/creme com a ferrugem por baixo), frisos de metal por baixo e por cima das janelas, molduras de borracha nas portas, números 9-4413-1/2/3 gastos, engates e para-choques nas pontas, faróis redondos.
+- **Modelos** (pasta `assets/modelos/comboio/`, 1,8 MB, carregados depois do título, fora do arranque): bancos de napa (Old Train Seats), sanita, lavatório, espelho e porta-rolos no WC, alavanca de emergência numa caixa vermelha no pilar entre janelas, altifalante do intercomunicador, rádio (Poly Haven), mala esquecida (Poly Haven) e as peças feitas no Blender (`tools/pipeline/kit.mjs` + `blender_kit.py`, com texturas fotográficas, nunca caixas lisas): bagageiro, rolo de destino com os nomes, apito, gancho e suporte da lanterna. A lanterna de serviço é o farol de locomotiva CC0. Bancos e bagageiros juntam-se numa malha por carruagem (poucas chamadas de desenho).
+- **B02** (vidros com "X"): vidro desenhado a 512 px em 4 variantes (reflexo do céu, sujidade em baixo, gotas pequenas e escorridos finos, borracha à volta); cada janela usa uma.
+- **B03** (vidros partidos da V5 em blocos): rachas finas a partir do impacto, anéis, buraco recortado e uma janela quase sem vidro; sangue numa delas.
+- **B04** (exterior liso) e **B05** (cabine ilegível): consola com painel de seis manómetros, interruptores e luzes; lugar do maquinista em napa; o WC tem parede cheia com um postigo no lado da plataforma.
+- **C01** (vidro riscado): "Três apitos não são para ti." riscado no para-brisas, lido de dentro e fora do corte. **C02**: intercomunicador com altifalante e uma luz que acende enquanto fala. **C03**: rádio numa prateleira abaixo da janela, sempre à vista.
+- **Cabines pedidas (1930s Train Cabin, Train Cabin, Simple train cabin):** confirmei licença e aspeto: as três são compartimentos de passageiros (de luxo e de dormir), não cabines de maquinista; não serviam para a consola. A consola e a cadeira ficaram feitas como acima.
+- **Auditoria:** `aud_hits.cjs`: nenhum clicável a zero (vidro 4, alavanca 676, rádio 2462, intercomunicador 1157 triângulos à vista); `aud_close.cjs` sem erros (39 planos).
+- **Créditos:** os modelos CC BY usados no jogo estão no ecrã de Créditos (autor, licença, link e o que foi alterado) e em `assets/modelos/LICENCA.md`.
 
 ## Produto — P3: personagens
 - **Assets:** 30 modelos do Sketchfab descarregados pela API com o teu token (`tools/pipeline/sketchfab.mjs`: lê o token do ficheiro fora do repositório, só o põe no cabeçalho do download, nunca o grava). Antes de cada um a API confirmou a licença (todos CC Attribution, o farol CC0) e o autor e o link ficaram em `assets/modelos/fontes/sketchfab/creditos.json`. Os originais ficam fora do git (voltam a descarregar-se com o script); os reduzidos entram em `assets/modelos/` quando usados.

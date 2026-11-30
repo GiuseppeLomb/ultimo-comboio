@@ -255,5 +255,167 @@
   "soCor": true,
   "maxtex": 256,
   "fonte": "Poly Haven (CC0): https://polyhaven.com/a/vintage_lighter"
+ },
+ "bancos_napa": {
+  "blender": [
+   "--eixo-x",
+   "--altura",
+   "0.85",
+   "--triangulos",
+   "400"
+  ],
+  "soCor": true,
+  "maxtex": 512,
+  "pasta": "comboio",
+  "fonte": "Sketchfab (ver fontes/sketchfab/creditos.json)"
+ },
+ "sanita": {
+  "blender": [
+   "--altura",
+   "0.8",
+   "--triangulos",
+   "1500"
+  ],
+  "soCor": true,
+  "maxtex": 512,
+  "pasta": "comboio",
+  "fonte": "Sketchfab (ver fontes/sketchfab/creditos.json)"
+ },
+ "lavatorio": {
+  "blender": [
+   "--altura",
+   "0.85",
+   "--triangulos",
+   "1200"
+  ],
+  "soCor": true,
+  "maxtex": 512,
+  "pasta": "comboio",
+  "fonte": "Sketchfab (ver fontes/sketchfab/creditos.json)"
+ },
+ "espelho": {
+  "blender": [
+   "--eixo-x",
+   "--comprimento",
+   "0.5"
+  ],
+  "soCor": true,
+  "maxtex": 512,
+  "pasta": "comboio",
+  "fonte": "Sketchfab (ver fontes/sketchfab/creditos.json)"
+ },
+ "porta_rolos": {
+  "blender": [
+   "--comprimento",
+   "0.18",
+   "--triangulos",
+   "600"
+  ],
+  "soCor": true,
+  "maxtex": 256,
+  "pasta": "comboio",
+  "fonte": "Sketchfab (ver fontes/sketchfab/creditos.json)"
+ },
+ "alavanca": {
+  "blender": [
+   "--altura",
+   "0.3"
+  ],
+  "soCor": true,
+  "maxtex": 256,
+  "pasta": "comboio",
+  "fonte": "Sketchfab (ver fontes/sketchfab/creditos.json)"
+ },
+ "intercomunicador": {
+  "blender": [
+   "--altura",
+   "0.28",
+   "--triangulos",
+   "1000"
+  ],
+  "soCor": true,
+  "maxtex": 512,
+  "pasta": "comboio",
+  "fonte": "Sketchfab (ver fontes/sketchfab/creditos.json)"
+ },
+ "farol_locomotiva": {
+  "blender": [
+   "--altura",
+   "0.37",
+   "--triangulos",
+   "2500"
+  ],
+  "soCor": true,
+  "maxtex": 1024,
+  "pasta": "comboio",
+  "uastc": true,
+  "fonte": "Sketchfab (ver fontes/sketchfab/creditos.json)"
+ },
+ "radio": {
+  "blender": [
+   "--manter",
+   "vintage_radio_transceiver,vintage_radio_transceiver_dial,vintage_radio_transceiver_speaker,vintage_radio_transceiver_microphone",
+   "--altura",
+   "0.3",
+   "--triangulos",
+   "2500"
+  ],
+  "soCor": true,
+  "maxtex": 512,
+  "pasta": "comboio",
+  "fonte": "Poly Haven (CC0): https://polyhaven.com/a/vintage_radio_transceiver"
+ },
+ "mala": {
+  "blender": [
+   "--eixo-x",
+   "--comprimento",
+   "0.75",
+   "--triangulos",
+   "2000"
+  ],
+  "soCor": true,
+  "maxtex": 512,
+  "pasta": "comboio",
+  "fonte": "Poly Haven (CC0): https://polyhaven.com/a/vintage_suitcase"
+ },
+ "bagageiro": {
+  "soCor": true,
+  "maxtex": 512,
+  "pasta": "comboio",
+  "fonte": "kit próprio (tools/pipeline/blender_kit.py), texturas ambientCG CC0"
+ },
+ "rolo_destino": {
+  "soCor": true,
+  "maxtex": 512,
+  "pasta": "comboio",
+  "fonte": "kit próprio (blender_kit.py)"
+ },
+ "apito": {
+  "soCor": true,
+  "maxtex": 256,
+  "pasta": "comboio",
+  "fonte": "kit próprio (blender_kit.py)"
+ },
+ "gancho": {
+  "soCor": true,
+  "maxtex": 256,
+  "pasta": "comboio",
+  "fonte": "kit próprio (blender_kit.py)"
+ },
+ "suporte_lanterna": {
+  "soCor": true,
+  "maxtex": 256,
+  "pasta": "comboio",
+  "fonte": "kit próprio (blender_kit.py)"
+ },
+ "mao_francesa": {
+  "soCor": true,
+  "maxtex": 512,
+  "fonte": "kit próprio (blender_kit.py)"
+ },
+ "marco_km": {
+  "soCor": true,
+  "maxtex": 512,
+  "fonte": "kit próprio (blender_kit.py)"
  }
 }

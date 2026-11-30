@@ -623,5 +623,136 @@ export function makeTextures() {
     return [255 * Math.min(1, k * 2.2), 170 * k + 40 * k * k, 60 * k * k];
   }, null, { clamp: true, mip: false });
 
+  // ---------- P4 (comboio): texturas desenhadas a resolução alta, com filtragem linear e mipmaps ----------
+  function alta(w, h, desenha) {
+    const c = document.createElement('canvas'); c.width = w; c.height = h;
+    const g = c.getContext('2d'); desenha(g, w, h);
+    const t = new THREE.CanvasTexture(c);
+    t.wrapS = t.wrapT = THREE.RepeatWrapping; t.colorSpace = THREE.NoColorSpace;
+    t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearMipmapLinearFilter; t.generateMipmaps = true; t.anisotropy = 4;
+    return t;
+  }
+  let sv = 4413; const rv = () => ((sv = (sv * 16807) % 2147483647) / 2147483647);
+  // vidro (B02): quatro variantes (uma por quadrante; cada janela usa uma): reflexo suave do céu, sujidade em baixo,
+  // gotas e escorridos, borracha à volta
+  function vidroBase(g, x0, y0, s, partido) {
+    const gr = g.createLinearGradient(0, y0, 0, y0 + s);
+    gr.addColorStop(0, '#2c3a3a'); gr.addColorStop(0.55, '#1a2424'); gr.addColorStop(1, '#141a18');
+    g.fillStyle = gr; g.fillRect(x0, y0, s, s);
+    // reflexo largo e suave, com ângulo e posição diferentes
+    g.save(); g.beginPath(); g.rect(x0, y0, s, s); g.clip();
+    const a = 0.5 + rv() * 0.6, cx = x0 + s * (0.2 + rv() * 0.6);
+    g.translate(cx, y0 + s / 2); g.rotate(a);
+    const rf = g.createLinearGradient(-s * 0.25, 0, s * 0.25, 0);
+    rf.addColorStop(0, 'rgba(140,170,165,0)'); rf.addColorStop(0.5, `rgba(150,180,175,${0.12 + rv() * 0.12})`); rf.addColorStop(1, 'rgba(140,170,165,0)');
+    g.fillStyle = rf; g.fillRect(-s * 0.25, -s, s * 0.5, s * 2);
+    g.restore();
+    // sujidade em baixo e nos cantos
+    const sj = g.createLinearGradient(0, y0 + s * 0.6, 0, y0 + s);
+    sj.addColorStop(0, 'rgba(70,60,40,0)'); sj.addColorStop(1, 'rgba(80,68,46,0.55)');
+    g.fillStyle = sj; g.fillRect(x0, y0, s, s);
+    for (let i = 0; i < 140; i++) { g.fillStyle = `rgba(${90 + rv() * 40},${80 + rv() * 30},${60 + rv() * 20},${rv() * 0.25})`; g.fillRect(x0 + rv() * s, y0 + s * (0.5 + rv() * 0.5), 1 + rv() * 3, 1 + rv() * 2); }
+    // gotas pequenas (um ou dois milímetros à escala da janela) e alguns escorridos finos e tortos, muito discretos
+    if (!partido) {
+      for (let i = 0; i < s * 0.5; i++) {
+        const x = x0 + 6 + rv() * (s - 12), y = y0 + 6 + rv() * (s - 12), r = 0.4 + rv() * rv() * 1.4;
+        g.fillStyle = `rgba(150,175,170,${0.06 + rv() * 0.1})`; g.beginPath(); g.arc(x, y, r, 0, 7); g.fill();
+        g.fillStyle = `rgba(210,225,220,${0.05 + rv() * 0.08})`; g.fillRect(x - r * 0.4, y - r * 0.5, Math.max(0.5, r * 0.5), Math.max(0.5, r * 0.5));
+      }
+      g.strokeStyle = 'rgba(160,185,180,0.07)'; g.lineWidth = 0.6;
+      for (let i = 0; i < s * 0.03; i++) {
+        let x = x0 + 8 + rv() * (s - 16), y = y0 + 6 + rv() * s * 0.5; g.beginPath(); g.moveTo(x, y);
+        for (let d = 0, L = s * (0.1 + rv() * 0.35); d < L; d += 4) { x += (rv() - 0.5) * 1.6; y += 4; g.lineTo(x, y); }
+        g.stroke();
+      }
+    }
+    // borracha
+    g.strokeStyle = '#0c0f0e'; g.lineWidth = 6; g.strokeRect(x0 + 3, y0 + 3, s - 6, s - 6);
+  }
+  T.trainGlass = alta(512, 512, (g) => { for (let q = 0; q < 4; q++) vidroBase(g, (q & 1) * 256, (q >> 1) * 256, 256, false); });
+  // vidros partidos (B03, V5): rachas finas a partir do impacto, anéis, buraco recortado (alfa) e, num quadrante, o
+  // vidro que caiu quase todo; sangue num deles
+  T.trainGlassBroken = alta(512, 512, (g) => {
+    for (let q = 0; q < 4; q++) {
+      const x0 = (q & 1) * 256, y0 = (q >> 1) * 256, s = 256;
+      vidroBase(g, x0, y0, s, true);
+      const ix = x0 + s * (0.3 + rv() * 0.4), iy = y0 + s * (0.25 + rv() * 0.4);
+      g.strokeStyle = 'rgba(200,215,210,0.75)'; g.lineWidth = 1;
+      for (let k = 0; k < 14; k++) { // rachas radiais aos zigue-zagues
+        let a = rv() * 6.283, x = ix, y = iy; g.beginPath(); g.moveTo(x, y);
+        const L = s * (0.3 + rv() * 0.6);
+        for (let d = 0; d < L; d += 8 + rv() * 10) { a += (rv() - 0.5) * 0.5; x += Math.cos(a) * 10; y += Math.sin(a) * 10; g.lineTo(x, y); }
+        g.stroke();
+      }
+      for (const R of [14 + rv() * 8, 34 + rv() * 14, 60 + rv() * 20]) { // anéis partidos
+        g.beginPath();
+        for (let a = rv(); a < 6.283; a += 0.35 + rv() * 0.3) { const r = R * (0.85 + rv() * 0.3); g.lineTo(ix + Math.cos(a) * r, iy + Math.sin(a) * r); if (rv() < 0.2) { g.stroke(); g.beginPath(); } }
+        g.stroke();
+      }
+      if (q === 1) { // sangue a escorrer do buraco
+        g.fillStyle = 'rgba(110,8,8,0.85)';
+        for (let i = 0; i < 9; i++) { const x = ix + (rv() - 0.5) * 40; g.fillRect(x, iy, 2 + rv() * 5, 30 + rv() * 120); }
+      }
+      // buraco recortado no impacto (q 0 e 2) e o vidro quase todo caído (q 3): alfa a zero
+      g.save(); g.globalCompositeOperation = 'destination-out';
+      if (q === 3) {
+        g.beginPath(); g.moveTo(x0 + 14, y0 + 30); for (let a = 0; a < 6.283; a += 0.5) g.lineTo(x0 + s / 2 + Math.cos(a) * (s * 0.42 - rv() * 30), y0 + s / 2 + Math.sin(a) * (s * 0.42 - rv() * 30)); g.closePath(); g.fill();
+      } else if (q !== 1) {
+        g.beginPath(); for (let a = 0; a < 6.283; a += 0.4) { const r = 8 + rv() * 18; g.lineTo(ix + Math.cos(a) * r, iy + Math.sin(a) * r); } g.closePath(); g.fill();
+      }
+      g.restore();
+    }
+  });
+  // números das carruagens (uma linha por carruagem: 3, 2, 1 e cabine), letras creme gastas
+  T.trainNumero = alta(256, 256, (g, w) => {
+    g.clearRect(0, 0, w, w);
+    ['9-4413-3', '9-4413-2', '9-4413-1', '9-4413'].forEach((n, i) => {
+      g.fillStyle = 'rgba(214,202,168,0.95)'; g.font = 'bold 34px Arial, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle';
+      g.fillText(n, w / 2, i * 64 + 34);
+    });
+    g.globalCompositeOperation = 'destination-out';
+    for (let i = 0; i < 500; i++) { g.fillStyle = `rgba(0,0,0,${rv()})`; g.fillRect(rv() * w, rv() * w, 1 + rv() * 3, 1 + rv() * 2); }
+  });
+  // painel da consola (B05): seis manómetros com ponteiros e escalas, interruptores, luzes, rebites e desgaste
+  T.painel = alta(512, 160, (g, w, h) => {
+    const gr = g.createLinearGradient(0, 0, 0, h); gr.addColorStop(0, '#3a4440'); gr.addColorStop(1, '#262c2a');
+    g.fillStyle = gr; g.fillRect(0, 0, w, h);
+    for (let i = 0; i < 900; i++) { g.fillStyle = `rgba(${rv() < 0.5 ? 10 : 120},${rv() < 0.5 ? 12 : 110},${rv() < 0.5 ? 10 : 90},${rv() * 0.18})`; g.fillRect(rv() * w, rv() * h, 1 + rv() * 4, 1); }
+    const nomes = ['PRESSÃO', 'FREIO', 'VELOC.', 'AMP.', 'ÓLEO', 'TEMP.'];
+    nomes.forEach((n, i) => {
+      const cx = 44 + i * 84, cy = 62, r = 30;
+      g.fillStyle = '#1a1c1a'; g.beginPath(); g.arc(cx, cy, r + 4, 0, 7); g.fill();
+      g.fillStyle = '#d8d2bc'; g.beginPath(); g.arc(cx, cy, r, 0, 7); g.fill();
+      g.strokeStyle = '#222'; g.lineWidth = 1.2;
+      for (let k = 0; k <= 10; k++) { const a = Math.PI * (0.75 + k * 0.15); g.beginPath(); g.moveTo(cx + Math.cos(a) * r * 0.78, cy + Math.sin(a) * r * 0.78); g.lineTo(cx + Math.cos(a) * r * 0.95, cy + Math.sin(a) * r * 0.95); g.stroke(); }
+      const a = Math.PI * (0.75 + rv() * 1.5); g.strokeStyle = '#8a1010'; g.lineWidth = 2;
+      g.beginPath(); g.moveTo(cx, cy); g.lineTo(cx + Math.cos(a) * r * 0.85, cy + Math.sin(a) * r * 0.85); g.stroke();
+      g.fillStyle = '#111'; g.beginPath(); g.arc(cx, cy, 3, 0, 7); g.fill();
+      g.fillStyle = 'rgba(255,255,255,0.12)'; g.beginPath(); g.arc(cx - 8, cy - 10, r * 0.5, 0, 7); g.fill(); // reflexo do vidro
+      g.fillStyle = '#cfc8b0'; g.font = '11px Arial, sans-serif'; g.textAlign = 'center'; g.fillText(n, cx, cy + r + 16);
+    });
+    for (let i = 0; i < 10; i++) { // interruptores e luzes
+      const x = 30 + i * 48, y = 140;
+      g.fillStyle = '#111'; g.fillRect(x - 7, y - 9, 14, 18);
+      g.fillStyle = '#9a9a90'; g.fillRect(x - 2, y - (i % 3 ? 12 : 2), 4, 10);
+      g.fillStyle = i % 4 === 1 ? '#a8401a' : i % 4 === 3 ? '#3a6a3a' : '#3a3a34'; g.beginPath(); g.arc(x + 18, y, 4, 0, 7); g.fill();
+    }
+    g.fillStyle = '#151816'; for (const x of [6, w - 6]) for (const y of [6, h - 6]) { g.beginPath(); g.arc(x, y, 3, 0, 7); g.fill(); }
+  });
+  // risco no para-brisas (C01): letras finas e tremidas, várias passagens, como riscadas com uma chave
+  T.risco = alta(512, 160, (g, w, h) => {
+    g.clearRect(0, 0, w, h);
+    const frase = 'Três apitos não são para ti.';
+    g.font = 'italic 46px Georgia, serif';
+    const fs = Math.floor(46 * Math.min(1, (w - 40) / g.measureText(frase).width)); // cabe sempre na largura
+    g.font = `italic ${fs}px Georgia, serif`; g.textAlign = 'center'; g.textBaseline = 'middle';
+    for (let k = 0; k < 4; k++) {
+      g.strokeStyle = `rgba(235,240,236,${0.35 + rv() * 0.3})`; g.lineWidth = 0.8 + rv() * 0.7;
+      g.strokeText(frase, w / 2 + (rv() - 0.5) * 3, h / 2 + (rv() - 0.5) * 3);
+    }
+    g.strokeStyle = 'rgba(235,240,236,0.25)'; g.lineWidth = 0.6;
+    for (let i = 0; i < 30; i++) { const x = rv() * w, y = rv() * h; g.beginPath(); g.moveTo(x, y); g.lineTo(x + (rv() - 0.5) * 60, y + (rv() - 0.5) * 12); g.stroke(); }
+  });
+  T.trainRoof = T.metal.clone(); // L3: passa a ser a fotografia de metal (assets/texturas/comboio/trainRoof.webp)
   return T;
 }
