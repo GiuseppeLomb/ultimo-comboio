@@ -13,11 +13,11 @@ const R = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
 const OUT = join(R, 'assets', 'texturas');
 // chave do jogo (src/render/textures.js) → material da ambientCG, tamanho e brilho
 export const TEXTURAS = {
-  concrete: { id: 'Concrete036', px: 512, k: 0.85 }, // plataforma
-  wallExt: { id: 'Plaster007', px: 512, k: 0.7 }, // paredes exteriores, estuque a cair
-  gravel: { id: 'Gravel043', px: 256, k: 0.8 }, // balastro
-  wood: { id: 'Planks039', px: 256, k: 0.8 }, // banco e madeira
-  roof: { ph: 'roof_09', px: 512, k: 0.8, altura: 256 }, // telha de barro velha (fotografia da Poly Haven, 4 m por repetição)
+  concrete: { id: 'Concrete036', px: 1024, k: 0.85 }, // plataforma
+  wallExt: { id: 'Plaster007', px: 1024, k: 0.7 }, // paredes exteriores, estuque a cair
+  gravel: { id: 'Gravel043', px: 512, k: 0.8 }, // balastro
+  wood: { id: 'Planks039', px: 512, k: 0.8 }, // banco e madeira
+  roof: { ph: 'roof_09', px: 1024, k: 0.8, altura: 256 }, // telha de barro velha (fotografia da Poly Haven, 4 m por repetição)
 };
 
 async function main() {

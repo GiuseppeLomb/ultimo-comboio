@@ -3,7 +3,7 @@ import { CONFIG } from './data/config.js';
 import { STATION } from './data/station.js';
 import { TXT } from './data/texts.js';
 import { OBJECTS } from './data/objects.js';
-import { createRenderer, U, MAXL, cloneMat, ps1Mat } from './render/ps1.js';
+import { createRenderer, U, MAXL, cloneMat, ps1Mat, anisotropia } from './render/ps1.js';
 import { makeTextures } from './render/textures.js';
 import { makeMaterials } from './render/materials.js';
 import { buildStation, quadMesh } from './render/station.js';
@@ -64,12 +64,15 @@ async function boot() {
   const settings = meta.settings;
 
   const canvas = document.getElementById('view');
-  // look: L3 (produto) ou L1 (protótipo, ?look=L1). No L3 a resolução começa pelo dispositivo e adapta-se.
-  const L3 = new URLSearchParams(location.search).get('look') !== 'L1';
+  // look: L3 (produto) ou L1 (protótipo, ?look=L1). No L3 o jogo desenha à resolução do ecrã (DPR até 2); no
+  // telemóvel a escala começa em 0,75 e adapta-se. ?aa=smaa|fxaa|nenhum escolhe o antialiasing.
+  const qs = new URLSearchParams(location.search);
+  const L3 = qs.get('look') !== 'L1';
+  const telemovel = matchMedia('(pointer: coarse)').matches || (navigator.maxTouchPoints > 0 && Math.min(screen.width, screen.height) < 900);
   if (!L3) { CONFIG.look = 'L1'; CONFIG.internalPixels = 400 * 225; }
   else {
-    const touch = matchMedia('(pointer: coarse)').matches || (navigator.maxTouchPoints > 0 && Math.min(screen.width, screen.height) < 900);
-    CONFIG.internalPixels = CONFIG.resSteps[touch ? 0 : CONFIG.resSteps.length - 1];
+    CONFIG.escala = telemovel ? CONFIG.escalas[0] : 1;
+    if (qs.has('aa')) CONFIG.aa = qs.get('aa');
     U.uFogHK.value.set(...CONFIG.l3.fogHK);
     U.uWetK.value = CONFIG.l3.wet;
   }
@@ -772,21 +775,24 @@ async function boot() {
   const camOff = new THREE.Vector3(), camLook = new THREE.Vector3();
   let last = performance.now(), markT = 0, hoverObj = null;
 
-  // L3: resolução adaptativa. Média dos fotogramas a cada 2 s: duas médias seguidas acima de 20 ms descem um
-  // degrau de CONFIG.resSteps; abaixo de 12 ms (ecrãs de mais de 60 Hz com folga) sobe ao fim de 6 s.
+  // L3 no telemóvel: escala adaptativa. Média dos fotogramas a cada 2 s: duas médias seguidas acima de 20 ms descem
+  // um degrau de CONFIG.escalas (até 0,75); abaixo de 12 ms sobe ao fim de 6 s (até 1). No computador fica em 1.
   const res = { acc: 0, n: 0, t0: 0, bad: 0, good: 0 };
   function adaptRes(ms, now) {
-    if (!L3 || document.hidden || ms > 250) return;
+    if (!L3 || !telemovel || document.hidden || ms > 250) return;
     res.acc += ms; res.n++;
     if (now - res.t0 < 2000) return;
-    const avg = res.acc / res.n, steps = CONFIG.resSteps, i = steps.indexOf(CONFIG.internalPixels);
+    const avg = res.acc / res.n, steps = CONFIG.escalas, i = steps.indexOf(CONFIG.escala);
     res.acc = 0; res.n = 0; res.t0 = now;
-    if (avg > 20) { res.good = 0; if (++res.bad >= 2 && i > 0) { CONFIG.internalPixels = steps[i - 1]; res.bad = 0; fitCamera(); } }
-    else if (avg < 12) { res.bad = 0; if (++res.good >= 3 && i >= 0 && i < steps.length - 1) { CONFIG.internalPixels = steps[i + 1]; res.good = 0; fitCamera(); } }
+    if (avg > 20) { res.good = 0; if (++res.bad >= 2 && i > 0) { CONFIG.escala = steps[i - 1]; res.bad = 0; fitCamera(); } }
+    else if (avg < 12) { res.bad = 0; if (++res.good >= 3 && i >= 0 && i < steps.length - 1) { CONFIG.escala = steps[i + 1]; res.good = 0; fitCamera(); } }
     else { res.bad = 0; res.good = 0; }
   }
+  let anisoT = -1e9;
   function frame(now) {
     adaptRes(now - last, now);
+    // L3: filtragem anisotrópica máxima nas texturas novas (o mundo muda por volta), a cada 2 s
+    if (L3 && now - anisoT > 2000) { anisoT = now; anisotropia(scene, R.renderer); }
     const dt = Math.min(0.05, (now - last) / 1000);
     last = now;
     game.t += dt;

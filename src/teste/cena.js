@@ -1,9 +1,9 @@
 // Cena de teste do produto (PLANO_PRODUTO.md, antes de P3–P5): o look final com o apeadeiro completo, o banco do
 // Custódio, o candeeiro de sódio, o Nuno e o Custódio. V1: o Custódio deitado de lado no banco, com a chave na mão
 // caída e jornais em tecido sobre o corpo; o Nuno com o isqueiro aceso. V4: primeira passagem de gore.
-//   teste/cena.html?v=1|4&cam=alvo|comboio|jogo|perto&telhado=1&dither=0|1|2 · window.__cena (validação), __trocar()
+//   teste/cena.html?v=1|4&cam=alvo|comboio|jogo|perto&telhado=1&aa=smaa|fxaa|nenhum · window.__cena (validação), __trocar()
 import * as THREE from 'three';
-import { createRenderer, ps1Mat, U } from '../render/ps1.js';
+import { createRenderer, ps1Mat, U, anisotropia } from '../render/ps1.js';
 import { makeTextures } from '../render/textures.js';
 import { makeMaterials } from '../render/materials.js';
 import { gltfLoader } from '../render/loaders.js';
@@ -17,23 +17,24 @@ document.querySelectorAll('#info a[href^="?"]').forEach((a) => { const u = new U
 
 // ---------- renderizador e luz do mundo (look L3) ----------
 const W = CONFIG.world;
-CONFIG.internalPixels = 960 * 540;
+if (q.has('aa')) CONFIG.aa = q.get('aa'); // antialiasing: smaa (predefinido), fxaa ou nenhum
 // nevoeiro verde-água quase preto, denso com a altura (junto ao chão) e com a distância, e vinheta: os pretos
 // profundos dos alvos (cerca de 30% da imagem); o âmbar fica no candeeiro e no que ele toca
 // (?nev=r_g_b&amb=&lua=&vig= para afinar)
 const qn = (k, d) => (q.has(k) ? +q.get(k) : d);
 U.uFogHK.value.set(0.55, 0.7); U.uWetK.value = CONFIG.l3.wet;
-U.uAmbient.value.set(...W.ambient).multiplyScalar(qn('amb', 2.6)); U.uMoonDir.value.set(...W.moonDir).normalize(); U.uMoonCol.value.set(...W.moon).multiplyScalar(qn('lua', 3.6));
-const NEV = q.has('nev') ? q.get('nev').split('_').map(Number) : [0.07, 0.1, 0.095];
+// luz ambiente verde-água fraca: sobe os meios-tons para todas as silhuetas se lerem
+U.uAmbient.value.set(0.12, 0.175, 0.17).multiplyScalar(qn('amb', 2.6)); U.uMoonDir.value.set(...W.moonDir).normalize(); U.uMoonCol.value.set(...W.moon).multiplyScalar(qn('lua', 3.6));
+const NEV = q.has('nev') ? q.get('nev').split('_').map(Number) : [0.055, 0.08, 0.076];
 U.uFogColor.value.set(...NEV); U.uFogNear.value = qn('fn', 4); U.uFogFar.value = qn('ff', 20);
 const R = createRenderer(document.getElementById('view'), CONFIG);
-R.post.uVig.value = qn('vig', 0.9);
-if (q.has('dither')) R.post.uDitherMode.value = +q.get('dither');
+window.__R = R;
+R.post.uVig.value = qn('vig', 1.05);
 const scene = new THREE.Scene();
 window.__cenaObj = scene; // para inspeção nos testes
 scene.background = new THREE.Color(...NEV);
 const camera = new THREE.PerspectiveCamera(36, 16 / 9, 0.2, 140);
-window.__camara = camera;
+window.__camara = camera; // (e window.__R, mais abaixo: o renderizador, para os testes)
 const fit = () => R.resize(camera);
 addEventListener('resize', fit); fit();
 
@@ -160,7 +161,7 @@ function tLetras(podre) {
 }
 const decal = (t, opts = {}) => ps1Mat({ map: t, transparent: true, alphaTest: 0.05, ...opts });
 const mAmarelo = ps1Mat({ map: tAmarelo, wet: 0.6 });
-const mAzulejo = ps1Mat({ map: tAzulejo, emissive: 0x1c2226, wet: 0.5 }); // vidrado claro, lê-se mesmo à sombra do beiral
+const mAzulejo = ps1Mat({ map: tAzulejo, color: 0xb8bcb4, wet: 0.5 }); // vidrado (sem brilho próprio: com a cor fiel do L3 já se lê)
 
 // ---------- geometria (cor por vértice branca, que o shader PS1 espera; planos subdivididos a 0,5 m) ----------
 const branco = (g) => { g.setAttribute('color', new THREE.Float32BufferAttribute(new Array(g.attributes.position.count * 3).fill(1), 3)); return g; };
@@ -210,10 +211,25 @@ function parede(mat, x0, x1, h, z, buracos, tile) {
   g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); g.computeVertexNormals();
   const m = new THREE.Mesh(branco(g), mat); scene.add(m); return m;
 }
-const JX = 0.15, JY = 0.55; // janela (modelo): o reboco dela tapa a abertura na parede, a moldura fica recolhida
-parede(M.wallExt, FX0, FX1, FH + 0.3, FZ, [[JX - 0.55, JX + 0.55, JY + 0.08, JY + 1.45]], 2.2); // sobe até ao telhado
+// vãos abertos na parede: o da porta (1,64 × 2,4 m) com a moldura de pedra rente à parede e 6 cm de sobreposição;
+// o da janela (já sem o telhadinho nem os suportes) só do tamanho do caixilho: o reboco do modelo fica por trás da
+// parede e vê-se a janela recolhida, com o peitoril à frente
+const PX = -1.6, JX = 0.15, JY = 0.55;
+const VAO_P = [PX - 0.76, PX + 0.76, 0, 2.3], VAO_J = [JX - 0.4, JX + 0.4, JY + 0.34, JY + 1.2];
+parede(M.wallExt, FX0, FX1, FH + 0.3, FZ, [VAO_P, VAO_J], 2.2); // sobe até ao telhado: inteira por baixo do corte
 plano(M.wallExt, FD, FH, FX1, FH / 2, FZ - FD / 2, { rx: 0, ry: Math.PI / 2, tile: 2.2 });
-caixa(M.wallLow, FX1 - FX0, 0.35, 0.06, (FX0 + FX1) / 2, 0, FZ + 0.03, 1); // rodapé
+for (const [a, b] of [[FX0, VAO_P[0]], [VAO_P[1], FX1]]) caixa(M.wallLow, b - a, 0.35, 0.06, (a + b) / 2, 0, FZ + 0.03, 1); // rodapé
+// interior da estação, atrás da porta e da janela: sala escura com chão de tábuas, paredes de estuque e teto (pelos
+// vãos e pelos vidros partidos vê-se um interior, não um buraco preto); o banco e o caixote ficam mais abaixo
+const ZI = FZ - FD + 0.1;
+{
+  const mInt = ps1Mat({ map: T.wallExt, color: 0x77786f }), mTab = ps1Mat({ map: T.wood, color: 0x8a857a });
+  plano(mTab, FX1 - FX0, FZ - ZI, (FX0 + FX1) / 2, 0.003, (FZ + ZI) / 2, { tile: 1.2 }); // chão
+  plano(mInt, FX1 - FX0, FH + 0.3, (FX0 + FX1) / 2, (FH + 0.3) / 2, ZI, { rx: 0, tile: 2.2 }); // parede do fundo
+  plano(mInt, FZ - ZI, FH + 0.3, FX0, (FH + 0.3) / 2, (FZ + ZI) / 2, { rx: 0, ry: Math.PI / 2, tile: 2.2 }); // lado esquerdo
+  plano(mInt, FZ - ZI, FH + 0.3, FX1 - 0.02, (FH + 0.3) / 2, (FZ + ZI) / 2, { rx: 0, ry: -Math.PI / 2, tile: 2.2 }); // lado direito
+  plano(mInt, FX1 - FX0, FZ - ZI, (FX0 + FX1) / 2, FH + 0.25, (FZ + ZI) / 2, { rx: Math.PI / 2, tile: 2.2 }); // teto
+}
 // (a porta e a janela são modelos: ver mais abaixo, em "modelos")
 plano(mAzulejo, 2.2, 0.69, -4.0, 2.05, FZ + 0.03, { rx: 0, tile: 2.2 });
 // telhado: água da frente, do cume (z −4) ao beiral (z −1.7), com tabeira, viga e mãos-francesas; empena.
@@ -240,13 +256,14 @@ const mTelha = ps1Mat({ map: T.roof, semLuz: 0, wet: 0.2 }), mBeiral = ps1Mat({ 
   }
   plano(M.wallExt, FD, 1.25, FX1 + 0.01, FH + 0.6, FZ - FD / 2, { rx: 0, ry: Math.PI / 2, tile: 2.2 }); // empena
 }
-// corte do beiral (como o corte do comboio): quando o telhado fica entre a câmara e a zona do jogador, o beiral e a
-// parte do telhado à frente da parede desfazem-se em ruído ao longo de 0,45 m, para se verem o azulejo, a porta e o
-// banco. k de 0 (inteiro) a 1 (cortado), com transição.
+// corte do beiral (como o corte do comboio): quando o telhado fica entre a câmara e a zona do jogador, o troço à
+// frente da parede (beiral, tabeira, viga e mãos-francesas) some inteiro, com um corte limpo na linha da parede
+// (que sobe até ao telhado, por isso não abre buraco); k de 0 (inteiro) a 1 (cortado): o plano de corte desliza do
+// beiral até à parede.
 function cortarTelhado(k) {
   for (const m of [mTelha, mBeiral]) {
     m.uniforms.uClip.value.set(k > 0.001 ? FZ + 0.02 + (1 - k) * 1.2 : 1e9, 1.8, 1e9, 0);
-    m.uniforms.uClipSoft.value = 0.45; m.uniforms.uClipX.value.set(FX0 - 1, FX1 + 1);
+    m.uniforms.uClipSoft.value = 0; m.uniforms.uClipX.value.set(FX0 - 1, FX1 + 1);
   }
 }
 
@@ -276,14 +293,14 @@ for (const [x, z, h] of [[5, -6, 7], [9, -8.5, 8], [13.5, -5.5, 6.5], [18, -9, 9
 // poças: água a refletir o nevoeiro claro (e as luzes, em riscos), com bordo irregular
 const tAgua = tex(128, 128, (g, w, h) => {
   const gr = g.createRadialGradient(w / 2, h / 2, 4, w / 2, h / 2, w / 2);
-  gr.addColorStop(0, 'rgba(120,150,146,1)'); gr.addColorStop(0.8, 'rgba(96,124,120,1)'); gr.addColorStop(1, 'rgba(96,124,120,0)');
+  gr.addColorStop(0, 'rgba(70,88,86,1)'); gr.addColorStop(0.8, 'rgba(60,76,74,1)'); gr.addColorStop(1, 'rgba(60,76,74,0)'); // água: o nevoeiro refletido, mais o reflexo das luzes
   g.fillStyle = gr; g.beginPath();
   for (let i = 0; i <= 20; i++) { const a = (i / 20) * 6.283, r = w * (0.32 + rnd() * 0.16); i ? g.lineTo(w / 2 + Math.cos(a) * r, h / 2 + Math.sin(a) * r) : g.moveTo(w / 2 + Math.cos(a) * r, h / 2 + Math.sin(a) * r); }
   g.fill();
 });
 // só as poças espelham as luzes (poca: true): reflexo curto, partido e a ondular. A da frente do Nuno (−1,1; 0,95)
 // fica onde a câmara de três quartos vê a imagem do candeeiro.
-const mPoca = ps1Mat({ map: tAgua, emissive: 0x0c1716, wet: 1, poca: true });
+const mPoca = ps1Mat({ map: tAgua, emissive: 0x040808, wet: 1, poca: true });
 for (const [x, z, s] of [[-1.1, 0.95, 1.4], [2.6, -0.4, 1.0], [-2.2, -0.2, 0.8], [5.5, 0.6, 1.5], [0.8, -1.6, 0.7], [2.4, 1.0, 0.9]].slice(V === 4 ? 1 : 0)) plano(mPoca, s, s * 0.6, x, 0.006, z, { tile: s, rz: rnd() * 3 }); // na V4 a da frente é de sangue
 for (let i = 0; i < 5; i++) plano(M.newspaper, 0.45, 0.32, -4.4 + rnd() * 3.5, 0.01 + i * 0.002, -1.1 + rnd() * 1.6, { tile: 0.45, rz: rnd() * 6 });
 const mBeata = ps1Mat({ color: 0xd8d2c0 });
@@ -322,7 +339,7 @@ function medir(root, filtro) { // caixa e centro dos vértices que passam o filt
   return { b, c: c.multiplyScalar(1 / Math.max(1, n)), n };
 }
 // caixote de rede ferrugento, encostado à fachada
-copia('caixote_rede', { wet: 0.35, wrap: 0.8, rim: [0.12, 0.17, 0.17], claro: 1.8 }).position.set(-5.0, 0, -1.75);
+copia('caixote_rede', { wet: 0.35, wrap: 0.8, rim: [0.12, 0.17, 0.17], claro: 1.2 }).position.set(-5.0, 0, -1.75);
 // candeeiro: o poste em (LX, LZ), a cabeça virada para a fachada; a lâmpada no fundo da cúpula
 {
   const c = copia('candeeiro', { wet: 0.4, wrap: 0.5, rim: [0.08, 0.11, 0.11] });
@@ -350,21 +367,25 @@ const PLACA = {};
   Object.assign(PLACA, { y0: pn.b.min.y, y1: pn.b.max.y, z: pn.b.max.z });
   plano(decal(tLetras(V === 4)), w, h, 4.6, (pn.b.min.y + pn.b.max.y) / 2, pn.b.max.z + 0.012, { rx: 0, tile: [1, 1] });
 }
-// porta dupla de madeira e janela de grades, com a frente rente à parede (o resto do modelo fica dentro dela)
+// porta dupla de madeira e janela de grades, encaixadas nos vãos: a moldura de pedra (e o reboco da janela) rente
+// à parede, as folhas e o caixilho recolhidos, o resto do modelo para dentro
 {
   const p = copia('porta_dupla', { wet: 0.3, wrap: 0.5 });
-  p.position.set(-1.6, 0, FZ);
-  const fl = medir(p, (v) => v.y > 1.0 && v.y < 2.0 && Math.abs(v.x + 1.6) < 0.35); // folhas
-  p.position.z += FZ + 0.03 - fl.b.max.z;
+  p.position.set(PX, 0, FZ);
+  const mo = medir(p, (v) => v.y > 0.5 && v.y < 2.0 && Math.abs(v.x - PX) > 0.62); // pilares da moldura
+  p.position.z += FZ + 0.03 - mo.b.max.z;
+  // dentro: o banco velho encostado ao fundo e o caixote de rede
+  const bi = copia('banco_custodio', { wet: 0.1 }); bi.position.set(-4.3, 0, ZI + 0.35);
+  copia('caixote_rede', { wrap: 0.8 }).position.set(-0.4, 0, ZI + 0.4);
   const j = copia('janela', { wet: 0.3, wrap: 0.5 });
   j.position.set(JX, JY, FZ);
   const rb = medir(j, (v) => v.y > JY + 0.15 && v.y < JY + 1.05 && Math.abs(v.x - JX) > 0.5); // reboco dos lados
-  j.position.z += FZ + 0.03 - rb.b.max.z;
+  j.position.z += FZ - 0.015 - rb.b.max.z; // reboco 1,5 cm atrás da parede
 }
 // ervas: nas juntas da borda, na base da fachada, junto à vedação e no terreno
 const ervas = ['weed_plant_02', 'nettle_plant', 'fern_02'];
 for (let i = 0; i < 34; i++) {
-  const n = ervas[i % 3], e = copia(n, { rim: [0.08, 0.12, 0.1], wrap: 1, claro: 3.0 });
+  const n = ervas[i % 3], e = copia(n, { rim: [0.08, 0.12, 0.1], wrap: 1, claro: 1.25 }); // (com a cor fiel do L3 já não precisam de 3×)
   const sitio = i % 4;
   const [x, z] = sitio === 0 ? [-5 + rnd() * 14, Z1 - 0.42 + rnd() * 0.06] : sitio === 1 ? [-5.8 + rnd() * 6.5, Z0 + 0.12] : sitio === 2 ? [2 + rnd() * 22, Z0 - 0.3 - rnd() * 0.5] : [3 + rnd() * 25, Z0 - 1.5 - rnd() * 9];
   e.position.set(x, 0, z); e.rotation.y = rnd() * 6.283; e.scale.setScalar((n === 'weed_plant_02' ? 2.2 : 1) * (0.7 + rnd() * 0.6));
@@ -372,7 +393,7 @@ for (let i = 0; i < 34; i++) {
 
 // personagens com luz de recorte (verde-água) a separá-las do fundo
 const RIM = [0.16, 0.24, 0.23];
-const nuno = ps1(G.nuno_rig.scene, { rim: RIM }), cust = ps1(G.custodio_rig.scene, { rim: [0.22, 0.32, 0.3], claro: 1.7, wrap: 0.6 });
+const nuno = ps1(G.nuno_rig.scene, { rim: RIM }), cust = ps1(G.custodio_rig.scene, { rim: [0.22, 0.32, 0.3], claro: 1.3, wrap: 0.6 });
 scene.add(nuno, cust);
 const mixers = [];
 const tocar = (g, o, nome) => { const mx = new THREE.AnimationMixer(o); mx.clipAction(THREE.AnimationClip.findByName(g.animations, nome)).play(); mixers.push(mx); return mx; };
@@ -503,6 +524,7 @@ window.__cena = { v: V, cam: CAM, assento: MB.seatY,
 
 const timer = new THREE.Timer();
 let frames = 0;
+anisotropia(scene, R.renderer); // filtragem anisotrópica no máximo da GPU
 R.renderer.setAnimationLoop(() => {
   timer.update();
   const dt = Math.min(timer.getDelta(), 0.05), t = timer.getElapsed();

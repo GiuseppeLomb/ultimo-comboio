@@ -1,6 +1,9 @@
-// Aspeto PS1: luz Gouraud por vértice, salto de vértices, texturas afins, nevoeiro por vértice,
-// transparência por "screen-door" (Bayer). Passo final: cor de 15 bits com dithering Bayer 4x4.
+// Luz Gouraud por vértice e nevoeiro por vértice nos dois looks. L1 (protótipo, ?look=L1): salto de vértices,
+// texturas afins, resolução interna baixa e cor de 15 bits com Bayer 4x4. L3 (produto): sem esses efeitos, à resolução
+// do ecrã em meia precisão, gradação de cor que mantém o tom dos materiais, grão de ruído azul e SMAA (ou FXAA).
 import * as THREE from 'three';
+import { FXAAShader } from 'three/addons/shaders/FXAAShader.js';
+import { SMAAPass } from 'three/addons/postprocessing/SMAAPass.js';
 
 THREE.ColorManagement.enabled = false;
 
@@ -21,6 +24,8 @@ export const U = {
   uFogHK: { value: new THREE.Vector2(0, 0) },
   uWetK: { value: 0 },
   uTempo: { value: 0 }, // segundos, para a ondulação das poças
+  // texturas afins do PS1 (1 no L1; 0 no L3: perspetiva correta). O salto de vértices desliga-se com uSnap = (0, 0).
+  uAfim: { value: 1 },
 };
 
 const BAYER = /* glsl */ `
@@ -47,7 +52,7 @@ uniform vec3 uLightCol[${MAXL}];
 uniform float uLightRange[${MAXL}];
 uniform int uLightCount;
 uniform vec3 uAmbient, uMoonDir, uMoonCol;
-uniform float uFogNear, uFogFar, uUnlit, uWrap, uSemLuz;
+uniform float uFogNear, uFogFar, uUnlit, uWrap, uSemLuz, uAfim;
 uniform vec2 uSnap, uScroll;
 uniform vec3 uRim;
 uniform vec2 uFogHK;
@@ -90,13 +95,14 @@ void main() {
   vN = n;
   vec4 mv = viewMatrix * wp;
   vec4 cp = projectionMatrix * mv;
-  if (cp.w > 0.0) {
+  if (cp.w > 0.0 && uSnap.x > 0.0) {
     vec2 s = cp.xy / cp.w;
     s = floor(s * uSnap + 0.5) / uSnap;
     cp.xy = s * cp.w;
   }
-  vUvA = (uv + uScroll) * cp.w;
-  vW = cp.w;
+  float wa = mix(1.0, cp.w, uAfim); // afim (PS1) ou com perspetiva
+  vUvA = (uv + uScroll) * wa;
+  vW = wa;
   float dcam = length(mv.xyz);
   vFog = clamp((dcam - uFogNear) / (uFogFar - uFogNear), 0.0, 1.0);
   // L3: nevoeiro de altura (mais denso junto ao chão), a crescer com a distância
@@ -244,13 +250,28 @@ export function cloneMat(m) {
   return c;
 }
 
-// ---------- Renderizador com resolução interna baixa ----------
+// L3: filtragem anisotrópica no máximo que a GPU dá, em todas as texturas dos materiais da cena (chão e paredes
+// vistos de lado ficam nítidos). Devolve o máximo.
+export function anisotropia(scene, renderer) {
+  const max = renderer.capabilities.getMaxAnisotropy(), vistas = new Set();
+  scene.traverse((o) => {
+    const t = o.material && o.material.uniforms && o.material.uniforms.uMap && o.material.uniforms.uMap.value;
+    if (!t || vistas.has(t)) return;
+    vistas.add(t);
+    if (t.anisotropy !== max) { t.anisotropy = max; t.needsUpdate = true; }
+  });
+  return max;
+}
+
+// ---------- Renderizador: L1 com resolução interna baixa; L3 à resolução do ecrã com antialiasing ----------
 const POST_FRAG = /* glsl */ `
 uniform sampler2D tScene;
 uniform float uTime, uTear, uFade, uDither, uVig, uNoise, uGrade;
 uniform vec3 uFadeColor;
 // L3 "Pintura fotográfica" (PLANO_PRODUTO.md): o filtro das imagens (tools/filtro_imagens.mjs) em shader
 uniform float uLook, uBlack, uGamma, uLevels, uGrain, uExposure, uWarmK, uCA, uRedK, uWhite, uHi, uDitherK, uDitherMode, uScale;
+uniform float uMediana, uSatS, uSatM;
+uniform vec3 uTomS, uTomM, uTomH, uLift;
 uniform vec2 uTexel;
 uniform sampler2D uBlue;
 varying vec2 vUv;
@@ -266,21 +287,12 @@ vec3 median9(vec2 uv) {
   S2(p0, p3); S2(p5, p8); S2(p4, p7); S2(p3, p6); S2(p1, p4); S2(p2, p5); S2(p4, p7); S2(p4, p2); S2(p6, p4); S2(p4, p2);
   return p4;
 }
-// paleta verde-água do quase preto ao claro, e a rampa âmbar (iguais às do filtro das imagens)
-vec3 rampPal(float t) {
-  t = clamp(t, 0.0, 1.0);
-  if (t < 0.18) return mix(vec3(4.0, 9.0, 8.0), vec3(10.0, 26.0, 24.0), t / 0.18) / 255.0;
-  if (t < 0.38) return mix(vec3(10.0, 26.0, 24.0), vec3(22.0, 54.0, 50.0), (t - 0.18) / 0.2) / 255.0;
-  if (t < 0.58) return mix(vec3(22.0, 54.0, 50.0), vec3(52.0, 96.0, 88.0), (t - 0.38) / 0.2) / 255.0;
-  if (t < 0.78) return mix(vec3(52.0, 96.0, 88.0), vec3(110.0, 156.0, 142.0), (t - 0.58) / 0.2) / 255.0;
-  return mix(vec3(110.0, 156.0, 142.0), vec3(206.0, 230.0, 214.0), (t - 0.78) / 0.22) / 255.0;
-}
-vec3 rampAmb(float t) {
-  t = clamp(t, 0.0, 1.0);
-  return (t < 0.5 ? mix(vec3(40.0, 18.0, 4.0), vec3(176.0, 92.0, 24.0), t * 2.0) : mix(vec3(176.0, 92.0, 24.0), vec3(240.0, 158.0, 64.0), t * 2.0 - 1.0)) / 255.0; // topo laranja, não branco
-}
+float luma(vec3 c) { return dot(c, vec3(0.299, 0.587, 0.114)); }
+// L3: gradação de cor que mantém o tom e a saturação de cada material (madeira, estuque, ferro, pele) e só os empurra
+// para o verde-água por zonas (sombras, meios-tons, altas luzes); o âmbar fica onde a luz é quente e o sangue fica
+// vermelho. Sem median9 (uMediana 0), posterização subtil (uLevels ≥ 16 ou 0) e grão de ruído azul.
 vec3 lookL3(vec2 uv, vec3 cc) {
-  vec3 c = median9(uv);
+  vec3 c = uMediana > 0.5 ? median9(uv) : texture2D(tScene, uv).rgb;
   // aberração cromática leve, só para as bordas
   vec2 q = uv - 0.5;
   float e = dot(q, q) * 4.0 * uCA;
@@ -291,22 +303,34 @@ vec3 lookL3(vec2 uv, vec3 cc) {
   float A = texture2D(tScene, uv).a + texture2D(tScene, uv + vec2(uTexel.x, 0.0)).a + texture2D(tScene, uv - vec2(uTexel.x, 0.0)).a
     + texture2D(tScene, uv + vec2(0.0, uTexel.y)).a + texture2D(tScene, uv - vec2(0.0, uTexel.y)).a;
   float warm = clamp(1.0 - A / 5.0, 0.0, 1.0) * uWarmK;
-  // luminância: tone mapping (Reinhard estendido) e limite aos brilhos ANTES da posterização (sem discos estourados),
-  // depois pretos esmagados, gama, vinheta e grão
-  float L = dot(c, vec3(0.299, 0.587, 0.114));
-  L = min(L * (1.0 + L / (uWhite * uWhite)) / (1.0 + L), uHi);
-  L = pow(max(0.0, (L - uBlack) / (1.0 - uBlack)), uGamma);
-  L *= 1.0 - uVig * dot(q, q) * 2.2;
-  L += (hash(gl_FragCoord.x * 0.71 + gl_FragCoord.y * 113.3 + fract(uTime * 0.37) * 917.0) - 0.5) * 2.0 * uGrain;
-  // dither da posterização: 0 = Bayer na resolução interna (protótipo), 1 = Bayer no ecrã, 2 = ruído azul no ecrã
-  float dth = uDitherMode > 1.5 ? texture2D(uBlue, gl_FragCoord.xy / 64.0).r
-    : bayer4(uDitherMode > 0.5 ? gl_FragCoord.xy : floor(gl_FragCoord.xy / uScale));
-  float lv = uLevels - 1.0;
-  float p = clamp(floor(L * lv + 0.5 + (dth - 0.5) * uDitherK), 0.0, lv) / lv;
-  vec3 o = mix(rampPal(p), rampAmb(min(1.0, p * 1.12 + 0.06)), warm); // o âmbar fica mais claro, como nas imagens
-  // sangue: vermelho puro (verde e azul muito abaixo do vermelho) fica vermelho escuro; o âmbar e os castanhos não
-  float red = step(c.g, c.r) * step(c.b, c.r) * (1.0 - smoothstep(0.22, 0.42, max(c.g, c.b) / max(c.r, 0.0001))) * smoothstep(0.04, 0.12, c.r);
-  return mix(o, mix(vec3(0.09, 0.012, 0.012), vec3(0.62, 0.07, 0.055), p), red * uRedK);
+  // sangue: vermelho puro (verde e azul muito abaixo do vermelho); fica fora do empurrão para o verde-água
+  float red = step(c.g, c.r) * step(c.b, c.r) * (1.0 - smoothstep(0.22, 0.42, max(c.g, c.b) / max(c.r, 0.0001))) * smoothstep(0.04, 0.12, c.r) * uRedK;
+  // tone mapping (Reinhard estendido) com teto aos brilhos, ponto preto e gama, todos na luminância:
+  // a cor escala por igual nos três canais, por isso o tom e a saturação ficam
+  float L = luma(c);
+  float Lt = min(L * (1.0 + L / (uWhite * uWhite)) / (1.0 + L), uHi);
+  Lt = pow(max(0.0, (Lt - uBlack) / (1.0 - uBlack)), uGamma);
+  c *= Lt / max(L, 0.0001);
+  // tons divididos: sombras e meios-tons para o verde-água, altas luzes quase neutras
+  float wS = 1.0 - smoothstep(0.02, 0.35, Lt), wH = smoothstep(0.5, 0.95, Lt), wM = max(0.0, 1.0 - wS - wH);
+  float k = (1.0 - warm) * (1.0 - red);
+  c *= mix(vec3(1.0), wS * uTomS + wM * uTomM + wH * uTomH, k);
+  c += uLift * (1.0 - smoothstep(0.0, 0.2, Lt)) * k; // o fundo das sombras é verde-água escuro, não preto puro
+  // saturação: um pouco menos nas sombras, como nos alvos
+  c = mix(vec3(luma(c)), c, mix(uSatS, uSatM, smoothstep(0.03, 0.35, Lt)));
+  // âmbar: onde há luz quente, mais quente e mais saturado (luz de sódio); o sangue não
+  float wa = warm * (1.0 - red);
+  c = mix(c, c * vec3(1.22, 0.92, 0.55), wa);
+  c = mix(vec3(luma(c)), c, 1.0 + 0.25 * wa);
+  // sangue: o mesmo de antes (vermelho escuro a vermelho, pela luminância), agora com a forma nítida
+  c = mix(c, mix(vec3(0.09, 0.012, 0.012), vec3(0.62, 0.07, 0.055), clamp(Lt, 0.0, 1.0)), red);
+  c *= 1.0 - uVig * dot(q, q) * 2.2;
+  // grão de ruído azul (muda a cada fotograma) e posterização subtil com o mesmo ruído como dither
+  float f = floor(uTime * 24.0);
+  float bn = texture2D(uBlue, (gl_FragCoord.xy + vec2(fract(f * 0.618), fract(f * 0.382)) * 64.0) / 64.0).r - 0.5;
+  c += bn * 2.0 * uGrain;
+  if (uLevels > 1.5) { float lv = uLevels - 1.0; c = floor(c * lv + 0.5 + bn * uDitherK) / lv; }
+  return clamp(c, 0.0, 1.0);
 }
 void main() {
   vec2 uv = vUv;
@@ -346,22 +370,34 @@ function blueNoise() {
   return t;
 }
 export function createRenderer(canvas, cfg) {
+  const L3 = cfg.look !== 'L1';
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: false, powerPreference: 'high-performance', alpha: false, stencil: false });
   renderer.setPixelRatio(1);
   renderer.outputColorSpace = THREE.LinearSRGBColorSpace;
-  const rt = new THREE.WebGLRenderTarget(4, 4, { minFilter: THREE.NearestFilter, magFilter: THREE.NearestFilter, depthBuffer: true, generateMipmaps: false });
+  // L1 (protótipo): cena à resolução interna baixa, píxeis grandes. L3: cena à resolução do ecrã, em meia precisão
+  // (sem degraus nos escuros depois da exposição do passe final), com filtro linear.
+  const rt = new THREE.WebGLRenderTarget(4, 4, L3
+    ? { minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter, type: THREE.HalfFloatType, depthBuffer: true, generateMipmaps: false }
+    : { minFilter: THREE.NearestFilter, magFilter: THREE.NearestFilter, depthBuffer: true, generateMipmaps: false });
+  // L3: a cor sai para um alvo intermédio e o antialiasing (SMAA ou FXAA) passa-a para o ecrã
+  const rtCor = L3 ? new THREE.WebGLRenderTarget(4, 4, { minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter, depthBuffer: false, generateMipmaps: false }) : null;
   const post = {
     uniforms: {
       tScene: { value: rt.texture },
       uTime: { value: 0 }, uTear: { value: 0 }, uFade: { value: 0 }, uDither: { value: 1 },
       uVig: { value: 0.55 }, uNoise: { value: 0.016 }, uGrade: { value: 1 }, uFadeColor: { value: new THREE.Color(0, 0, 0) },
-      // L3 (valores do filtro das imagens; uExposure compensa a cena 3D ser mais escura que as fotografias)
-      uLook: { value: cfg.look === 'L1' ? 0 : 1 }, uTexel: { value: new THREE.Vector2(0.25, 0.25) },
-      uBlack: { value: 0.14 }, uGamma: { value: 1.0 }, uLevels: { value: 8 }, uGrain: { value: 0.03 },
+      // L3 (uExposure compensa a cena 3D ser mais escura que as fotografias)
+      uLook: { value: L3 ? 1 : 0 }, uTexel: { value: new THREE.Vector2(0.25, 0.25) },
+      uBlack: { value: 0.06 }, uGamma: { value: 0.92 }, uLevels: { value: 32 }, uGrain: { value: 0.022 },
       uExposure: { value: 2.6 }, uWarmK: { value: 1 }, uCA: { value: 0.35 }, uRedK: { value: 1 },
-      // tone mapping (ponto branco) e teto dos brilhos; dither fino de ruído azul no ecrã (tools/pipeline/ruido_azul.mjs)
-      uWhite: { value: 2.2 }, uHi: { value: 0.88 }, uDitherK: { value: 0.9 }, uDitherMode: { value: 2 }, uScale: { value: 1 },
+      // tone mapping (ponto branco) e teto dos brilhos; dither e grão de ruído azul no ecrã (tools/pipeline/ruido_azul.mjs)
+      uWhite: { value: 2.2 }, uHi: { value: 0.9 }, uDitherK: { value: 1 }, uDitherMode: { value: 2 }, uScale: { value: 1 },
       uBlue: { value: blueNoise() },
+      // gradação por zonas (multiplicadores RGB de sombras, meios-tons e altas luzes; levantamento das sombras;
+      // saturação nas sombras e nos meios-tons) e median9 desligado
+      uMediana: { value: 0 },
+      uTomS: { value: new THREE.Vector3(0.72, 1.06, 1.04) }, uTomM: { value: new THREE.Vector3(0.86, 1.04, 1.02) }, uTomH: { value: new THREE.Vector3(1.0, 1.0, 0.97) },
+      uLift: { value: new THREE.Vector3(0.006, 0.02, 0.019) }, uSatS: { value: 0.8 }, uSatM: { value: 1.0 },
     },
   };
   const postMat = new THREE.ShaderMaterial({
@@ -377,39 +413,64 @@ export function createRenderer(canvas, cfg) {
   postScene.add(quad);
   const postCam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
 
+  // antialiasing do L3: 'smaa' (predefinido: bordas limpas sem desfocar o grão nem as texturas), 'fxaa' (mais barato,
+  // amacia um pouco o pormenor) ou 'nenhum'. O SMAA só se cria se for usado (texturas de área e de procura).
+  let aa = L3 ? cfg.aa || 'smaa' : 'nenhum', smaa = null;
+  const fxaaMat = new THREE.ShaderMaterial({ ...FXAAShader, uniforms: THREE.UniformsUtils.clone(FXAAShader.uniforms), depthTest: false, depthWrite: false });
+  const fxaaScene = new THREE.Scene();
+  const fxQuad = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), fxaaMat);
+  fxQuad.frustumCulled = false;
+  fxaaScene.add(fxQuad);
+
   const size = { w: 4, h: 4, scale: 1 };
   function resize(camera) {
     const dpr = Math.min(window.devicePixelRatio || 1, 3);
+    if (L3) {
+      // L3: à resolução do ecrã, com o DPR até 2 (computador); no telemóvel cfg.escala adapta-se entre 0,75 e 1.
+      // Sem salto de vértices e sem texturas afins.
+      const pr = Math.min(dpr, cfg.prMax || 2) * (cfg.escala || 1);
+      const W = Math.max(1, Math.round(window.innerWidth * pr)), H = Math.max(1, Math.round(window.innerHeight * pr));
+      renderer.setSize(W, H, false);
+      canvas.style.width = window.innerWidth + 'px';
+      canvas.style.height = window.innerHeight + 'px';
+      rt.setSize(W, H); rtCor.setSize(W, H);
+      if (smaa) smaa.setSize(W, H);
+      fxaaMat.uniforms.resolution.value.set(1 / W, 1 / H);
+      post.uniforms.uTexel.value.set(1 / W, 1 / H);
+      post.uniforms.uScale.value = 1;
+      U.uSnap.value.set(0, 0); U.uAfim.value = 0;
+      size.w = W; size.h = H; size.scale = 1;
+      if (camera) { camera.aspect = W / H; camera.updateProjectionMatrix(); }
+      return;
+    }
     const W = Math.max(1, Math.round(window.innerWidth * dpr));
     const H = Math.max(1, Math.round(window.innerHeight * dpr));
     const s = Math.max(1, Math.round(Math.sqrt((W * H) / cfg.internalPixels)));
     const iw = Math.ceil(W / s), ih = Math.ceil(H / s);
     size.w = iw; size.h = ih; size.scale = s;
-    if (cfg.look === 'L1') {
-      renderer.setSize(iw, ih, false);
-      canvas.style.width = (iw * s) / dpr + 'px';
-      canvas.style.height = (ih * s) / dpr + 'px';
-    } else {
-      // L3: o passe final (dither e grão) corre à resolução do ecrã, no máximo 2×, para não se ver grelha;
-      // a cena continua à resolução interna (píxeis grandes, quadrados)
-      const k = Math.min(dpr, 2) / dpr;
-      renderer.setSize(Math.round(W * k), Math.round(H * k), false);
-      canvas.style.width = window.innerWidth + 'px';
-      canvas.style.height = window.innerHeight + 'px';
-      post.uniforms.uScale.value = (W * k) / iw;
-    }
+    renderer.setSize(iw, ih, false);
+    canvas.style.width = (iw * s) / dpr + 'px';
+    canvas.style.height = (ih * s) / dpr + 'px';
     rt.setSize(iw, ih);
     post.uniforms.uTexel.value.set(1 / iw, 1 / ih);
-    // L3: o salto de vértices fica numa grelha fixa (~640×360), não na resolução de render
-    const sw = cfg.look === 'L1' ? iw : Math.min(iw, 640);
-    U.uSnap.value.set(sw * 0.5 * cfg.snap, sw * (ih / iw) * 0.5 * cfg.snap);
+    U.uSnap.value.set(iw * 0.5 * cfg.snap, ih * 0.5 * cfg.snap); U.uAfim.value = 1;
     if (camera) { camera.aspect = iw / ih; camera.updateProjectionMatrix(); }
   }
   function render(scene, camera) {
     renderer.setRenderTarget(rt);
     renderer.render(scene, camera);
-    renderer.setRenderTarget(null);
+    if (!L3 || aa === 'nenhum') { renderer.setRenderTarget(null); renderer.render(postScene, postCam); return; }
+    renderer.setRenderTarget(rtCor);
     renderer.render(postScene, postCam);
+    if (aa === 'smaa') {
+      if (!smaa) { smaa = new SMAAPass(); smaa.renderToScreen = true; smaa.setSize(rt.width, rt.height); }
+      smaa.render(renderer, null, rtCor);
+    } else {
+      fxaaMat.uniforms.tDiffuse.value = rtCor.texture;
+      renderer.setRenderTarget(null);
+      renderer.render(fxaaScene, postCam);
+    }
   }
-  return { renderer, resize, render, post: post.uniforms, size };
+  const setAA = (nome) => { aa = L3 ? nome : 'nenhum'; };
+  return { renderer, resize, render, post: post.uniforms, size, setAA, get aa() { return aa; } };
 }

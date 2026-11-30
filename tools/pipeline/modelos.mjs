@@ -64,10 +64,12 @@ export function findBlender() {
   return v && existsSync(join(base, v, 'blender.exe')) ? join(base, v, 'blender.exe') : null;
 }
 
-// texturas de cor em ETC1S (pequenas); normais e máscaras em UASTC (mais fiéis). Antes: reduzidas para
-// MAXTEX px no lado maior (múltiplos de 4) e passadas a PNG RGBA (o ktx não lê todos os formatos de entrada).
+// texturas de cor em ETC1S (pequenas, para o que fica longe); com `uastc: true` em modelos.json (personagens e
+// objetos principais) em UASTC com RDO e Zstandard (mais fiéis: no computador passam a BC7, no telemóvel a ASTC).
+// Normais e máscaras sempre em UASTC. Antes: reduzidas para `maxtex` px (MAXTEX por omissão) no lado maior
+// (múltiplos de 4) e passadas a PNG RGBA (o ktx não lê todos os formatos de entrada).
 export const MAXTEX = 1024;
-async function texturasKtx2(doc, ktx) {
+async function texturasKtx2(doc, ktx, cfg = {}) {
   const texs = doc.getRoot().listTextures().filter((t) => t.getMimeType() !== 'image/ktx2');
   if (!texs.length) return 0;
   if (!ktx) { console.warn('  aviso: há texturas mas o KTX-Software não está instalado; ficam em', texs.map((t) => t.getMimeType()).join(', ')); return 0; }
@@ -78,17 +80,18 @@ async function texturasKtx2(doc, ktx) {
   for (const t of texs) {
     const a = join(tmp, `t${i}.png`), b = join(tmp, `t${i}.ktx2`); i++;
     const im = await loadImage(Buffer.from(t.getImage()));
-    const k = Math.min(1, MAXTEX / Math.max(im.width, im.height));
+    const k = Math.min(1, (cfg.maxtex || MAXTEX) / Math.max(im.width, im.height));
     const w = Math.max(4, Math.round((im.width * k) / 4) * 4), h = Math.max(4, Math.round((im.height * k) / 4) * 4);
     const c = createCanvas(w, h); c.getContext('2d').drawImage(im, 0, 0, w, h);
     writeFileSync(a, await c.encode('png'));
-    const linear = linearTex.has(t);
+    const linear = linearTex.has(t), uastc = linear || !!cfg.uastc;
     const args = ktx.novo
       ? ['create', '--format', linear ? 'R8G8B8A8_UNORM' : 'R8G8B8A8_SRGB', '--assign-tf', linear ? 'linear' : 'srgb', '--assign-primaries', 'bt709',
-        '--generate-mipmap', '--encode', linear ? 'uastc' : 'basis-lz', ...(linear ? ['--zstd', '18'] : []), a, b]
-      : ['--t2', '--genmipmap', linear ? '--uastc' : '--bcmp', ...(linear ? ['--zcmp', '18'] : []), '--assign_oetf', linear ? 'linear' : 'srgb', b, a];
+        '--generate-mipmap', '--encode', uastc ? 'uastc' : 'basis-lz',
+        ...(uastc ? ['--uastc-quality', '2', ...(linear ? [] : ['--uastc-rdo', '--uastc-rdo-l', '3.0']), '--zstd', '18'] : []), a, b]
+      : ['--t2', '--genmipmap', uastc ? '--uastc' : '--bcmp', ...(uastc ? ['--zcmp', '18'] : []), '--assign_oetf', linear ? 'linear' : 'srgb', b, a];
     execFileSync(ktx.bin, args, { stdio: 'pipe' });
-    console.log(`  textura ${im.width}x${im.height} → ${w}x${h} KTX2 ${linear ? 'UASTC' : 'ETC1S'}: ${(readFileSync(b).length / 1024).toFixed(0)} KB`);
+    console.log(`  textura ${im.width}x${im.height} → ${w}x${h} KTX2 ${uastc ? 'UASTC' : 'ETC1S'}: ${(readFileSync(b).length / 1024).toFixed(0)} KB`);
     t.setImage(readFileSync(b)).setMimeType('image/ktx2');
   }
   doc.createExtension(KHRTextureBasisu).setRequired(true);
@@ -115,7 +118,7 @@ async function main() {
       const tmp = join(tmpdir(), `uc-${nome}-limpo.glb`);
       const extra = cfg.animar ? ['--animar', await animConfig()] : [];
       const out = execFileSync(blender, ['-b', '--factory-startup', '-P', join(R, 'tools', 'pipeline', 'blender_limpar.py'), '--', src, tmp, ...cfg.blender, ...extra], { encoding: 'utf8', maxBuffer: 64 << 20 });
-      for (const l of out.split('\n')) if (/^(RESUMO|FRENTE|BANCO|ALTURA|RELIGAR|FORA|ANIMAR|EIXO|RODAR)/.test(l)) console.log('  ' + l.replace(/ \S+ -> \S+:/, ':'));
+      for (const l of out.split('\n')) if (/^(RESUMO|FRENTE|BANCO|ALTURA|RELIGAR|FORA|ANIMAR|EIXO|RODAR|CORTE|NORMAIS)/.test(l)) console.log('  ' + l.replace(/ \S+ -> \S+:/, ':'));
       src = tmp;
       // jornais em tecido sobre a personagem deitada (blender_jornais.py), gravados como fonte de outro modelo
       if (cfg.jornais) {
@@ -127,7 +130,7 @@ async function main() {
     // 2) só a textura de cor (o shader do jogo não usa normais nem metal/rugosidade)
     if (cfg.soCor) for (const m of doc.getRoot().listMaterials()) { m.setNormalTexture(null); m.setMetallicRoughnessTexture(null); m.setOcclusionTexture(null); m.setEmissiveTexture(null); }
     await doc.transform(dedup(), prune(), resample(), weld(), reorder({ encoder: MeshoptEncoder }), quantize());
-    const nk = await texturasKtx2(doc, ktx);
+    const nk = await texturasKtx2(doc, ktx, cfg);
     doc.createExtension(EXTMeshoptCompression).setRequired(true).setEncoderOptions({ method: EXTMeshoptCompression.EncoderMethod.FILTER });
     await io.write(join(OUT, f), doc);
     const a = statSync(join(SRC, f)).size, b = statSync(join(OUT, f)).size;

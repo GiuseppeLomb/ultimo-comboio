@@ -1,35 +1,35 @@
 {
  "concrete": {
   "id": "Concrete036",
-  "px": 512,
+  "px": 1024,
   "k": 0.85,
   "fonte": "https://ambientcg.com/view?id=Concrete036",
   "licenca": "CC0"
  },
  "wallExt": {
   "id": "Plaster007",
-  "px": 512,
+  "px": 1024,
   "k": 0.7,
   "fonte": "https://ambientcg.com/view?id=Plaster007",
   "licenca": "CC0"
  },
  "gravel": {
   "id": "Gravel043",
-  "px": 256,
+  "px": 512,
   "k": 0.8,
   "fonte": "https://ambientcg.com/view?id=Gravel043",
   "licenca": "CC0"
  },
  "wood": {
   "id": "Planks039",
-  "px": 256,
+  "px": 512,
   "k": 0.8,
   "fonte": "https://ambientcg.com/view?id=Planks039",
   "licenca": "CC0"
  },
  "roof": {
   "ph": "roof_09",
-  "px": 512,
+  "px": 1024,
   "k": 0.8,
   "altura": 256,
   "fonte": "https://polyhaven.com/a/roof_09",

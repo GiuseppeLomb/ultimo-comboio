@@ -20,7 +20,7 @@ Depois de pôr imagens em `assets/imagens/<id>.png`: `node tools/listar-imagens.
 | 7 Testes e versão final | **feita** (versão 1.0, agora o protótipo em `/prototipo/`) |
 | Produto P1 Pipeline | **feita** (KTX2 ativo desde a cena de teste) |
 | Produto P2 Look L3 | **feita** (o protótipo continua em `?look=L1`) |
-| Produto: cena de teste | **direção aprovada**; A (objetos novos), B (correções) e C (lista de assets) feitos, **à espera de aprovação** antes de P3–P5 |
+| Produto: cena de teste | **definição corrigida** (sem efeitos PS1 no L3, cor fiel, SMAA, UASTC, vãos e corte limpo), **à espera de aprovação** antes de P3–P5 |
 
 ## Feito na fase 1b
 - **Personagens CC0 animadas** (Quaternius): Nuno (casaco cinzento, ganga), Custódio deitado no banco (pose de "Death", de costas, um braço de fora com a chave triangular, jornais por cima), alma de teste (fato, jornal amarrotado colado à cara, anda aos solavancos: a animação só avança a cada passo). Animações: Idle, Walk, Run, HitRecieve (susto), Death, Interact. Shader PS1 com skinning, normais suaves (Gouraud), texturas pintadas por código (tecido gasto com sujidade, pele com manchas, cabelo).
@@ -122,6 +122,26 @@ Depois de pôr imagens em `assets/imagens/<id>.png`: `node tools/listar-imagens.
 - **Finais** (`TXT.endingSlides`): cena em diapositivos (imagem com o filtro, texto à máquina, clique/Espaço avança) e cartão com o título do final, "Final N de 4", finais encontrados, Créditos / Voltar ao título. Final 3 com a Inês acrescenta "Saímos dois. Às 23:59 ela ainda acorda a gritar." Final 4: luz branca, almas com rosto, os seis nomes um a um, o Custódio com rosto ("Obrigado. Sai na próxima."), amanhecer em Santa Luzia com o comboio normal e o maquinista a acenar, "Às 23:59, nenhum comboio voltou a parar em Santa Luzia." Música `final_alvorada` no 4, `final_desfazer` nos outros.
 - Testado no browser (1280×720 e 390×844, consola sem erros): aviso, título com e sem progresso, confirmação, créditos até ao fim, Definições a partir do título, finais 3 (com Inês) e 4 até ao cartão e de volta ao título com o final marcado, final 2 a partir do jogo.
 - Limitação: `img_final_troca` e `img_final_alvorada_1` ainda não existem (aparecem o marcador escuro e, no 4, a luz branca).
+
+## Produto — cena de teste: definição (buracos, manchas, cor)
+- **Efeitos do PS1 só no L1 e no `/prototipo/`.** No L3: sem salto de vértices (`uSnap` a 0), texturas com perspetiva correta (`uAfim` 0), sem median9, e a cena desenhada à resolução do ecrã (DPR até 2 no computador; no telemóvel a escala adapta-se entre 0,75 e 1 pelo tempo de fotograma), em meia precisão.
+- **Antialiasing:** comparei SMAA e FXAA (passes da three.js 0.187, MIT, em `vendor/three/addons/`): o SMAA limpa as bordas sem desfocar o grão nem as texturas; o FXAA amacia o pormenor e, nesta montagem, lavou a cor. Custo igual (1,2–1,5 ms a 1344×752). Fica o **SMAA**; `?aa=fxaa` ou `?aa=nenhum` para comparar.
+- **Cor:** o passe final já não repinta tudo pela luminância. O tone mapping, o ponto preto e a gama aplicam-se à luminância e escalam a cor por igual (mantêm o tom e a saturação de cada material); depois, gradação por zonas (sombras e meios-tons para o verde-água, altas luzes quase neutras, levantamento das sombras para verde-água escuro, menos saturação nas sombras). O âmbar fica onde a luz é quente; o sangue mantém a rampa de vermelho escuro de antes. Posterização subtil a 32 níveis com o ruído azul como dither, e grão de ruído azul a mudar por fotograma.
+- **Texturas:** filtragem anisotrópica no máximo da GPU (cena e jogo). Personagens e objetos principais (Nuno, Custódio, banco, candeeiro, caixote, placa, porta, janela) em **UASTC** com RDO a 1024 px (`uastc`/`maxtex` em `modelos.json`); 2048 px dava 3,8 MB por textura e passava o orçamento de 15 MB. Fachada, plataforma e telhado a 1024 px em WebP (no GPU ficam RGBA sem compressão, mais fiéis do que UASTC). ETC1S só nas ervas. Arranque: 13,5 MB (máx. 15).
+- **Buracos:** o corte do telhado é limpo (o troço à frente da parede some inteiro, a parede sobe até ao telhado); a parede tem os vãos da porta e da janela abertos na própria geometria (a parede é gerada pela cena, por isso o vão corta-se direto nela: o mesmo resultado de um booleano); a janela perdeu o telhadinho e os suportes no Blender (`--cortar-acima`, `--tirar-saliencias`) e fica recolhida no vão, com o peitoril à frente; atrás da porta e da janela há uma sala escura modelada (chão de tábuas, estuque, teto, banco e caixote). Faces de um só lado: `--normais` no Blender verificou os seis objetos gerados: 0 faces viradas para dentro e 0 bordas abertas.
+- **Pretos:** luz ambiente verde-água fraca, nevoeiro verde-água escuro e vinheta. Ervas, poças, azulejo e Custódio deixaram de ser aclarados à força (era para a rampa antiga).
+
+  | imagem | âmbar | verde-água | escuro/neutro | pretos profundos |
+  |---|---|---|---|---|
+  | alvo_estacao_v1 | 9,4% | 60,8% | 29,8% | 18,9% |
+  | anterior V1 | 12,3% | 56,5% | 31,2% | 49,8% |
+  | **nova V1** | **10,2%** | **58,7%** | **31,1%** | **22,8%** |
+  | alvo_estacao_v4 | 10,9% | 54,8% | 34,3% | 30,1% |
+  | anterior V4 | 8,6% | 59,8% | 31,7% | 49,9% |
+  | **nova V4** | **7,0%** | **59,6%** | **33,4%** | **22,6%** |
+
+- **Definição** (`tools/pipeline/medir_nitidez.py`: variância do Laplaciano depois de uma mediana 3×3, que tira o grão de um píxel): a meia resolução (onde os píxeis de 2×2 e o dither da versão anterior se anulam) alvo 360 / anterior 111 / **nova 122** (V1) e alvo 370 / anterior 98 / **nova 131** (V4); tons de cinzento distintos: alvo 252 / anterior 132 / **nova 182**. **Atenção:** à resolução inteira o Laplaciano dá mais à versão anterior (192 contra 122), porque conta como pormenor os degraus da posterização a 8 níveis e as arestas dos píxeis ampliados; os recortes a 100% mostram o contrário. Comparações: [`cena_teste_v1.jpg`](docs/plano/cena_teste_v1.jpg), [`cena_teste_v4.jpg`](docs/plano/cena_teste_v4.jpg), recortes a 100% [`cena_teste_recortes_v1.jpg`](docs/plano/cena_teste_recortes_v1.jpg), [`cena_teste_recortes_v4.jpg`](docs/plano/cena_teste_recortes_v4.jpg).
+- **Limitações:** os alvos continuam com muito mais textura (são pintura: 360 contra 122), o que só sobe com mais modelos e decalques (P3–P5). O jogo publicado, ainda com o cenário do protótipo, fica mais claro no L3 (o nevoeiro claro de `CONFIG.l3` foi afinado para a rampa antiga); não mexi na luz, afino em P3–P5.
 
 ## Produto — cena de teste, passo C: lista de assets (só pesquisa)
 - [`ASSETS_LISTA.md`](ASSETS_LISTA.md): tudo o que falta para a estação (exterior e bilheteira), o comboio (exterior, interior, WC, cabine), o túnel e os finais, com 2–3 candidatos grátis por peça (link, licença, autor, triângulos antes e depois de reduzir, tamanho estimado, se encaixa no L3) e folhas de capturas numeradas em `docs/plano/assets/`. Só CC0 e CC-BY (pesquisa pela API pública do Sketchfab e pelo catálogo da Poly Haven; Quaternius, Kenney e OpenGameArt vistos e postos de lado).

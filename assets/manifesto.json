@@ -4,10 +4,10 @@
   "total": 60000000
  },
  "resumo": {
-  "arranque": 7231303,
+  "arranque": 13533150,
   "imagens": 6217682,
   "som": 7734836,
-  "total": 21183821
+  "total": 27485668
  },
  "ficheiros": [
   {
@@ -28,12 +28,12 @@
   {
    "f": "assets/texturas/concrete.webp",
    "grupo": "arranque",
-   "bytes": 34310
+   "bytes": 152034
   },
   {
    "f": "assets/texturas/gravel.webp",
    "grupo": "arranque",
-   "bytes": 18174
+   "bytes": 73588
   },
   {
    "f": "assets/texturas/roof_altura.webp",
@@ -43,17 +43,17 @@
   {
    "f": "assets/texturas/roof.webp",
    "grupo": "arranque",
-   "bytes": 44218
+   "bytes": 143060
   },
   {
    "f": "assets/texturas/wallExt.webp",
    "grupo": "arranque",
-   "bytes": 20372
+   "bytes": 75986
   },
   {
    "f": "assets/texturas/wood.webp",
    "grupo": "arranque",
-   "bytes": 12630
+   "bytes": 42842
   },
   {
    "f": "fonts/VT323-Regular.ttf",
@@ -78,7 +78,7 @@
   {
    "f": "src/data/config.js",
    "grupo": "arranque",
-   "bytes": 1933
+   "bytes": 2060
   },
   {
    "f": "src/data/items.js",
@@ -193,7 +193,7 @@
   {
    "f": "src/main.js",
    "grupo": "arranque",
-   "bytes": 65927
+   "bytes": 66292
   },
   {
    "f": "src/render/actors.js",
@@ -233,7 +233,7 @@
   {
    "f": "src/render/ps1.js",
    "grupo": "arranque",
-   "bytes": 20978
+   "bytes": 25027
   },
   {
    "f": "src/render/station.js",
@@ -253,7 +253,7 @@
   {
    "f": "src/teste/cena.js",
    "grupo": "arranque",
-   "bytes": 35297
+   "bytes": 37439
   },
   {
    "f": "src/ui/debug.js",
@@ -364,6 +364,26 @@
    "f": "vendor/three/addons/math/ColorSpaces.js",
    "grupo": "arranque",
    "bytes": 4290
+  },
+  {
+   "f": "vendor/three/addons/postprocessing/Pass.js",
+   "grupo": "arranque",
+   "bytes": 4218
+  },
+  {
+   "f": "vendor/three/addons/postprocessing/SMAAPass.js",
+   "grupo": "arranque",
+   "bytes": 50379
+  },
+  {
+   "f": "vendor/three/addons/shaders/FXAAShader.js",
+   "grupo": "arranque",
+   "bytes": 6815
+  },
+  {
+   "f": "vendor/three/addons/shaders/SMAAShader.js",
+   "grupo": "arranque",
+   "bytes": 15002
   },
   {
    "f": "vendor/three/addons/utils/BufferGeometryUtils.js",
@@ -663,7 +683,7 @@
   {
    "f": "assets/modelos/banco_custodio.glb",
    "grupo": "modelos",
-   "bytes": 222116
+   "bytes": 1000628
   },
   {
    "f": "assets/modelos/base_anim.glb",
@@ -678,17 +698,17 @@
   {
    "f": "assets/modelos/caixote_rede.glb",
    "grupo": "modelos",
-   "bytes": 194968
+   "bytes": 900916
   },
   {
    "f": "assets/modelos/candeeiro.glb",
    "grupo": "modelos",
-   "bytes": 230952
+   "bytes": 978248
   },
   {
    "f": "assets/modelos/custodio_rig.glb",
    "grupo": "modelos",
-   "bytes": 422404
+   "bytes": 1091140
   },
   {
    "f": "assets/modelos/fern_02.glb",
@@ -698,7 +718,7 @@
   {
    "f": "assets/modelos/janela.glb",
    "grupo": "modelos",
-   "bytes": 208352
+   "bytes": 986264
   },
   {
    "f": "assets/modelos/jornais_custodio.glb",
@@ -718,17 +738,17 @@
   {
    "f": "assets/modelos/nuno_rig.glb",
    "grupo": "modelos",
-   "bytes": 404064
+   "bytes": 954560
   },
   {
    "f": "assets/modelos/placa_apeadeiro.glb",
    "grupo": "modelos",
-   "bytes": 214244
+   "bytes": 1059344
   },
   {
    "f": "assets/modelos/porta_dupla.glb",
    "grupo": "modelos",
-   "bytes": 214292
+   "bytes": 1001236
   },
   {
    "f": "assets/modelos/weed_plant_02.glb",

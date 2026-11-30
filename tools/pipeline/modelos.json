@@ -11,7 +11,9 @@
    "8000"
   ],
   "soCor": true,
-  "animar": true
+  "animar": true,
+  "uastc": true,
+  "maxtex": 1024
  },
  "custodio_rig": {
   "blender": [
@@ -28,7 +30,9 @@
   "jornais": {
    "saida": "jornais_custodio",
    "pose": "DeitadoLado"
-  }
+  },
+  "uastc": true,
+  "maxtex": 1024
  },
  "banco_custodio": {
   "blender": [
@@ -36,9 +40,12 @@
    "--comprimento",
    "1.9",
    "--triangulos",
-   "2000"
+   "2000",
+   "--normais"
   ],
-  "soCor": true
+  "soCor": true,
+  "uastc": true,
+  "maxtex": 1024
  },
  "metal_trash_can": {
   "blender": [
@@ -80,20 +87,26 @@
    "--altura",
    "3.8",
    "--triangulos",
-   "3000"
+   "3000",
+   "--normais"
   ],
   "soCor": true,
-  "fonte": "gerado no Higgsfield (Tripo H3.1)"
+  "fonte": "gerado no Higgsfield (Tripo H3.1)",
+  "uastc": true,
+  "maxtex": 1024
  },
  "caixote_rede": {
   "blender": [
    "--altura",
    "0.75",
    "--triangulos",
-   "2500"
+   "2500",
+   "--normais"
   ],
   "soCor": true,
-  "fonte": "gerado no Higgsfield (Tripo H3.1)"
+  "fonte": "gerado no Higgsfield (Tripo H3.1)",
+  "uastc": true,
+  "maxtex": 1024
  },
  "placa_apeadeiro": {
   "blender": [
@@ -101,10 +114,13 @@
    "--comprimento",
    "1.9",
    "--triangulos",
-   "2000"
+   "2000",
+   "--normais"
   ],
   "soCor": true,
-  "fonte": "gerado no Higgsfield (Tripo H3.1)"
+  "fonte": "gerado no Higgsfield (Tripo H3.1)",
+  "uastc": true,
+  "maxtex": 1024
  },
  "porta_dupla": {
   "blender": [
@@ -112,10 +128,13 @@
    "--altura",
    "2.4",
    "--triangulos",
-   "2000"
+   "2000",
+   "--normais"
   ],
   "soCor": true,
-  "fonte": "gerado no Higgsfield (Tripo H3.1)"
+  "fonte": "gerado no Higgsfield (Tripo H3.1)",
+  "uastc": true,
+  "maxtex": 1024
  },
  "janela": {
   "blender": [
@@ -125,9 +144,16 @@
    "--altura",
    "1.55",
    "--triangulos",
-   "2200"
+   "2200",
+   "--normais",
+   "--cortar-acima",
+   "1.26",
+   "--tirar-saliencias",
+   "0.9,0.06"
   ],
   "soCor": true,
-  "fonte": "gerado no Higgsfield (Tripo H3.1)"
+  "fonte": "gerado no Higgsfield (Tripo H3.1)",
+  "uastc": true,
+  "maxtex": 1024
  }
 }

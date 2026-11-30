@@ -2,9 +2,11 @@
 export const CONFIG = {
   // Look do produto (PLANO_PRODUTO.md): 'L3' "Pintura fotográfica"; 'L1' é o do protótipo (400×225), em ?look=L1
   look: 'L3',
-  internalPixels: 960 * 540, // píxeis sempre quadrados; no L3 adapta-se ao tempo de fotograma entre resSteps
-  resSteps: [640 * 360, 800 * 450, 960 * 540], // telemóvel começa no primeiro, computador no último
-  snap: 0.5, // fração da resolução interna para o salto de vértices (0.5 = grelha de 2 px)
+  internalPixels: 400 * 225, // L1: resolução interna (píxeis quadrados)
+  snap: 0.5, // L1: fração da resolução interna para o salto de vértices (0.5 = grelha de 2 px)
+  // L3: à resolução do ecrã, DPR até prMax; no telemóvel a escala adapta-se ao tempo de fotograma entre escalas
+  // (no computador fica em 1). Antialiasing: 'smaa', 'fxaa' ou 'nenhum' (?aa=).
+  prMax: 2, escala: 1, escalas: [0.75, 0.875, 1], aa: 'smaa',
   // L3: nevoeiro de altura, brilho molhado, luz ambiente e luar mais fortes e nevoeiro verde-água iluminado
   // (os mesmos valores da cena de teste: o âmbar fica só perto do candeeiro e o resto lê-se em verde-água)
   l3: { fogHK: [0.7, 0.45], wet: 1, ambientK: 2.0, moonK: 2.4, fog: [0.2, 0.27, 0.26] },

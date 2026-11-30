@@ -211,6 +211,41 @@ for o in roots: o.location += off
 bpy.context.view_layer.update()
 aplicar(location=True)
 
+# 3a) objetos gerados: --cortar-acima M corta a malha num plano horizontal a M metros (ex.: o telhadinho da janela) e
+# tapa o corte; --normais vira para fora as faces viradas para dentro e conta as bordas abertas (buracos na malha)
+if 'cortar-acima' in opt or 'tirar-saliencias' in opt or '--normais' in argv:
+    import bmesh
+    for o in meshes:
+        bm = bmesh.new(); bm.from_mesh(o.data)
+        if 'cortar-acima' in opt:
+            inv = o.matrix_world.inverted()
+            zc = float(opt['cortar-acima'])
+            res = bmesh.ops.bisect_plane(bm, geom=bm.verts[:] + bm.edges[:] + bm.faces[:], plane_co=inv @ Vector((0, 0, zc)),
+                                         plane_no=(inv.to_3x3().transposed() @ Vector((0, 0, 1))).normalized(), clear_outer=True)
+            corte = [e for e in res['geom_cut'] if isinstance(e, bmesh.types.BMEdge)]
+            tampa = bmesh.ops.holes_fill(bm, edges=corte, sides=0)
+            print(f'CORTE acima de {zc} m em {o.name}: {len(corte)} arestas cortadas, {len(tampa["faces"])} faces de tampa')
+        if 'tirar-saliencias' in opt:
+            # --tirar-saliencias H,D: apaga o que sai mais de D metros para a frente (+Z do glTF = -Y do Blender)
+            # acima de H metros (ex.: os suportes do telhadinho da janela) e tapa as bordas que ficarem abertas
+            h, d = (float(v) for v in opt['tirar-saliencias'].split(','))
+            mw = o.matrix_world
+            fora = [v for v in bm.verts if (mw @ v.co).z > h and -(mw @ v.co).y > d]
+            bmesh.ops.delete(bm, geom=fora, context='VERTS')
+            abertas = [e for e in bm.edges if e.is_boundary]
+            tampa = bmesh.ops.holes_fill(bm, edges=abertas, sides=0)
+            print(f'CORTE saliências acima de {h} m e {d} m à frente em {o.name}: {len(fora)} vértices apagados, {len(tampa["faces"])} faces de tampa')
+        if '--normais' in argv:
+            bm.normal_update()
+            antes = {f.index: f.normal.copy() for f in bm.faces}
+            bmesh.ops.recalc_face_normals(bm, faces=bm.faces[:])
+            bm.normal_update()
+            vir = sum(1 for f in bm.faces if f.index in antes and f.normal.dot(antes[f.index]) < 0)
+            bordas = sum(1 for e in bm.edges if e.is_boundary)
+            print(f'NORMAIS {o.name}: {vir} de {len(bm.faces)} faces viradas para dentro (corrigidas); {bordas} arestas de borda aberta')
+        bm.to_mesh(o.data); bm.free()
+        o.data.update()
+
 # 3b) animações da Universal Animation Library (retarget em blender_animar.py), se pedidas
 animado = 0
 if 'animar' in opt:
