@@ -111,6 +111,192 @@ if '--quaternius' in argv:
     bpy.ops.object.mode_set(mode='OBJECT')
     print('QUATERNIUS ossos renomeados, pés presos às pernas, dedos criados')
 
+# --alinhar-malha: rigs gerados em que a malha ficou rodada (a 90°) em relação ao esqueleto (a Inês): o lado
+# esquerdo–direito da malha mede-se pelos pesos (centro dos vértices dos ossos Left* menos o dos Right*) e o do
+# esqueleto pelas ancas; os vértices rodam à volta da vertical da anca até os dois coincidirem. Antes do --religar,
+# que mede a distância dos vértices aos ossos do braço.
+import math as _m
+from mathutils import Matrix as _Mx
+_arm = next((o for o in objs if o.type == 'ARMATURE'), None)
+if _arm and '--alinhar-malha' in argv:
+    _bs = _arm.data.bones
+    _W = lambda n: _arm.matrix_world @ _bs[n].head_local
+    Ls = _W('LeftUpLeg') - _W('RightUpLeg'); Ls.z = 0
+    for o in [m for m in objs if m.type == 'MESH' and any(md.type == 'ARMATURE' for md in m.modifiers)]:
+        nomes = {g.index: g.name for g in o.vertex_groups}
+        cl, cr, nl, nr = Vector(), Vector(), 0, 0
+        for v in o.data.vertices:
+            if not v.groups: continue
+            d = nomes.get(max(v.groups, key=lambda x: x.weight).group) or ''
+            q = o.matrix_world @ v.co
+            if d.startswith('Left'): cl += q; nl += 1
+            elif d.startswith('Right'): cr += q; nr += 1
+        if not nl or not nr: continue
+        Lm = cl / nl - cr / nr; Lm.z = 0
+        ang = _m.atan2(Ls.y, Ls.x) - _m.atan2(Lm.y, Lm.x)
+        ang = round(ang / (_m.pi / 2)) * (_m.pi / 2)
+        # pelos pesos nem sempre se vê (os pesos do braço destes rigs estão trocados): --rodar-malha G dá o ângulo
+        if '--rodar-malha' in argv: ang = _m.radians(float(argv[argv.index('--rodar-malha') + 1]))
+        print(f'ALINHAR esqueleto {_m.degrees(_m.atan2(Ls.y, Ls.x)):.0f}°, malha pelos pesos {_m.degrees(_m.atan2(Lm.y, Lm.x)):.0f}° → rodar {_m.degrees(ang):.0f}°')
+        if abs(ang) > 1e-3:
+            c = _W('Hips')
+            Rm = _Mx.Translation(c) @ _Mx.Rotation(ang, 4, 'Z') @ _Mx.Translation(-c)
+            o.data.transform(o.matrix_world.inverted() @ Rm @ o.matrix_world); o.data.update()
+
+# --bracos-malha: rigs gerados com os pesos dos braços no sítio errado (a Inês: os ossos das mãos apanhavam o peito do
+# casaco). Os braços da malha (pose A) medem-se na própria malha: os vértices fora do tronco, entre a anca e o ombro, e
+# a reta que melhor passa por eles (componente principal). Os ossos braço–antebraço–mão passam para dentro dessa reta
+# (ombro à altura do osso do braço, cotovelo a 44%, pulso a 82%, ponta nos dedos) e os pesos dos vértices do braço
+# refazem-se ao longo dela, misturados com os de antes junto ao ombro. Depois o --religar limpa o que ficou longe.
+if _arm and '--bracos-malha' in argv:
+    import bmesh as _bm
+    from mathutils import Matrix as _M3
+    X0 = float(opt.get('bracos-x', 0.24))
+    malhas = [m for m in objs if m.type == 'MESH' and any(md.type == 'ARMATURE' for md in m.modifiers)]
+    Wb = lambda n: _arm.matrix_world @ _arm.data.bones[n].head_local
+    novos = {}
+    for lado, sg in (('Left', 1), ('Right', -1)):
+        zA = Wb(lado + 'Arm').z
+        pts = [o.matrix_world @ v.co for o in malhas for v in o.data.vertices]
+        braco = [q for q in pts if q.x * sg > X0 and 0.6 < q.z < zA + 0.05 and abs(q.y) < 0.16]
+        if len(braco) < 30: print('BRACOS poucos vértices', lado, len(braco)); continue
+        c = sum(braco, Vector()) / len(braco)
+        C = _M3(((0, 0, 0), (0, 0, 0), (0, 0, 0)))
+        for q in braco:
+            d = q - c
+            for i in range(3):
+                for j in range(3): C[i][j] += d[i] * d[j]
+        # direção principal por iteração de potência
+        dv = Vector((0, 0, -1))
+        for _ in range(50): dv = (C @ dv).normalized()
+        if dv.z > 0: dv = -dv
+        ts = [(q - c).dot(dv) for q in braco]
+        S = c + dv * ((zA - c.z) / dv.z)  # ombro: à altura do osso do braço
+        E = c + dv * max(ts)              # ponta dos dedos
+        Lb = (E - S).length
+        cot, pul = S + (E - S) * 0.44, S + (E - S) * 0.82
+        novos[lado] = (S, cot, pul, E)
+        print(f'BRACOS {lado}: ombro ({S.x:.2f}, {S.y:.2f}, {S.z:.2f}), mão ({E.x:.2f}, {E.y:.2f}, {E.z:.2f}), {Lb:.2f} m, {len(braco)} vértices')
+    if novos:
+        bpy.context.view_layer.objects.active = _arm
+        bpy.ops.object.mode_set(mode='EDIT')
+        eb = _arm.data.edit_bones
+        inv = _arm.matrix_world.inverted()
+        zs = {b.name: b.z_axis.copy() for b in eb}  # a torção de cada osso (o cotovelo dobra para a frente, não para fora)
+        for lado, (S, cot, pul, E) in novos.items():
+            for n in ('Arm', 'ForeArm', 'Hand'): eb[lado + n].use_connect = False
+            eb[lado + 'Arm'].head = inv @ S; eb[lado + 'Arm'].tail = inv @ cot
+            eb[lado + 'ForeArm'].head = inv @ cot; eb[lado + 'ForeArm'].tail = inv @ pul
+            eb[lado + 'Hand'].head = inv @ pul; eb[lado + 'Hand'].tail = inv @ E
+            eb[lado + 'Shoulder'].tail = inv @ S
+            for n in ('Shoulder', 'Arm', 'ForeArm', 'Hand'): eb[lado + n].align_roll(zs[lado + n])
+        bpy.ops.object.mode_set(mode='OBJECT')
+        def suave(a, b, x):
+            t = max(0.0, min(1.0, (x - a) / (b - a))); return t * t * (3 - 2 * t)
+        for o in malhas:
+            vg = {g.name: g for g in o.vertex_groups}
+            nomes = {g.index: g.name for g in o.vertex_groups}
+            n = 0
+            for lado, (S, cot, pul, E) in novos.items():
+                sg = 1 if lado == 'Left' else -1
+                ax = E - S; L2 = ax.length_squared
+                for v in o.data.vertices:
+                    q = o.matrix_world @ v.co
+                    if q.x * sg < X0 - 0.07 or q.z > S.z + 0.12 or q.z < E.z - 0.05: continue
+                    t = (q - S).dot(ax) / L2
+                    if t < -0.15 or t > 1.05 or (q - (S + ax * max(0.0, t))).length > 0.13: continue
+                    # partes do braço ao longo da reta, com transições de 6% nas articulações
+                    w = {}
+                    a1 = suave(0.38, 0.50, t); a2 = suave(0.76, 0.88, t)
+                    w[lado + 'Arm'] = 1 - a1
+                    w[lado + 'ForeArm'] = a1 * (1 - a2)
+                    w[lado + 'Hand'] = a2
+                    k = suave(X0 - 0.07, X0 + 0.02, q.x * sg) * suave(-0.15, 0.0, t)  # junto ao ombro mistura com os pesos antigos
+                    antigos = {nomes[g.group]: g.weight for g in v.groups}
+                    for g in list(v.groups): o.vertex_groups[nomes[g.group]].remove([v.index])
+                    tot = {}
+                    for nm, x in antigos.items(): tot[nm] = tot.get(nm, 0) + x * (1 - k)
+                    for nm, x in w.items(): tot[nm] = tot.get(nm, 0) + x * k
+                    for nm, x in tot.items():
+                        if x > 0.01 and nm in vg: vg[nm].add([v.index], x, 'REPLACE')
+                    n += 1
+            print(f'BRACOS pesos refeitos em {n} vértices de {o.name}')
+
+# --pernas-malha: as ancas destes rigs estão quase no mesmo ponto (na Inês, uma a 3 cm do meio e a outra a 9 cm) e o pé
+# roda pela biqueira. Cada perna da malha (vértices abaixo do gancho, de cada lado) dá uma reta; anca, joelho e tornozelo
+# passam para dentro dela (anca à altura do osso, joelho a meio, tornozelo à altura do osso do pé) e os dedos para a
+# ponta do sapato. Os pesos ficam (as pernas já estavam do lado certo): só os pivôs mudam.
+if _arm and '--pernas-malha' in argv:
+    from mathutils import Matrix as _M4
+    malhas = [m for m in objs if m.type == 'MESH' and any(md.type == 'ARMATURE' for md in m.modifiers)]
+    Wb = lambda n: _arm.matrix_world @ _arm.data.bones[n].head_local
+    pts = [o.matrix_world @ v.co for o in malhas for v in o.data.vertices]
+    novas = {}
+    for lado, sg in (('Left', 1), ('Right', -1)):
+        zH, zP = Wb(lado + 'UpLeg').z, Wb(lado + 'Foot').z
+        perna = [q for q in pts if q.x * sg > 0.015 and 0.2 < q.z < zH - 0.1 and abs(q.y) < 0.16]
+        if len(perna) < 30: print('PERNAS poucos vértices', lado); continue
+        c = sum(perna, Vector()) / len(perna)
+        C = _M4(((0, 0, 0), (0, 0, 0), (0, 0, 0)))
+        for q in perna:
+            d = q - c
+            for i in range(3):
+                for j in range(3): C[i][j] += d[i] * d[j]
+        dv = Vector((0, 0, -1))
+        for _ in range(50): dv = (C @ dv).normalized()
+        if dv.z > 0: dv = -dv
+        H = c + dv * ((zH - c.z) / dv.z); A = c + dv * ((zP - c.z) / dv.z); K = H + (A - H) * 0.51
+        sapato = [q for q in pts if q.x * sg > 0.0 and q.z < 0.08 and abs(q.x - A.x) < 0.09]
+        T = min(sapato, key=lambda q: q.y) if sapato else A + Vector((0, -0.12, -0.1))  # ponta do sapato (frente = −Y)
+        T = Vector((A.x, T.y + 0.03, 0.03))
+        novas[lado] = (H, K, A, T)
+        print(f'PERNAS {lado}: anca ({H.x:.2f}, {H.y:.2f}, {H.z:.2f}), joelho ({K.x:.2f}, {K.y:.2f}, {K.z:.2f}), tornozelo ({A.x:.2f}, {A.y:.2f}, {A.z:.2f}), dedos ({T.x:.2f}, {T.y:.2f})')
+    if novas:
+        bpy.context.view_layer.objects.active = _arm
+        bpy.ops.object.mode_set(mode='EDIT')
+        eb = _arm.data.edit_bones
+        inv = _arm.matrix_world.inverted()
+        zs = {b.name: b.z_axis.copy() for b in eb}
+        for lado, (H, K, A, T) in novas.items():
+            for n in ('UpLeg', 'Leg', 'Foot', 'ToeBase'): eb[lado + n].use_connect = False
+            eb[lado + 'UpLeg'].head = inv @ H; eb[lado + 'UpLeg'].tail = inv @ K
+            eb[lado + 'Leg'].head = inv @ K; eb[lado + 'Leg'].tail = inv @ A
+            eb[lado + 'Foot'].head = inv @ A; eb[lado + 'Foot'].tail = inv @ T
+            eb[lado + 'ToeBase'].head = inv @ T; eb[lado + 'ToeBase'].tail = inv @ (T + Vector((0, -0.05, 0)))
+            for n in ('UpLeg', 'Leg', 'Foot', 'ToeBase'): eb[lado + n].align_roll(zs[lado + n])
+        bpy.ops.object.mode_set(mode='OBJECT')
+        # a bainha das calças (acima do tornozelo) segue a canela, não o pé: senão vira barbatana quando o pé roda
+        n = 0
+        for o in malhas:
+            vg = {g.name: g for g in o.vertex_groups}; nomes = {g.index: g.name for g in o.vertex_groups}
+            for lado, (H, K, A, T) in novas.items():
+                for v in o.data.vertices:
+                    if not v.groups or (o.matrix_world @ v.co).z < A.z + 0.02: continue
+                    pe = sum(g.weight for g in v.groups if nomes[g.group] in (lado + 'Foot', lado + 'ToeBase'))
+                    if pe < 0.01: continue
+                    for nm in (lado + 'Foot', lado + 'ToeBase'):
+                        if nm in vg: vg[nm].remove([v.index])
+                    vg[lado + 'Leg'].add([v.index], pe, 'ADD'); n += 1
+        print(f'PERNAS {n} vértices da bainha passam do pé para a canela')
+        # cada perna só segue os ossos do seu lado (abaixo do gancho): as calças largas tinham a bainha de uma perna
+        # presa ao pé da outra, e na passada abria uma folha entre as pernas
+        PERNA = ('UpLeg', 'Leg', 'Foot', 'ToeBase')
+        m = 0
+        for o in malhas:
+            vg = {g.name: g for g in o.vertex_groups}; nomes = {g.index: g.name for g in o.vertex_groups}
+            for v in o.data.vertices:
+                q = o.matrix_world @ v.co
+                lados = [l for l, (H, K, A, T) in novas.items() if (q.x - H.x) * (1 if l == 'Left' else -1) > -0.06]
+                if q.z > min(H.z for H, _, _, _ in novas.values()) - 0.1 or abs(q.x) < 0.02 or len(lados) != 1: continue
+                lado = lados[0]; outro = 'Right' if lado == 'Left' else 'Left'
+                tirar = [g for g in v.groups if any(nomes[g.group] == outro + n for n in PERNA)]
+                if not tirar: continue
+                w = sum(g.weight for g in tirar)
+                for g in tirar: o.vertex_groups[nomes[g.group]].remove([v.index])
+                H, K, A, T = novas[lado]
+                vg[lado + ('UpLeg' if q.z > K.z else 'Leg')].add([v.index], w, 'ADD'); m += 1
+        print(f'PERNAS {m} vértices deixam de seguir a perna do outro lado')
+
 # Reparar os pesos de rigs gerados (ex.: Tripo): a malha funde as mãos ao casaco e às coxas, e os ossos do braço
 # ficam com vértices longe do braço (no Nuno, o osso RightHand apanhava vértices à altura do joelho). Mantêm-se os
 # pesos originais (certos nas pernas, tronco e cabeça); os vértices dominados por um osso do braço mas a mais de
@@ -132,13 +318,14 @@ if arm0 and '--religar' in argv:
             best = min(best, (a + ab * t - p).length)
         return best
     BRACO = {lado + n: lado for lado in ('Left', 'Right') for n in ('Arm', 'ForeArm', 'Hand')}
+    LIM = float(opt.get('religar-dist', 0.12))  # a Inês (pose A, braços longe dos ossos): 0,22
     for o in [m for m in objs if m.type == 'MESH' and any(md.type == 'ARMATURE' for md in m.modifiers)]:
         nomes = {g.index: g.name for g in o.vertex_groups}
         cad = {lado: cadeia(lado) for lado in ('Left', 'Right')}
         dom = [nomes.get(max(v.groups, key=lambda x: x.weight).group) if v.groups else None for v in o.data.vertices]
         maus, bons = [], []
         for v, d in zip(o.data.vertices, dom):
-            if d in BRACO and dist_cadeia(o.matrix_world @ v.co, cad[BRACO[d]]) > 0.12: maus.append(v)
+            if d in BRACO and dist_cadeia(o.matrix_world @ v.co, cad[BRACO[d]]) > LIM: maus.append(v)
             elif d not in BRACO and v.groups: bons.append(v)
         kd = kdtree.KDTree(len(bons))
         for i, v in enumerate(bons): kd.insert(v.co, i)
@@ -159,6 +346,40 @@ if arm0 and '--religar' in argv:
         bmesh.ops.delete(bm, geom=fora, context='FACES')
         bm.to_mesh(o.data); bm.free(); o.data.update()
         print(f'RELIGAR pesos do braço reparados em {len(maus)} vértices; pontes cortadas: {len(fora)} faces')
+
+# --mochila: a mochila (atrás das costas) segue só o tronco. Os vértices atrás das costas (mais de 8 cm atrás do eixo
+# anca–pescoço, a menos de 16 cm dele para os lados, entre a cintura e o pescoço) que um osso do ombro ou do braço
+# domina copiam os pesos do vizinho mais próximo dominado pelo tronco. A frente mede-se pelos pés (pé → dedos).
+if arm0 and '--mochila' in argv:
+    bs = arm0.data.bones
+    W = lambda n: arm0.matrix_world @ bs[n].head_local
+    fwd = (W('LeftToeBase') - W('LeftFoot')) + (W('RightToeBase') - W('RightFoot')); fwd.z = 0; fwd.normalize()
+    lat = fwd.cross(Vector((0, 0, 1))).normalized()
+    a0, a1 = W('Hips'), W('neck')
+    def eixo(z):
+        t = max(0.0, min(1.0, (z - a0.z) / max(a1.z - a0.z, 1e-6)))
+        return a0 + (a1 - a0) * t
+    TRONCO = {'Hips', 'Spine', 'Spine01', 'Spine02', 'neck'}
+    for o in [m for m in objs if m.type == 'MESH' and any(md.type == 'ARMATURE' for md in m.modifiers)]:
+        nomes = {g.index: g.name for g in o.vertex_groups}
+        dom = [nomes.get(max(v.groups, key=lambda x: x.weight).group) if v.groups else None for v in o.data.vertices]
+        maus, bons = [], []
+        for v, d in zip(o.data.vertices, dom):
+            if d in TRONCO: bons.append(v); continue
+            if not d or not any(k in d for k in ('Shoulder', 'Arm', 'Hand')): continue
+            p = o.matrix_world @ v.co
+            if not (W('Spine').z - 0.05 < p.z < a1.z + 0.03): continue
+            r = p - eixo(p.z)
+            if r.dot(fwd) < -0.08 and abs(r.dot(lat)) < 0.16: maus.append(v)
+        if not bons: continue
+        kd = kdtree.KDTree(len(bons))
+        for i, v in enumerate(bons): kd.insert(v.co, i)
+        kd.balance()
+        for v in maus:
+            _, i, _ = kd.find(v.co)
+            for g in list(v.groups): o.vertex_groups[nomes[g.group]].remove([v.index])
+            for g in bons[i].groups: o.vertex_groups[nomes[g.group]].add([v.index], g.weight, 'REPLACE')
+        print(f'MOCHILA {len(maus)} vértices das costas passam a seguir o tronco')
 
 t0 = tris()
 roots = [o for o in objs if o.parent is None]

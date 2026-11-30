@@ -200,9 +200,11 @@ export function standPose(a, headDrop = 0, clip = 'Balancar') {
   a.touch();
 }
 
-// Inês (provisória, até chegar o modelo dela): o corpo CC0 da Quaternius com as animações da UAL
+// Inês: o modelo dela (gerado no Higgsfield, ines_rig.glb), que carrega depois do título; até lá (nunca visível antes
+// da V3) o corpo CC0 da Quaternius. Parada fica com medo (braços cruzados, ombros encolhidos).
 export function makeInes(lib, M) {
-  const a = new Actor(lib, 'almaM', PALETTES.ines, 1.64);
+  const a = new Actor(lib, lib.protos.ines ? 'ines' : 'almaM', PALETTES.ines, 1.65);
+  a.parado = 'Medo';
   return a;
 }
 

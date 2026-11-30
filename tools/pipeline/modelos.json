@@ -417,5 +417,522 @@
   "soCor": true,
   "maxtex": 512,
   "fonte": "kit próprio (blender_kit.py)"
+ },
+ "tv": {
+  "blender": [
+   "--altura",
+   "0.42",
+   "--triangulos",
+   "1500"
+  ],
+  "soCor": true,
+  "maxtex": 512,
+  "pasta": "estacao",
+  "fonte": "Poly Haven (CC0): https://polyhaven.com/a/television_02"
+ },
+ "secretaria": {
+  "blender": [
+   "--eixo-x",
+   "--altura",
+   "0.76",
+   "--triangulos",
+   "2500"
+  ],
+  "soCor": true,
+  "maxtex": 512,
+  "pasta": "estacao",
+  "fonte": "Poly Haven (CC0): https://polyhaven.com/a/metal_office_desk"
+ },
+ "cadeira": {
+  "blender": [
+   "--altura",
+   "0.9",
+   "--triangulos",
+   "700"
+  ],
+  "soCor": true,
+  "maxtex": 256,
+  "pasta": "estacao",
+  "fonte": "Poly Haven (CC0): https://polyhaven.com/a/painted_wooden_chair_01"
+ },
+ "cofre": {
+  "blender": [
+   "--altura",
+   "0.95",
+   "--triangulos",
+   "2500"
+  ],
+  "soCor": true,
+  "maxtex": 512,
+  "pasta": "estacao",
+  "fonte": "Sketchfab (ver fontes/sketchfab/creditos.json)"
+ },
+ "telefone": {
+  "blender": [
+   "--eixo-x",
+   "--comprimento",
+   "0.24",
+   "--triangulos",
+   "2500"
+  ],
+  "soCor": true,
+  "maxtex": 256,
+  "pasta": "estacao",
+  "fonte": "Sketchfab (ver fontes/sketchfab/creditos.json)"
+ },
+ "arquivo": {
+  "blender": [
+   "--altura",
+   "1.3",
+   "--triangulos",
+   "1200"
+  ],
+  "soCor": true,
+  "maxtex": 512,
+  "pasta": "estacao",
+  "fonte": "Sketchfab (ver fontes/sketchfab/creditos.json)"
+ },
+ "armario_sinalizacao": {
+  "blender": [
+   "--altura",
+   "1.25",
+   "--triangulos",
+   "600"
+  ],
+  "soCor": true,
+  "maxtex": 512,
+  "pasta": "estacao",
+  "fonte": "Sketchfab (ver fontes/sketchfab/creditos.json)"
+ },
+ "sinais_luminosos": {
+  "blender": [
+   "--altura",
+   "4.2",
+   "--triangulos",
+   "3000"
+  ],
+  "soCor": true,
+  "maxtex": 512,
+  "pasta": "estacao",
+  "fonte": "Sketchfab (ver fontes/sketchfab/creditos.json)"
+ },
+ "arvore_seca": {
+  "blender": [
+   "--altura",
+   "5.5",
+   "--triangulos",
+   "3000"
+  ],
+  "soCor": true,
+  "maxtex": 512,
+  "pasta": "estacao",
+  "fonte": "Sketchfab (ver fontes/sketchfab/creditos.json)"
+ },
+ "arvore_velha": {
+  "blender": [
+   "--altura",
+   "6.5",
+   "--triangulos",
+   "4000"
+  ],
+  "soCor": true,
+  "maxtex": 512,
+  "pasta": "estacao",
+  "fonte": "Sketchfab (ver fontes/sketchfab/creditos.json)"
+ },
+ "vedacao_arame": {
+  "blender": [
+   "--eixo-x",
+   "--altura",
+   "1.2",
+   "--triangulos",
+   "600"
+  ],
+  "soCor": true,
+  "maxtex": 512,
+  "pasta": "estacao",
+  "fonte": "Sketchfab (ver fontes/sketchfab/creditos.json)"
+ },
+ "beatas": {
+  "blender": [
+   "--eixo-x",
+   "--comprimento",
+   "0.14",
+   "--triangulos",
+   "1200"
+  ],
+  "soCor": true,
+  "maxtex": 256,
+  "pasta": "estacao",
+  "fonte": "Sketchfab (ver fontes/sketchfab/creditos.json)"
+ },
+ "luz_teto": {
+  "blender": [
+   "--altura",
+   "0.22",
+   "--triangulos",
+   "600"
+  ],
+  "soCor": true,
+  "maxtex": 256,
+  "pasta": "estacao",
+  "fonte": "Sketchfab (ver fontes/sketchfab/creditos.json)"
+ },
+ "ines_rig": {
+  "blender": [
+   "--sem-animacoes",
+   "--alinhar-malha",
+   "--rodar-malha",
+   "-90",
+   "--bracos-malha",
+   "--pernas-malha",
+   "--religar",
+   "--mochila",
+   "--frente",
+   "--altura",
+   "1.65",
+   "--triangulos",
+   "8000"
+  ],
+  "soCor": true,
+  "animar": true,
+  "uastc": true,
+  "maxtex": 1024,
+  "fonte": "gerado no Higgsfield (Tripo H3.1 + rigging) por Giuseppe Teles Lombardo",
+  "clips": [
+   "Parado",
+   "Andar",
+   "Correr",
+   "Sentado",
+   "Medo",
+   "Encolhida",
+   "Levada",
+   "Lanterna",
+   "Susto",
+   "Interagir"
+  ],
+  "clipsProprios": {
+   "Parado": [
+    "ual1",
+    "Idle_Loop",
+    "chao",
+    {
+     "ajustes": {
+      "LeftArm": [
+       0,
+       -6,
+       0
+      ],
+      "RightArm": [
+       0,
+       6,
+       0
+      ]
+     }
+    }
+   ],
+   "Andar": [
+    "ual1",
+    "Walk_Loop",
+    "chao",
+    {
+     "ajustes": {
+      "LeftArm": [
+       0,
+       -8,
+       0
+      ],
+      "RightArm": [
+       0,
+       8,
+       0
+      ]
+     }
+    }
+   ],
+   "Correr": [
+    "ual1",
+    "Jog_Fwd_Loop",
+    "chao",
+    {
+     "ajustes": {
+      "Hips": [
+       -8,
+       0,
+       0
+      ],
+      "Spine02": [
+       -12,
+       0,
+       0
+      ],
+      "LeftArm": [
+       0,
+       5,
+       0
+      ],
+      "RightArm": [
+       0,
+       -5,
+       0
+      ]
+     },
+     "amplitude": {
+      "LeftUpLeg": 0.5,
+      "RightUpLeg": 0.5,
+      "LeftLeg": 0.5,
+      "RightLeg": 0.5,
+      "LeftFoot": 0.5,
+      "RightFoot": 0.5,
+      "LeftArm": 0.45,
+      "RightArm": 0.45,
+      "LeftForeArm": 0.6,
+      "RightForeArm": 0.6,
+      "LeftShoulder": 0.5,
+      "RightShoulder": 0.5
+     }
+    }
+   ],
+   "Medo": [
+    "ual2",
+    "Idle_FoldArms_Loop",
+    "chao",
+    {
+     "ajustes": {
+      "Spine02": [
+       6,
+       0,
+       0
+      ],
+      "Spine01": [
+       6,
+       0,
+       0
+      ],
+      "neck": [
+       10,
+       0,
+       0
+      ],
+      "Head": [
+       8,
+       0,
+       0
+      ],
+      "LeftUpLeg": [
+       -8,
+       0,
+       0
+      ],
+      "RightUpLeg": [
+       -8,
+       0,
+       0
+      ],
+      "LeftLeg": [
+       16,
+       0,
+       0
+      ],
+      "RightLeg": [
+       16,
+       0,
+       0
+      ],
+      "LeftFoot": [
+       -8,
+       0,
+       0
+      ],
+      "RightFoot": [
+       -8,
+       0,
+       0
+      ]
+     }
+    }
+   ],
+   "Encolhida": [
+    "ual1",
+    "Sitting_Idle_Loop",
+    "chao",
+    {
+     "ajustes": {
+      "Spine02": [
+       18,
+       0,
+       0
+      ],
+      "Spine01": [
+       12,
+       0,
+       0
+      ],
+      "neck": [
+       12,
+       0,
+       0
+      ],
+      "Head": [
+       12,
+       0,
+       0
+      ],
+      "LeftUpLeg": [
+       -45,
+       0,
+       0
+      ],
+      "RightUpLeg": [
+       -45,
+       0,
+       0
+      ],
+      "LeftLeg": [
+       60,
+       0,
+       0
+      ],
+      "RightLeg": [
+       60,
+       0,
+       0
+      ],
+      "LeftFoot": [
+       -15,
+       0,
+       0
+      ],
+      "RightFoot": [
+       -15,
+       0,
+       0
+      ],
+      "LeftArm": [
+       -30,
+       0,
+       0
+      ],
+      "RightArm": [
+       -30,
+       0,
+       0
+      ],
+      "LeftForeArm": [
+       0,
+       0,
+       -50
+      ],
+      "RightForeArm": [
+       0,
+       0,
+       50
+      ]
+     }
+    }
+   ],
+   "Levada": [
+    "ual2",
+    "Idle_No_Loop",
+    "chao",
+    {
+     "ajustes": {
+      "Spine02": [
+       -14,
+       0,
+       0
+      ],
+      "Spine01": [
+       -6,
+       0,
+       0
+      ],
+      "LeftArm": [
+       -70,
+       -10,
+       0
+      ],
+      "RightArm": [
+       -70,
+       10,
+       0
+      ],
+      "LeftUpLeg": [
+       -12,
+       0,
+       0
+      ],
+      "RightUpLeg": [
+       -12,
+       0,
+       0
+      ],
+      "LeftLeg": [
+       14,
+       0,
+       0
+      ],
+      "RightLeg": [
+       14,
+       0,
+       0
+      ],
+      "LeftFoot": [
+       -2,
+       0,
+       0
+      ],
+      "RightFoot": [
+       -2,
+       0,
+       0
+      ]
+     }
+    }
+   ],
+   "Sentado": [
+    "ual1",
+    "Sitting_Idle_Loop",
+    "chao",
+    {
+     "ajustes": {
+      "LeftUpLeg": [
+       12,
+       0,
+       0
+      ],
+      "RightUpLeg": [
+       12,
+       0,
+       0
+      ],
+      "LeftLeg": [
+       -12,
+       0,
+       0
+      ],
+      "RightLeg": [
+       -12,
+       0,
+       0
+      ],
+      "LeftFoot": [
+       0,
+       0,
+       0
+      ],
+      "RightFoot": [
+       0,
+       0,
+       0
+      ]
+     }
+    }
+   ]
+  },
+  "pasta": "comboio",
+  "animarOpcoes": {
+   "direcoes": "filhos"
+  }
  }
 }

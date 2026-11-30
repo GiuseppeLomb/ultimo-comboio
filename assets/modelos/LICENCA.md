@@ -18,6 +18,7 @@ Gerados por Giuseppe Teles Lombardo no **Higgsfield** (Tripo H3.1 + rigging), a 
 
 - nuno_rig.glb (Nuno) — gerado no Higgsfield: https://d8j0ntlcm91z4.cloudfront.net/user_3FepwBz9rNTYb5pSxSUT3pLdzGc/hf_20261129_153420_96cecf9a-551c-45ad-b323-28eef1ffb370.glb (imagem de origem: nuno_corpo.png)
 - custodio_rig.glb (Custódio) — gerado no Higgsfield: https://d8j0ntlcm91z4.cloudfront.net/user_3FepwBz9rNTYb5pSxSUT3pLdzGc/hf_20261129_153421_ffe36d9d-52ea-471d-a3a7-4f3ce7730119.glb (imagem de origem: custodio_corpo.png)
+- comboio/ines_rig.glb (Inês) — gerado no Higgsfield: https://d8j0ntlcm91z4.cloudfront.net/user_3FepwBz9rNTYb5pSxSUT3pLdzGc/hf_20261130_090020_0004bc8d-9f36-4001-b4a6-ca58ec2aef80.glb (imagem de origem: ines_corpo.png). Carrega depois do título (só entra na V3). Correções no Blender: malha rodada −90° para o esqueleto, ossos dos braços e das pernas postos dentro da malha, pesos dos braços refeitos, cada perna só com os ossos do seu lado, bainhas na canela, mochila presa ao tronco.
 - banco_custodio.glb (banco do Custódio) — gerado no Higgsfield: https://d8j0ntlcm91z4.cloudfront.net/user_3FepwBz9rNTYb5pSxSUT3pLdzGc/hf_20261129_153232_f70cbef1-8a86-4422-ba5a-de10ead052c9.glb (imagem de origem: banco.png)
 - candeeiro.glb (candeeiro de sódio) — gerado no Higgsfield: https://d8j0ntlcm91z4.cloudfront.net/user_3FepwBz9rNTYb5pSxSUT3pLdzGc/hf_20261129_235609_bcbb4d12-6eae-4596-b652-3ac8e214e26e.glb (imagem de origem: candeeiro.png)
 - caixote_rede.glb (caixote de rede ferrugento) — gerado no Higgsfield: https://d8j0ntlcm91z4.cloudfront.net/user_3FepwBz9rNTYb5pSxSUT3pLdzGc/hf_20261129_235615_e2d48dda-a462-42f7-a570-3f1663c83407.glb (imagem de origem: caixote_rede.png)
@@ -43,7 +44,7 @@ Modelos de https://polyhaven.com, licença **CC0 1.0 (domínio público)**, desc
 - nettle_plant.glb — "Nettle Plant": https://polyhaven.com/a/nettle_plant (1 800)
 - fern_02.glb — "Fern 02": https://polyhaven.com/a/fern_02 (1 200)
 
-## P3: almas, Inês provisória e isqueiro
+## P3: almas e isqueiro (a Inês provisória foi trocada pelo modelo dela, acima)
 
 - alma_h.glb, alma_v.glb, alma_m.glb: as personagens CC0 da Quaternius acima (business, adventurer, woman), com os ossos renomeados, os pés presos às pernas e as animações da Universal Animation Library 1 e 2 (Quaternius, CC0) convertidas para o esqueleto delas (`tools/pipeline/blender_limpar.py --quaternius`, `blender_animar.py`).
 - isqueiro.glb — "Vintage Lighter": https://polyhaven.com/a/vintage_lighter (Poly Haven, CC0), 600 triângulos.

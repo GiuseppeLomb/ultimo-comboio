@@ -9,7 +9,7 @@ import { ps1Mat } from './ps1.js';
 // tools/pipeline/blender_animar.py). Nuno e Custódio trazem a textura de cor (KTX2); as almas (personagens CC0 da
 // Quaternius) levam a roupa de 1983 por paleta, com UV em caixa. Fontes em assets/modelos/fontes/.
 const FILES = { nuno: 'nuno_rig.glb', custodio: 'custodio_rig.glb', almaH: 'alma_h.glb', almaV: 'alma_v.glb', almaM: 'alma_m.glb' };
-const TEXTURADOS = new Set(['nuno', 'custodio']);
+const TEXTURADOS = new Set(['nuno', 'custodio', 'ines']);
 // nomes antigos (o resto do jogo) → animações novas
 const ALIAS = { Idle: 'Parado', Walk: 'Andar', Run: 'Correr', Death: 'Morte', HitRecieve: 'Susto', Interact: 'Interagir' };
 // ossos antigos → ossos novos
@@ -27,7 +27,16 @@ export async function loadActorLib(T, base = 'assets/modelos/', renderer = null)
   const loader = gltfLoader(renderer);
   const entries = await Promise.all(Object.entries(FILES).map(async ([k, f]) => [k, await loader.loadAsync(base + f)]));
   const lib = { T, protos: {}, clipsOf: {}, mats: new Map() };
-  for (const [k, g] of entries) {
+  for (const [k, g] of entries) registar(lib, k, g);
+  return lib;
+}
+// Personagens que só entram mais tarde (a Inês, da V3 em diante): carregam depois do título, fora do arranque.
+export async function carregarActor(lib, kind, url, renderer = null) {
+  registar(lib, kind, await gltfLoader(renderer).loadAsync(url));
+  return lib;
+}
+function registar(lib, k, g) {
+  {
     if (!TEXTURADOS.has(k)) prepare(g.scene);
     else g.scene.traverse((o) => { if (o.isSkinnedMesh) o.frustumCulled = false; });
     lib.protos[k] = g.scene;
@@ -41,7 +50,6 @@ export async function loadActorLib(T, base = 'assets/modelos/', renderer = null)
     }
     lib.clipsOf[k] = clips;
   }
-  return lib;
 }
 function ladoDoBraco(scene, base, braco) {
   const mx = new THREE.AnimationMixer(scene), alt = {};
@@ -202,7 +210,7 @@ export class Actor {
   locomote(speed, run) {
     if (this.cur === 'HitRecieve' && this.actions.HitRecieve.isRunning()) return;
     const b = this.braco && this.actions['Parado' + this.braco] ? this.braco : '';
-    if (speed < 0.15) this.play(b ? 'Parado' + b : 'Idle', 0.3);
+    if (speed < 0.15) this.play(b ? 'Parado' + b : this.parado && this.actions[this.parado] ? this.parado : 'Idle', 0.3);
     else if (run || speed > 2.8) this.play(b && this.actions['Correr' + b] ? 'Correr' + b : 'Run', 0.25, { speed: speed / 3.6 });
     else this.play(b ? 'Andar' + b : 'Walk', 0.25, { speed: speed / 1.9 });
   }
@@ -265,7 +273,7 @@ export const PALETTES = {
   },
   // Inês, 20 anos, 1998: casaco de ganga, camisola cor de vinho
   ines: {
-    _id: 'ines', _rim: [0.16, 0.2, 0.21],
+    _id: 'ines', _rim: [0.16, 0.24, 0.24], _claro: 1.2, _wrap: 0.5,
     White: [0.42, 0.14, 0.18], Grey: [0.24, 0.3, 0.42], Brown: [0.2, 0.15, 0.12], Orange: [0.3, 0.36, 0.48],
     Skin: [0.95, 0.78, 0.68], Hair_Blond: [0.16, 0.1, 0.07], Hair_Brown: [0.16, 0.1, 0.07],
   },

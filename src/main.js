@@ -7,7 +7,7 @@ import { createRenderer, U, MAXL, cloneMat, ps1Mat, anisotropia } from './render
 import { makeTextures } from './render/textures.js';
 import { makeMaterials } from './render/materials.js';
 import { buildStation, quadMesh } from './render/station.js';
-import { loadActorLib } from './render/actors.js';
+import { loadActorLib, carregarActor } from './render/actors.js';
 import { gltfLoader } from './render/loaders.js';
 import { decorarComboio, trocarLanterna, bancosDaVolta } from './render/comboio_modelos.js';
 import { makeNuno, makeSoul, makeHomeless, makeShadow } from './render/characters.js';
@@ -285,6 +285,8 @@ async function boot() {
     return feito;
   });
   window.__comboioPronto = comboioPronto;
+  // a Inês (gerada no Higgsfield) só entra na V3: carrega depois do título, fora do arranque
+  window.__inesPronta = carregarActor(lib, 'ines', 'assets/modelos/comboio/ines_rig.glb', R.renderer).then(() => { story.trocarInes(); return true; }).catch(() => false);
   if (DEBUG) {
     const { createDebug } = await import('./ui/debug.js');
     dbg = createDebug(game);

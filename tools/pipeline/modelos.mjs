@@ -33,7 +33,7 @@ export function findKtx() {
 
 // Universal Animation Library (CC0, gratuita): em cache em tools/pipeline/_cache/ (fora do git); descarrega e extrai
 // do zip do OpenGameArt se faltar. Devolve o caminho de uma configuração para blender_animar.py.
-async function animConfig(lista) {
+async function animConfig(lista, proprios = {}, opcoes = {}) {
   const A = JSON.parse(readFileSync(join(R, 'tools', 'pipeline', 'animacoes.json'), 'utf8'));
   const cache = join(R, 'tools', 'pipeline', '_cache');
   mkdirSync(cache, { recursive: true });
@@ -52,8 +52,10 @@ async function animConfig(lista) {
   }
   const p = join(tmpdir(), 'uc-animacoes.json');
   // só as animações que a personagem usa ("clips" em modelos.json), para não pesar
-  const clips = lista ? Object.fromEntries(Object.entries(A.clips).filter(([k]) => lista.includes(k))) : A.clips;
-  writeFileSync(p, JSON.stringify({ fontes, clips }));
+  // clipsProprios (modelos.json): versões só desta personagem (ex.: a Inês corre direita, com os braços fora da mochila)
+  const todos = { ...A.clips, ...proprios };
+  const clips = lista ? Object.fromEntries(Object.entries(todos).filter(([k]) => lista.includes(k))) : todos;
+  writeFileSync(p, JSON.stringify({ fontes, clips, opcoes }));
   return p;
 }
 
@@ -122,9 +124,9 @@ async function main() {
       const blender = findBlender();
       if (!blender) throw new Error('Blender não encontrado (PATH ou C:/Program Files/Blender Foundation)');
       const tmp = join(tmpdir(), `uc-${nome}-limpo.glb`);
-      const extra = cfg.animar ? ['--animar', await animConfig(cfg.clips)] : [];
+      const extra = cfg.animar ? ['--animar', await animConfig(cfg.clips, cfg.clipsProprios, cfg.animarOpcoes)] : [];
       const out = execFileSync(blender, ['-b', '--factory-startup', '-P', join(R, 'tools', 'pipeline', 'blender_limpar.py'), '--', src, tmp, ...cfg.blender, ...extra], { encoding: 'utf8', maxBuffer: 64 << 20 });
-      for (const l of out.split('\n')) if (/^(RESUMO|FRENTE|BANCO|ALTURA|RELIGAR|FORA|ANIMAR|EIXO|RODAR|CORTE|NORMAIS|QUATERNIUS)/.test(l)) console.log('  ' + l.replace(/ \S+ -> \S+:/, ':'));
+      for (const l of out.split('\n')) if (/^(RESUMO|FRENTE|BANCO|ALTURA|RELIGAR|ALINHAR|MOCHILA|BRACOS|PERNAS|FORA|ANIMAR|EIXO|RODAR|CORTE|NORMAIS|QUATERNIUS)/.test(l)) console.log('  ' + l.replace(/ \S+ -> \S+:/, ':'));
       src = tmp;
       // jornais em tecido sobre a personagem deitada (blender_jornais.py), gravados como fonte de outro modelo
       if (cfg.jornais) {

@@ -14,7 +14,7 @@ export const TXT = {
   creditsAudio: 'Som e música',
   creditsSections: [
     ['Código e bibliotecas', ['three.js r187 — MIT (motor 3D, com GLTFLoader, SkeletonUtils, BufferGeometryUtils e o descodificador meshopt).', 'Shader PS1, nevoeiro, som, lógica do jogo e texturas: feitos para este jogo.']],
-    ['Personagens', ['Quaternius — Ultimate Animated Characters, domínio público (CC0), via Poly Pizza.', 'Reduzidos e comprimidos com glTF-Transform e meshoptimizer (MIT).', 'Nuno, Custódio, o banco do Custódio, o candeeiro, o caixote, a placa do apeadeiro, a porta e a janela: gerados no Higgsfield (Tripo H3.1 + rigging) por Giuseppe Teles Lombardo; pesos reparados no Blender e animações da Universal Animation Library (Quaternius, CC0).']],
+    ['Personagens', ['Quaternius — Ultimate Animated Characters, domínio público (CC0), via Poly Pizza.', 'Reduzidos e comprimidos com glTF-Transform e meshoptimizer (MIT).', 'Nuno, Custódio, Inês, o banco do Custódio, o candeeiro, o caixote, a placa do apeadeiro, a porta e a janela: gerados no Higgsfield (Tripo H3.1 + rigging) por Giuseppe Teles Lombardo; pesos reparados no Blender e animações da Universal Animation Library (Quaternius, CC0).']],
     ['Modelos 3D do comboio', [
       'Old Train Seats — octane2, CC BY 4.0: https://sketchfab.com/3d-models/5c06813c8bdc40bb8e4f257ed92ad6fa',
       'Filthy Prison Toilet — Mark Peters, CC BY 4.0: https://sketchfab.com/3d-models/b8bdb85f59a44a8ea4b0783c8d22f373',

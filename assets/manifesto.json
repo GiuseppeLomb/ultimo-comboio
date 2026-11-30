@@ -4,11 +4,11 @@
   "total": 60000000
  },
  "resumo": {
-  "arranque": 14537549,
-  "comboio": 1839404,
+  "arranque": 14541047,
+  "comboio": 2951128,
   "imagens": 6217682,
   "som": 7734836,
-  "total": 30329471
+  "total": 31444693
  },
  "ficheiros": [
   {
@@ -109,7 +109,7 @@
   {
    "f": "src/data/texts.js",
    "grupo": "arranque",
-   "bytes": 10736
+   "bytes": 10743
   },
   {
    "f": "src/data/train_objects.js",
@@ -129,7 +129,7 @@
   {
    "f": "src/game/story.js",
    "grupo": "arranque",
-   "bytes": 26065
+   "bytes": 28692
   },
   {
    "f": "src/logic/interact.js",
@@ -194,12 +194,12 @@
   {
    "f": "src/main.js",
    "grupo": "arranque",
-   "bytes": 68125
+   "bytes": 68408
   },
   {
    "f": "src/render/actors.js",
    "grupo": "arranque",
-   "bytes": 13801
+   "bytes": 14216
   },
   {
    "f": "src/render/builder.js",
@@ -209,7 +209,7 @@
   {
    "f": "src/render/characters.js",
    "grupo": "arranque",
-   "bytes": 11532
+   "bytes": 11698
   },
   {
    "f": "src/render/comboio_modelos.js",
@@ -450,6 +450,11 @@
    "f": "assets/modelos/comboio/gancho.glb",
    "grupo": "comboio",
    "bytes": 22360
+  },
+  {
+   "f": "assets/modelos/comboio/ines_rig.glb",
+   "grupo": "comboio",
+   "bytes": 1111724
   },
   {
    "f": "assets/modelos/comboio/intercomunicador.glb",

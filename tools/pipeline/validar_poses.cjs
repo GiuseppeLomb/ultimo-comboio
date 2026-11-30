@@ -28,8 +28,8 @@ function sentarJogo(o) {
   o.position.y = Math.max(0, M.seatY - low); // pés no chão, como no jogo (sitAt com chao = 0)
 }
 const CASACO = new Set(['custodio_rig']);
-for (const nome of ['nuno_rig', 'custodio_rig', 'alma_h', 'alma_v', 'alma_m']) {
-  const g = await L.loadAsync('assets/modelos/' + nome + '.glb');
+for (const nome of ['nuno_rig', 'custodio_rig', 'ines_rig', 'alma_h', 'alma_v', 'alma_m']) {
+  const g = await L.loadAsync('assets/modelos/' + (nome === 'ines_rig' ? 'comboio/' : '') + nome + '.glb');
   const mx = new THREE.AnimationMixer(g.scene);
   for (const clip of g.animations) {
     mx.stopAllAction(); const a = mx.clipAction(clip); a.play();
@@ -52,6 +52,8 @@ for (const nome of ['nuno_rig', 'custodio_rig', 'alma_h', 'alma_v', 'alma_m']) {
         const r = clip.name === 'Morte' ? { chao: false, maos: false }
           : /^(Sentar|Levantar)$/.test(clip.name) ? { chao: true, peMax: 0.1, maosMin: -0.35 }
           : clip.name === 'Agarrar' ? { chao: true, maosMin: -0.5 } // o golpe de zombie leva os braços atrás antes de agarrar
+          : clip.name === 'Encolhida' ? { chao: true, peMax: 0.1, maosMin: -0.2 } // sentada no chão, abraçada aos joelhos
+          : nome === 'ines_rig' ? { chao: true, maosMin: clip.name === 'Correr' ? -0.35 : -0.25 } // a mochila (acima da anca): os braços não vão mais para trás
           : { chao: true, maosMin: /^(Correr|ZumbiAndar)$/.test(clip.name) ? -0.35 : -0.3 };
         res.push(validar(g.scene, r));
       }

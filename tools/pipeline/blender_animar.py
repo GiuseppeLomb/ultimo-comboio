@@ -6,7 +6,7 @@
 # depois de alinhar as direções de repouso (pose T da biblioteca contra pose A da personagem). A anca leva também a
 # translação, escalada pela altura da anca. Cada animação fica numa faixa NLA com o nome em português.
 import bpy, math
-from mathutils import Matrix, Vector
+from mathutils import Matrix, Vector, Euler, Quaternion
 
 LADOS = [('Left', 'L', 'l'), ('Right', 'R', 'r')]
 def _mapa(ual):
@@ -114,12 +114,33 @@ def animar(tgt, cfg):
         rest_t = {t: _rot(Tw @ tb[t].matrix_local) for t, _ in pares}
         rest_s = {s: G @ _rot(Sw @ sb[s].matrix_local) for _, s in pares}
         Q = {}
+        # 'filhos' (opcoes.direcoes): nos membros, a direção de cada osso é a da articulação seguinte (ombro → cotovelo →
+        # pulso; anca → joelho → tornozelo), na fonte e no alvo, em vez da ponta que o importador inventa
+        filhos = cfg.get('opcoes', {}).get('direcoes') == 'filhos'
+        SEG = {l + a: l + b for l in ('Left', 'Right') for a, b in (('Arm', 'ForeArm'), ('ForeArm', 'Hand'), ('UpLeg', 'Leg'), ('Leg', 'Foot'))}
         for t, s in pares:
-            ds = G @ ((Sw @ sb[s].tail_local) - (Sw @ sb[s].head_local)).normalized()
-            dt = ((Tw @ tb[t].tail_local) - (Tw @ tb[t].head_local)).normalized()
+            c = SEG.get(t) if filhos else None
+            if c and c in mapa and mapa[c] in sb:
+                ds = G @ ((Sw @ sb[mapa[c]].head_local) - (Sw @ sb[s].head_local)).normalized()
+                dt = ((Tw @ tb[c].head_local) - (Tw @ tb[t].head_local)).normalized()
+            else:
+                ds = G @ ((Sw @ sb[s].tail_local) - (Sw @ sb[s].head_local)).normalized()
+                dt = ((Tw @ tb[t].tail_local) - (Tw @ tb[t].head_local)).normalized()
             Q[t] = ds.rotation_difference(dt)
         hips_t0 = Tw @ tb['Hips'].head_local
         hips_s0 = Sw @ sb[mapa['Hips']].head_local
+        # ajustes: rotações extra no mundo (graus, à volta de X = direita→esquerda da personagem, Y = trás, Z = cima),
+        # acumuladas de pai para filho (dobrar Spine01 dobra o tronco todo, com a cabeça e os braços)
+        aj = next((m['ajustes'] for m in modo if isinstance(m, dict) and 'ajustes' in m), {})
+        acum = {}
+        for t, _ in pares:
+            b = tb[t]
+            base = acum.get(b.parent.name) if b.parent else None
+            e = aj.get(t)
+            q = Euler([math.radians(v) for v in e], 'XYZ').to_quaternion() if e else None
+            acum[t] = (q @ base if base else q) if q else base
+        # amplitude: fração do movimento de cada osso em relação ao repouso (0,6 = passada mais curta)
+        amp = next((m['amplitude'] for m in modo if isinstance(m, dict) and 'amplitude' in m), {})
         _usar(src, act_s)
         f0, f1 = (int(round(v)) for v in act_s.frame_range)
         frames = [f0] if 'primeiro' in modo else list(range(f0, f1 + 1))
@@ -131,6 +152,7 @@ def animar(tgt, cfg):
                 pbs = src.pose.bones[s]
                 Rs = G @ _rot(Sw @ pbs.matrix)
                 Rw = Rs @ rest_s[s].inverted() @ Q[t].inverted() @ rest_t[t]
+                if acum.get(t): Rw = acum[t] @ Rw
                 Ra = t_rot.inverted() @ Rw
                 b = tb[t]
                 filho = b.parent and b.parent.name in Mp
@@ -142,7 +164,9 @@ def animar(tgt, cfg):
                 Mb = Matrix.Translation(pos) @ Ra.to_matrix().to_4x4()
                 basis = ((b.parent.matrix_local.inverted() @ b.matrix_local).inverted() @ Mp[b.parent.name].inverted() @ Mb) if filho else (b.matrix_local.inverted() @ Mb)
                 Mp[t] = Mb
-                out[t] = (basis.to_quaternion(), None if filho else basis.translation)
+                qb = basis.to_quaternion()
+                if t in amp: qb = Quaternion().slerp(qb, amp[t])
+                out[t] = (qb, None if filho else basis.translation)
             # pé mais baixo: tornozelo ou biqueira (os dedos seguem o pé)
             pe = min(min((Tw @ Mp[x].translation).z, (Tw @ (Mp[x] @ (tb[x].matrix_local.inverted() @ tb[x.replace('Foot', 'ToeBase')].matrix_local)).translation).z) for x in ('LeftFoot', 'RightFoot') if x in Mp)
             return out, pe

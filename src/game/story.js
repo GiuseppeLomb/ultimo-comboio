@@ -108,9 +108,21 @@ export function createStory(K) {
   }
 
   // ---------- Inês ----------
-  const inesA = makeInes(lib, M);
+  let inesA = makeInes(lib, M);
   inesA.root.visible = false;
   scene.add(inesA.root);
+  // o modelo definitivo chega depois do título (main.js): troca o provisório sem mexer no estado dela
+  function trocarInes() {
+    if (!lib.protos.ines || inesA.kind === 'ines') return;
+    const velho = inesA;
+    inesA = makeInes(lib, M);
+    inesA.root.visible = velho.root.visible;
+    inesA.root.position.copy(velho.root.position); inesA.root.rotation.copy(velho.root.rotation);
+    scene.remove(velho.root); scene.add(inesA.root);
+    if (ines.seated) inesSit();
+  }
+  // V5: duas almas que a levam (aparecem só nesse momento)
+  const levadores = ['business', 'woman'].map((k) => { const a = makeSoul(lib, M, k); a.root.visible = false; a.frozen = false; scene.add(a.root); return a; });
   const inesSh = makeShadow(M, 0.6);
   inesSh.visible = false;
   scene.add(inesSh);
@@ -118,7 +130,12 @@ export function createStory(K) {
   const ines = { st: 'off', p: createPlayer(0, 0), repath: 0, dark: 0, talked: 0, seated: false, cueGone: false };
   // sentada encolhida, de cabeça baixa (com medo)
   function inesSit() { ines.sp = sitPose(inesA, 0.35); ines.seated = true; inesA.frozen = true; ines.p.x = inesSeat.x; ines.p.z = inesSeat.z; setPath(ines.p, null); }
-  function inesStand() { if (ines.seated) { ines.seated = false; inesA.pose('Idle', 0); inesA.frozen = false; inesA.play('Idle', 0); } }
+  function inesStand() {
+    if (ines.seated) { ines.seated = false; inesA.pose('Idle', 0); inesA.frozen = false; inesA.play('Idle', 0); }
+    if (ines.encolhida) { ines.encolhida = false; inesA.play('Idle', 0.4); }
+  }
+  // V5: encolhida no chão, abraçada aos joelhos, no corredor junto ao lugar dela
+  function inesEncolher() { ines.encolhida = true; setPath(ines.p, null); inesA.frozen = false; inesA.play('Encolhida', 0.5); }
 
   // ---------- lanterna ----------
   const lantern = makeLantern(M);
@@ -183,6 +200,9 @@ export function createStory(K) {
     if (tr.aoMudarVolta) tr.aoMudarVolta(l); // bancos de napa mais gastos na V4+ (comboio_modelos.js)
     lantern.visible = l >= 2;
     soulsForLoop(l);
+    for (const a of levadores) a.root.visible = false;
+    ines.encolhida = false;
+    if (l >= 5 && ines.st === 'aboard') { inesStand(); ines.p.x = inesSeat.x; ines.p.z = inesSeat.z > 0 ? 0.3 : -0.3; } // V5: não volta a sentar-se; encolhe-se no chão, no corredor
     if (l < 3 || f.ines_morta) { ines.st = f.ines_morta ? 'gone' : 'off'; inesA.root.visible = inesSh.visible = false; }
   }
 
@@ -357,6 +377,7 @@ export function createStory(K) {
     const r = run(), f = r.flags;
     if (ines.st === 'off' || ines.st === 'gone') return;
     const G = gx();
+    if (ines.st === 'levada') { levar(dt, G); return; }
     if (ines.st === 'run') {
       updatePlayer(ines.p, { x: 0, z: 0, run: true }, K.grids.station, { ...CONFIG.player, speed: 3.2, run: 3.4 }, dt);
       inesA.root.position.set(ines.p.x, 0, ines.p.z);
@@ -379,10 +400,11 @@ export function createStory(K) {
     } else if (!follow && !ines.seated && !ines.p.path && ines.repath <= 0) {
       ines.repath = 1;
       const tz = inesSeat.z > 0 ? 0.3 : -0.3;
-      if (Math.hypot(ines.p.x - inesSeat.x, ines.p.z - tz) < 0.3) inesSit();
+      if (Math.hypot(ines.p.x - inesSeat.x, ines.p.z - tz) < 0.3) { if (r.loop >= 5) { if (!ines.encolhida) inesEncolher(); } else inesSit(); }
       else setPath(ines.p, findPath(K.trainGrid(), ines.p.x, ines.p.z, inesSeat.x, tz));
     }
-    if (!ines.seated) {
+    if (ines.encolhida) inesA.update(dt);
+    else if (!ines.seated) {
       updatePlayer(ines.p, { x: 0, z: 0 }, K.trainGrid(), CONFIG.player, dt);
       inesA.braco = r.lantern && r.lantern.by === 'ines' ? 'Lanterna' : null;
       inesA.locomote(ines.p.speed, false);
@@ -400,16 +422,37 @@ export function createStory(K) {
       if (ines.dark >= STORY.inesDark) takeInes();
     }
   }
-  async function takeInes() {
+  // V5: as almas levam-na. Duas almas surgem atrás dela, agarram-na e puxam-na de costas para o escuro do fundo da
+  // carruagem (2,6 s); ela estende os braços para o Nuno e abana a cabeça. Depois some e vem a imagem.
+  function takeInes() {
     const r = run();
     r.flags.ines_morta = true;
+    if (r.lantern && r.lantern.by === 'ines') dropLantern(r);
+    inesStand();
+    ines.st = 'levada'; ines.levT = 0; ines.lev0 = { x: ines.p.x, z: ines.p.z };
+    setPath(ines.p, null);
+    inesA.frozen = false; inesA.braco = null; inesA.play('Levada', 0.2);
+    for (const a of levadores) { a.root.visible = true; a.play('Agarrar', 0); }
+    A.play('sobrenatural/alma_aproxima', { vol: 1 });
+  }
+  function levar(dt, G) {
+    const DUR = 2.6, t = (ines.levT += dt), k = Math.min(1, t / DUR), e = k * k * (3 - 2 * k);
+    const x = ines.lev0.x - 2.2 * e, z = ines.lev0.z, y = TRAIN.floor;
+    inesA.root.position.set(G + x, y, TZ + z); inesA.root.rotation.y = Math.PI / 2; // de frente para o Nuno, puxada para trás
+    inesA.update(dt);
+    levadores.forEach((a, i) => {
+      a.root.position.set(G + x - 0.45, y, TZ + z + (i ? 0.32 : -0.32)); a.root.rotation.y = Math.PI / 2;
+      a.update(dt);
+    });
+    inesSh.position.set(G + x, y + 0.012, TZ + z);
+    if (k < 1) return;
     ines.st = 'gone';
     inesA.root.visible = inesSh.visible = false;
-    if (r.lantern && r.lantern.by === 'ines') dropLantern(r);
+    for (const a of levadores) a.root.visible = false;
     if (game.aboard) {
       A.play('sobrenatural/impacto_imagem_choque', { vary: false });
       music.shock();
-      await K.overlay.show({ img: 'img_ines_levada', text: TXT.inesTaken, shock: true, minTime: 2 });
+      K.overlay.show({ img: 'img_ines_levada', text: TXT.inesTaken, shock: true, minTime: 2 });
     }
   }
 
@@ -485,7 +528,7 @@ export function createStory(K) {
   }
 
   return {
-    ready, souls, ines, lantern, lanternLight, dyn,
+    ready, souls, ines, lantern, lanternLight, dyn, trocarInes,
     setLoop, reset, onLoopEvent, update, trainLight, effect, dynActive, dynSync, dynObject, personalLight,
     cond: (c) => (c === 'tunelParado' ? run().loop === 3 && K.tsNow().stopped && K.tsNow().inTunnel : c === 'apagao' ? inOutage(run()) : false),
   };
