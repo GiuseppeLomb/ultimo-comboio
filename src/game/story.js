@@ -17,6 +17,10 @@ import { ps1Mat } from '../render/ps1.js';
 
 export function createStory(K) {
   const { scene, lib, M, Tex, tr, STATION, TRAIN, TZ, game, player, pLocal, A, music, hud, TXT, CONFIG, rnd } = K;
+  const gore = K.gore;
+  const noComboio = gore ? gore.anexo(tr.group) : null; // sangue que anda com o comboio (V5, Inês)
+  const noTunel = gore && K.trv ? gore.anexo(K.trv.tunnel) : null;
+  const ferroMat = M.metalDark;
   const W2 = TRAIN.width / 2;
   const NX = tr.length;
   const run = () => game.run;
@@ -208,8 +212,41 @@ export function createStory(K) {
     soulsForLoop(l);
     for (const a of levadores) a.root.visible = false;
     ines.encolhida = false;
+    goreDaVolta(l);
     if (l >= 5 && ines.st === 'aboard') { inesStand(); ines.p.x = inesSeat.x; ines.p.z = inesSeat.z > 0 ? 0.3 : -0.3; } // V5: não volta a sentar-se; encolhe-se no chão, no corredor
     if (l < 3 || f.ines_morta) { ines.st = f.ines_morta ? 'gone' : 'off'; inesA.root.visible = inesSh.visible = false; }
+  }
+
+  // P7: o gore de cada volta (sai tudo na mudança de volta)
+  function goreDaVolta(l) {
+    if (!gore) return;
+    gore.limpar();
+    K.HL.semRosto = false;
+    const red = K.settings && K.settings.goreReduced, BD = STATION.building;
+    M.puddle.uniforms.uColor.value.setRGB(...(l >= 4 ? [0.72, 0.34, 0.32] : [1, 1, 1])); // V4: água negra-avermelhada
+    if (l >= 4) { // a estação a apodrecer: sangue a escorrer da fachada e do muro, mãos no banco, poça a crescer
+      gore.parede('parede', 6.05, 0.55, BD.z1 + 0.036, 1.1, 1.3);
+      if (!red) {
+        gore.parede('parede', 4.25, 0.9, BD.z1 + 0.036, 0.8, 1.0);
+        gore.parede('parede', -1.6, 0.45, -3.99, 1.0, 1.1);
+        gore.chao('maos', -1.5, 0.466, -3.62, 0.8, 0.4, 0.1);
+        gore.parede('maos', -2.3, 0.62, -3.88, 0.7, 0.35);
+      }
+      gore.poca(-1.1, 0, -2.95, 0.75, 25);
+    }
+    if (l === 3 && noTunel) { // túnel: mãos ensanguentadas nas paredes
+      for (let i = 0; i < (red ? 2 : 7); i++) gore.parede('maos', -48 + i * 14 + (i % 2) * 3, STATION.track.bed + 0.9 + (i % 3) * 0.35, STATION.track.z - 3.3 + 0.04, 0.7, 0.35, 0, noTunel);
+    }
+    if (l >= 5 && noComboio) { // o acidente: sangue nos bancos e no chão, ferros dobrados a atravessar os bancos
+      for (const [x, z, r] of [[5.2, -0.3, 0.45], [9.6, 0.25, 0.3], [24.5, -0.2, 0.5], [41.0, 0.3, 0.35]]) gore.poca(x, TRAIN.floor, z, red ? r * 0.5 : r, 0.1, noComboio);
+      if (!red) for (const [x, z] of [[4.8, -0.9], [10.1, 0.9], [23.9, -0.95]]) gore.chao('parede', x, 0.56, z, 0.45, 0.45, x, noComboio);
+      gore.ferros(noComboio, ferroMat, [
+        [[6.4, 2.1, -1.35], [6.8, 1.3, -0.95], [7.4, 0.62, -0.7]],
+        [[12.2, 2.3, 1.35], [12.0, 1.4, 0.9], [11.5, 0.6, 0.65]],
+        [[25.6, 2.2, -1.35], [25.2, 1.1, -0.8], [25.9, 0.55, -0.5]],
+      ]);
+      if (!red) for (const so of souls) gore.ferida(so.a);
+    }
   }
 
   function reset() {
@@ -435,7 +472,7 @@ export function createStory(K) {
     r.flags.ines_morta = true;
     if (r.lantern && r.lantern.by === 'ines') dropLantern(r);
     inesStand();
-    ines.st = 'levada'; ines.levT = 0; ines.lev0 = { x: ines.p.x, z: ines.p.z };
+    ines.st = 'levada'; ines.levT = 0; ines.lev0 = { x: ines.p.x, z: ines.p.z }; ines.levP = undefined;
     setPath(ines.p, null);
     inesA.frozen = false; inesA.braco = null; inesA.play('Levada', 0.2);
     for (const a of levadores) { a.root.visible = true; a.play('Agarrar', 0); }
@@ -444,6 +481,12 @@ export function createStory(K) {
   function levar(dt, G) {
     const DUR = 2.6, t = (ines.levT += dt), k = Math.min(1, t / DUR), e = k * k * (3 - 2 * k);
     const x = ines.lev0.x - 2.2 * e, z = ines.lev0.z, y = TRAIN.floor;
+    // P7: o rasto de quem é puxado, com as unhas a riscar o chão no início, e a poça onde some
+    if (gore) {
+      const px = ines.levP ?? ines.lev0.x;
+      if (Math.abs(px - x) > 0.2) { gore.rasto(px, z, x, z, y, ines.levP === undefined, noComboio); ines.levP = x; }
+      if (k >= 1) { gore.poca(x - 0.3, y, z, 0.55, 3, noComboio); gore.poca(x - 0.2, y, z + 0.5, 0.25, 2, noComboio); }
+    }
     inesA.root.position.set(G + x, y, TZ + z); inesA.root.rotation.y = Math.PI / 2; // de frente para o Nuno, puxada para trás
     inesA.update(dt);
     levadores.forEach((a, i) => {
@@ -528,6 +571,7 @@ export function createStory(K) {
         if (!f.viu_rosto) { A.play('sobrenatural/susto_rosto_custodio', { vary: false }); music.shock(); }
         f.viu_rosto = true;
         K.HL.a.root.rotation.y = Math.PI;
+        if (gore && !K.HL.semRosto) { K.HL.semRosto = true; gore.semRosto(K.HL.a); } // P7: pele sem rosto a rasgar, sangue pela farda
         return null;
       default: return null;
     }

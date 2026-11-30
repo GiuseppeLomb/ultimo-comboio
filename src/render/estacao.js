@@ -369,7 +369,7 @@ export function texturasEstacao(T, S) {
   T.doorPool = luzPorta();
   // tijolo do túnel: começa com a textura do muro e passa à fotografia (assets/texturas/comboio/tunelTijolo.webp);
   // fonte própria, para a fotografia não mudar também o muro
-  T.tunelTijolo = T.wallLow.clone(); T.tunelTijolo.source = new THREE.Source(T.wallLow.image);
+  T.tunelTijolo = T.wallLow.clone(); T.tunelTijolo.source = new (THREE.TextureSource || THREE.Source)(T.wallLow.image);
   return T;
 }
 

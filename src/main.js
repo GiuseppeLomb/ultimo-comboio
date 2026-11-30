@@ -11,6 +11,7 @@ import { loadActorLib, carregarActor } from './render/actors.js';
 import { gltfLoader } from './render/loaders.js';
 import { decorarComboio, trocarLanterna, bancosDaVolta } from './render/comboio_modelos.js';
 import { texturasEstacao, decorarEstacao } from './render/estacao.js';
+import { createGore } from './render/gore.js';
 import { makeNuno, makeSoul, makeHomeless, makeShadow } from './render/characters.js';
 import { makeFogLayers, updateFog } from './render/fx.js';
 import { Builder } from './render/builder.js';
@@ -30,7 +31,7 @@ import { createMusic } from './audio/music.js';
 import { createIntro } from './game/intro.js';
 import { ITEMS, COMBOS } from './data/items.js';
 import { PHRASES, ENDINGS } from './data/notebook.js';
-import { newRun, tick, watch, addMatches, addItem, combine, variantFor } from './logic/run.js';
+import { newRun, tick, watch, addMatches, addItem, combine, variantFor, LOOP } from './logic/run.js';
 import { newMeta, addClue, learn, seePhrase, addEnding, serialize, deserialize } from './logic/meta.js';
 import { viewObject, doAction, useItemOn } from './logic/interact.js';
 import { createInventory } from './ui/inventory.js';
@@ -263,8 +264,10 @@ async function boot() {
     debugFacts() { learn(meta, PHRASES.flatMap((p) => p.needs), PHRASES); for (const p of PHRASES) seePhrase(meta, p.id); learn(meta, [], PHRASES); saveMeta(); },
     debugEnding(n) { endGame(n); },
   };
+  // P7: gore no 3D (src/render/gore.js), com "Gore reduzido" lido das definições a cada momento
+  const gore = createGore(scene, settings);
   const story = createStory({
-    scene, lib, M, Tex: T, tr, st, STATION, TRAIN, TZ, game, player, pLocal, A, music, hud, TXT, CONFIG, rnd, camera,
+    scene, lib, M, Tex: T, tr, st, STATION, TRAIN, TZ, game, player, pLocal, A, music, hud, TXT, CONFIG, rnd, camera, gore, trv, settings,
     HL, nuno, lighter, lights, lampLights, meta, overlay, draw,
     grids: { station: grid }, trainGrid, tsNow: () => game.ts || trainState(game.run, TRAIN),
     record: (id, entry, facts, frases) => record(id, entry, facts, frases),
@@ -304,6 +307,7 @@ async function boot() {
     dbg = createDebug(game);
     window.__uc = { game, player, pLocal, soul, lighter, toggleLighter, intro, A, music, overlay, CONFIG, meta, inventory, notebook, menu, story, tr, HL, hud, R, camera, scene, clickables, objWorld, T, M, // só ?debug=1: ferramentas de auditoria
       openId: (id) => { const c = clickables.find((q) => q.o.id === id); return c && openObject(c.o); },
+      die: () => die(), gore, settings, trv,
       useId: (item, id) => { const c = clickables.find((q) => q.o.id === id); return c && useOn(item, c.o); },
       setUse: (id) => setUse(id),
       screenOf: (id) => { const c = clickables.find((q) => q.o.id === id); const v = c.box.getWorldPosition(new THREE.Vector3()).project(camera); const r = canvas.getBoundingClientRect(); return [r.left + (v.x + 1) / 2 * r.width, r.top + (1 - v.y) / 2 * r.height]; } };
@@ -422,7 +426,8 @@ async function boot() {
     screens.hideTitle();
     game.reset();
     startAmbience();
-    beginIntro();
+    // D01: a estação por trás do título escurece ao mesmo tempo que o título desvanece; a abertura nasce do preto
+    game.fadeIn = 0; game.fadeOutK = 0; game.afterFade = beginIntro; // (o reset põe o preto de uma vez: aqui desce devagar)
   }
   document.getElementById('stContinue').addEventListener('click', (e) => { e.currentTarget.blur(); startGame(); });
   enter.addEventListener('click', async () => {
@@ -686,7 +691,7 @@ async function boot() {
     music.setStage('menu');
     screens.showTitle(meta);
   }
-  function restartRun() { game.reset(); beginIntro(); }
+  function restartRun() { gore.limpar(); game.arrasto = null; game.reset(); beginIntro(); }
   function applySettings() {
     A.setVolume(settings.volume); A.setMuted(settings.muted);
     document.documentElement.style.setProperty('--ts', settings.textSize);
@@ -735,7 +740,7 @@ async function boot() {
     tr.group.position.x = tx;
     if (game.aboard) {
       syncAboard();
-      if (changed) { game.fadeIn = 0.9; game.camTarget.set(player.x, 0.8, player.z); } // estação ↔ viagem, fora de vista
+      if (changed) { game.fadeIn = 1; game.camTarget.set(player.x, 0.8, player.z); } // estação ↔ viagem: já está a preto (fade de saída, D02)
     }
     // portas (só abrem as que dão para a plataforma)
     game.doorK += ((ts.doorsOpen || game.tunnelDoors ? 1 : 0) - game.doorK) * Math.min(1, dt * 3);
@@ -793,14 +798,22 @@ async function boot() {
   // ---------- morte ----------
   async function die() {
     game.state = 'dying';
-    game.dying = 1.3;
+    game.dying = 1.6; // P7: o gore acontece primeiro (1,1 s); depois o rasgão e o corte seco para a imagem
     lighter.on = false;
     A.play('sobrenatural/toque_da_alma_morte', { vary: false });
+    // P7: jato de sangue do pescoço, salpicos na câmara, o corpo arrastado para o escuro (rasto e poça a crescer); no
+    // pico, corte seco para img_morte. Com gore reduzido: sem jato nem salpicos, pouco sangue escuro, câmara a recuar.
+    const fy = game.aboard ? (game.outside ? STATION.track.bed + 0.13 : TRAIN.floor) : 0;
+    const pesc = (nuno.bones.neck || nuno.bones.Head).getWorldPosition(new THREE.Vector3());
+    gore.jato(pesc, new THREE.Vector3(Math.sin(player.facing) * 0.4, 1, Math.cos(player.facing) * 0.4), 0.9, fy);
+    setTimeout(() => gore.salpicos(), 380);
+    nuno.play('Morte', 0.12, { once: true });
+    game.arrasto = { x: player.x, z: player.z, y: fy, t: 0, px: player.x, pz: player.z, dx: -Math.sin(player.facing), dz: -Math.cos(player.facing) };
     setTimeout(async () => {
       music.shock();
       await overlay.show({ img: 'img_morte', text: TXT.touched, shock: true, minTime: 2 });
       restartRun();
-    }, 1300);
+    }, 1600);
   }
 
   // ---------- ciclo ----------
@@ -845,7 +858,7 @@ async function boot() {
 
     let walkSpeed = 0, run = false;
     if (game.state === 'intro') {
-      const s = intro.update(dt);
+      const s = intro.update(dt, camera.aspect);
       player.x = s.x; player.z = s.z; player.facing = s.facing;
       introLight.k = 1 - s.blend;
       introLight.x = s.light[0]; introLight.y = s.light[1]; introLight.z = s.light[2]; introLight.intensity = s.light[3];
@@ -1010,7 +1023,18 @@ async function boot() {
       input.clicks.length = 0;
       input.toggleLighter = false;
     }
-    if (game.state === 'dying') game.dying -= dt;
+    if (game.state === 'dying') {
+      game.dying -= dt;
+      // arrastado de costas 1,3 m para o escuro, a deixar rasto
+      const ar = game.arrasto;
+      if (ar && !game.aboard) {
+        ar.t += dt; const k = Math.min(1, ar.t / 1.1), e = k * k;
+        player.x = ar.x + ar.dx * 1.3 * e; player.z = ar.z + ar.dz * 1.3 * e;
+        if (Math.hypot(player.x - ar.px, player.z - ar.pz) > 0.18) { gore.rasto(ar.px, ar.pz, player.x, player.z, ar.y, ar.t < 0.3); ar.px = player.x; ar.pz = player.z; }
+        if (k >= 1 && !ar.poca) { ar.poca = true; gore.poca(player.x, ar.y, player.z, 0.6, 3); }
+      } else if (ar && !ar.poca) { ar.poca = true; gore.poca(pLocal.x + tr.group.position.x, ar.y, pLocal.z + TZ, 0.5, 2.5); }
+    }
+    gore.update(dt);
     if (markT > 0) { markT -= dt; marker.visible = markT > 0 && Math.floor(markT * 10) % 2 === 0; }
 
     // ---------- desenho ----------
@@ -1022,7 +1046,7 @@ async function boot() {
     if (!paused) {
       // braço levantado: a lanterna na mão (A05) ou o isqueiro aceso
       nuno.braco = game.run && game.run.lantern && game.run.lantern.by === 'nuno' ? 'Lanterna' : lighter.on ? 'Isqueiro' : null;
-      nuno.locomote(walkSpeed, run);
+      if (game.state !== 'dying') nuno.locomote(walkSpeed, run); // a morrer: a queda (Morte) não é substituída
       nuno.update(dt);
     }
     nuno.lighter.visible = nuno.flame.visible = lighter.on;
@@ -1149,8 +1173,9 @@ async function boot() {
       if (game.aboard && game.outside) { C.uClip.value.set(-1e9, hy(0.3), -1e9, hy(0.3)); CF.uClip.value.copy(C.uClip.value); }
       else if (game.aboard) { C.uClip.value.set(-1e9, hy(1.05), TZ + W2 - 0.1, hy(0.55)); CF.uClip.value.set(1e9, 0, 1e9, 0); }
       else { C.uClip.value.set(-1e9, hy(0.95), -1e9, hy(0.95)); CF.uClip.value.copy(C.uClip.value); }
-      game.roofA = game.aboard ? 0 : 1;
-      for (const m of tr.cut.roof) m.uniforms.uAlpha.value = game.roofA;
+      // D07: o tejadilho corta-se pela mesma altura que as paredes (desce com elas), em vez de sumir num fotograma
+      game.roofA = 1;
+      for (const m of tr.cut.roof) { m.uniforms.uAlpha.value = 1; m.uniforms.uClip = C.uClip; m.uniforms.uClipX = C.uClipX; }
     }
 
     // som: ouvinte no Nuno, reverb por zona, vento mais baixo dentro
@@ -1176,9 +1201,19 @@ async function boot() {
 
     // pós
     R.post.uTime.value = t;
-    R.post.uTear.value = !settings.reduceMotion && game.state === 'dying' && game.dying > 0 ? Math.min(1, (1.3 - game.dying) * 2.5) : 0;
+    R.post.uTear.value = !settings.reduceMotion && game.state === 'dying' && game.dying > 0 ? Math.min(1, Math.max(0, 1.6 - game.dying - 1.1) * 4) : 0; // P7: só depois do gore
     if (game.fadeIn > 0) game.fadeIn = Math.max(0, game.fadeIn - dt * 0.7);
-    R.post.uFade.value = game.state === 'dying' ? Math.min(1, Math.max(0, (0.5 - game.dying) / 0.5)) : game.fadeIn;
+    // D02: a bordo, o salto entre a estação e a zona da viagem acontece depois de um fade de saída de 0,8 s (e o fade
+    // de entrada depois dele); nada corta para preto de um fotograma para o outro
+    const fr = game.run, falta = fr.stage === 'partida' ? LOOP.depart - fr.t : fr.stage === 'viagem' ? LOOP.travel - fr.t : 99;
+    const saida = game.aboard && game.state === 'play' && falta < 0.8 ? 1 - Math.max(0, falta) / 0.8 : 0;
+    if (saida > 0.97) game.fadeIn = 1; // fica a preto até ao salto (um fotograma depois de a etapa mudar) e só então aclara
+    if (game.afterFade) {
+      game.fadeOutK = Math.min(1, (game.fadeOutK || 0) + dt / 1.0);
+      if (game.fadeOutK >= 1) { const f = game.afterFade; game.afterFade = null; f(); }
+    }
+    const fora = game.afterFade ? game.fadeOutK : 0;
+    R.post.uFade.value = game.state === 'dying' ? Math.min(1, Math.max(0, (0.5 - game.dying) / 0.5)) : Math.max(game.fadeIn, saida, fora);
     hud.update(dt, { lighter, matches: game.run.matches, loop: game.run.loop, clock: watch(game.run), t });
 
     R.renderer.info.reset();
@@ -1234,6 +1269,7 @@ async function boot() {
       d += (sol.d - d) * w;
       game.aim.x += fx * sol.shift * w + (game.slide || 0) * ck; game.aim.z += fz * sol.shift * w;
     }
+    if (game.state === 'dying') d += (settings.goreReduced ? 3.5 : -2.2) * Math.min(1, (1.6 - game.dying) / 0.8); // a morrer: aproxima-se do gore; com gore reduzido afasta-se
     U.uFogNear.value = d - 1.5;
     U.uFogFar.value = d + 14 + PC.fog * pk;
     camOff.set(Math.sin(yaw) * Math.cos(pitch) * d, Math.sin(pitch) * d, Math.cos(yaw) * Math.cos(pitch) * d);

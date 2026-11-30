@@ -128,6 +128,10 @@ body.cine #topBtns > :not(#btnHelp) { opacity: 0; pointer-events: none; }
   text-shadow: 2px 2px 0 #000;
 }
 #caption.on { opacity: 1; }
+/* D05: em retrato e em ecrãs estreitos as legendas ficam acima do botão Saltar */
+@media (max-aspect-ratio: 1/1), (max-width: 900px) {
+  #caption { bottom: calc(max(14px, env(safe-area-inset-bottom)) + 62px); width: min(86vw, 760px); }
+}
 #btnSkip {
   position: fixed; z-index: 5; right: max(16px, env(safe-area-inset-right)); bottom: max(14px, env(safe-area-inset-bottom));
   min-width: 96px; min-height: 44px; font: inherit; font-size: 22px; letter-spacing: 2px; color: var(--dim);

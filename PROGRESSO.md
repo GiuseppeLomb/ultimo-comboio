@@ -24,6 +24,8 @@ Depois de pôr imagens em `assets/imagens/<id>.png`: `node tools/listar-imagens.
 | Produto P3 Personagens | **feita** (A01–A08 fechados; teste das mãos e dos pés verde) |
 | Produto P4 Comboio | **feita** (B02–B05 e C01–C03 fechados; nenhum clicável do comboio sem nada à vista) |
 | Produto P5 Estação | **feita** (B01, B06–B12 e C04 fechados; teste de vizinhos verde) |
+| Produto P6 Câmara e transições | **feita** (D01, D02, D05–D07 fechados; auditoria fotograma a fotograma sem cortes para preto nem fotogramas isolados) |
+| Produto P7 Gore 3D | **feita** (cada momento capturado com e sem Gore reduzido; sem flashes brancos) |
 
 ## Feito na fase 1b
 - **Personagens CC0 animadas** (Quaternius): Nuno (casaco cinzento, ganga), Custódio deitado no banco (pose de "Death", de costas, um braço de fora com a chave triangular, jornais por cima), alma de teste (fato, jornal amarrotado colado à cara, anda aos solavancos: a animação só avança a cada passo). Animações: Idle, Walk, Run, HitRecieve (susto), Death, Interact. Shader PS1 com skinning, normais suaves (Gouraud), texturas pintadas por código (tecido gasto com sujidade, pele com manchas, cabelo).
@@ -125,6 +127,28 @@ Depois de pôr imagens em `assets/imagens/<id>.png`: `node tools/listar-imagens.
 - **Finais** (`TXT.endingSlides`): cena em diapositivos (imagem com o filtro, texto à máquina, clique/Espaço avança) e cartão com o título do final, "Final N de 4", finais encontrados, Créditos / Voltar ao título. Final 3 com a Inês acrescenta "Saímos dois. Às 23:59 ela ainda acorda a gritar." Final 4: luz branca, almas com rosto, os seis nomes um a um, o Custódio com rosto ("Obrigado. Sai na próxima."), amanhecer em Santa Luzia com o comboio normal e o maquinista a acenar, "Às 23:59, nenhum comboio voltou a parar em Santa Luzia." Música `final_alvorada` no 4, `final_desfazer` nos outros.
 - Testado no browser (1280×720 e 390×844, consola sem erros): aviso, título com e sem progresso, confirmação, créditos até ao fim, Definições a partir do título, finais 3 (com Inês) e 4 até ao cartão e de volta ao título com o final marcado, final 2 a partir do jogo.
 - Limitação: `img_final_troca` e `img_final_alvorada_1` ainda não existem (aparecem o marcador escuro e, no 4, a luz branca).
+
+## Produto — P7: gore no 3D
+- **Módulo** `src/render/gore.js`: o sangue da cena de teste aprovada (salpicos com raios e gotículas, escorridos de largura variável com gota no fim, mãos com falhas de pressão, poça com lóbulos e regos), mais rasto de arrasto, marcas de unhas, pele sem rosto a rasgar; jatos de gotas com gravidade que deixam manchas ao cair; poças que crescem; salpicos na câmara numa camada por cima do jogo. Só vermelho escuro e preto: nunca branco.
+- **Morte por uma alma:** jato de sangue do pescoço e um primeiro esguicho no chão, a câmara aproxima-se, salpicos na câmara, o corpo cai e é arrastado 1,3 m para o escuro a deixar rasto, e a poça cresce; só então vem o rasgão e o corte seco para `img_morte` (a morte passou de 1,3 s para 1,6 s para o gore se ver primeiro).
+- **Inês levada (V5):** enquanto as almas a puxam fica o rasto, com as unhas a riscar o chão no início, e uma poça onde some; ficam até a volta mudar.
+- **Rosto do Custódio (V4):** quando se vira, a cara é pele esticada sem rosto, a rasgar ao meio, com sangue escuro pela farda abaixo.
+- **Estação a apodrecer (V4):** sangue a escorrer da fachada (junto ao azulejo e à porta) e do muro, mãos ensanguentadas no assento e no encosto do banco, uma poça a crescer junto ao banco (25 s), poças de água negra-avermelhada.
+- **Acidente (V5):** poças e manchas de sangue nos bancos e no chão das carruagens, três ferros dobrados a atravessar os bancos, as almas com feridas no peito.
+- **Túnel (V3):** mãos ensanguentadas nas paredes de tijolo.
+- **Gore reduzido:** sem jatos, sem salpicos na câmara, sem mãos nem feridas, sangue escuro (quase preto) e pouco, poças pequenas, o Custódio sem rosto mas sem rasgão; na morte a câmara afasta-se em vez de se aproximar.
+- **O sangue de cada volta** sai quando a volta muda ou quando se recomeça (como pede o plano).
+- **Teste:** capturas de cada momento com e sem Gore reduzido; auditoria fotograma a fotograma sem fotogramas isolados nem flashes.
+- **Limitações:** sem desmembramento (o plano pede peças cortadas no Blender por personagem; fica para quando houver os modelos finais das almas). Os finais continuam a ser imagens (o gore deles já está nas imagens).
+
+## Produto — P6: câmara e transições
+- **D01** (título a cortar para preto): a estação por trás do título escurece durante 1 s ao mesmo tempo que o título desvanece, e a abertura nasce do preto.
+- **D02** (corte seco ao passar da estação para a viagem e de volta, a bordo): fade de saída de 0,8 s antes do salto, preto mantido até ao salto (um fotograma depois de a etapa mudar) e fade de entrada depois.
+- **D05/D06** (abertura): os quatro planos fixos passam a uma câmara contínua em curva (Catmull-Rom por pontos de controlo em dados, `src/game/intro.js`), com uma versão própria para retrato e mistura contínua pela proporção do ecrã; o plano de frente está mais perto (o Nuno já não fica minúsculo) e a grua acaba com o Nuno inteiro no terço de baixo; em retrato o Nuno nunca sai do quadro; as legendas ficam acima do botão Saltar em retrato e em ecrãs estreitos.
+- **D07** (tejadilho a sumir num fotograma): corta-se pela mesma altura que as paredes e desce com elas.
+- **B08** (P5) também ajuda aqui: com o comboio parado a câmara só recua com o Nuno junto à borda.
+- **Nuno** (mesmo defeito de rig da Inês): malha rodada −90° para o esqueleto, ossos e pesos dos braços e das pernas refeitos pela malha, sapatos no pé; a corrida já não abre as pernas para os lados nem os braços como asas. Teste das mãos e dos pés: 56 animações, todas OK.
+- **Auditoria** (`aud_frames.cjs`, 1280×720, fotograma a fotograma): sem cortes para preto nem fotogramas isolados (ver a linha da P6 no estado); o único "corte" que fica é o de abrir uma imagem de objeto, que é intencional e não é para preto.
 
 ## Produto — P5: estação e ambiente
 - **As tuas correções:** as ervas passam a erva seca e ervas daninhas de novembro (quatro variantes desenhadas: tufo de palha partida, espigas secas, labaça castanho-avermelhada com sementes ferrugem, roseta de inverno verde-acinzentada com hastes secas), nunca a mesma duas vezes seguidas; a fachada passa à fotografia de tinta branca a cair sobre o estuque e o tijolo (PaintedPlaster016, CC0) com sujidade, salpicos de terra na base, linha de humidade com sal, escorridos do beiral e do peitoril, ferrugem dos pregos e bolor nos cantos por cima (na V4 mais humidade, bolor e uma mancha de água); o painel de azulejo é azul e branco, pintado à mão, com SANTA LUZIA, moldura e cantos com flor (na V4 caem azulejos de duas letras e há fissuras e escorridos); o rodapé alto é azulejo de padrão azul e branco.

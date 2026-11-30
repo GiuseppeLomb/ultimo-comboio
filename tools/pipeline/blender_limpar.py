@@ -234,7 +234,8 @@ if _arm and '--pernas-malha' in argv:
     novas = {}
     for lado, sg in (('Left', 1), ('Right', -1)):
         zH, zP = Wb(lado + 'UpLeg').z, Wb(lado + 'Foot').z
-        perna = [q for q in pts if q.x * sg > 0.015 and 0.2 < q.z < zH - 0.1 and abs(q.y) < 0.16]
+        zmax = float(opt.get('pernas-zmax', zH - 0.1))  # o Nuno: só abaixo do casaco comprido
+        perna = [q for q in pts if q.x * sg > 0.015 and 0.2 < q.z < zmax and abs(q.y) < 0.16]
         if len(perna) < 30: print('PERNAS poucos vértices', lado); continue
         c = sum(perna, Vector()) / len(perna)
         C = _M4(((0, 0, 0), (0, 0, 0), (0, 0, 0)))
@@ -294,8 +295,41 @@ if _arm and '--pernas-malha' in argv:
                 w = sum(g.weight for g in tirar)
                 for g in tirar: o.vertex_groups[nomes[g.group]].remove([v.index])
                 H, K, A, T = novas[lado]
-                vg[lado + ('UpLeg' if q.z > K.z else 'Leg')].add([v.index], w, 'ADD'); m += 1
+                vg[lado + ('Foot' if q.z < A.z + 0.02 else 'UpLeg' if q.z > K.z else 'Leg')].add([v.index], w, 'ADD'); m += 1  # o sapato fica no pé
         print(f'PERNAS {m} vértices deixam de seguir a perna do outro lado')
+        # --pernas-pesos (o Nuno): os pesos das pernas refazem-se ao longo da reta de cada perna (coxa → canela → pé), com
+        # mistura com os de antes junto ao gancho; o casaco que desce pelas coxas acompanha a perna do seu lado
+        if '--pernas-pesos' in argv:
+            def suave(a, b, x):
+                t = max(0.0, min(1.0, (x - a) / (b - a))); return t * t * (3 - 2 * t)
+            mx = sum(H.x for H, _, _, _ in novas.values()) / len(novas)
+            zc = min(H.z for H, _, _, _ in novas.values())
+            n2 = 0
+            for o in malhas:
+                vg = {g.name: g for g in o.vertex_groups}; nomes = {g.index: g.name for g in o.vertex_groups}
+                for v in o.data.vertices:
+                    q = o.matrix_world @ v.co
+                    if q.z > zc - 0.02: continue
+                    lado = 'Left' if q.x > mx else 'Right'
+                    if lado not in novas: continue
+                    H, K, A, T = novas[lado]
+                    ax = A - H; t = (q - H).dot(ax) / ax.length_squared
+                    if (q - (H + ax * max(0.0, min(1.0, t)))).length > 0.22: continue
+                    w = {}
+                    if q.z < A.z + 0.03:
+                        w[lado + 'Foot'] = 1.0
+                    else:
+                        a1 = suave(0.42, 0.56, t); w[lado + 'UpLeg'] = 1 - a1; w[lado + 'Leg'] = a1
+                    k = suave(zc - 0.02, zc - 0.16, q.z)  # 0 junto ao gancho (pesos de antes), 1 abaixo
+                    antigos = {nomes[g.group]: g.weight for g in v.groups}
+                    for g in list(v.groups): o.vertex_groups[nomes[g.group]].remove([v.index])
+                    tot = {}
+                    for nm, x in antigos.items(): tot[nm] = tot.get(nm, 0) + x * (1 - k)
+                    for nm, x in w.items(): tot[nm] = tot.get(nm, 0) + x * k
+                    for nm, x in tot.items():
+                        if x > 0.01 and nm in vg: vg[nm].add([v.index], x, 'REPLACE')
+                    n2 += 1
+            print(f'PERNAS pesos refeitos ao longo das pernas em {n2} vértices')
 
 # Reparar os pesos de rigs gerados (ex.: Tripo): a malha funde as mãos ao casaco e às coxas, e os ossos do braço
 # ficam com vértices longe do braço (no Nuno, o osso RightHand apanhava vértices à altura do joelho). Mantêm-se os
