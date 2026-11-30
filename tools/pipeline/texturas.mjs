@@ -14,7 +14,7 @@ const OUT = join(R, 'assets', 'texturas');
 // chave do jogo (src/render/textures.js) → material da ambientCG, tamanho e brilho
 export const TEXTURAS = {
   concrete: { id: 'Concrete036', px: 1024, k: 0.85 }, // plataforma
-  wallExt: { id: 'Plaster007', px: 1024, k: 0.7 }, // paredes exteriores, estuque a cair
+  wallExt: { id: 'PaintedPlaster016', px: 1024, k: 0.6, tom: [0.96, 0.93, 0.86] }, // fachada: tinta branca a cair sobre o estuque e o tijolo (P5; a sujidade e a humidade vão por cima, estacao.js)
   gravel: { id: 'Gravel043', px: 512, k: 0.8 }, // balastro
   wood: { id: 'Planks039', px: 512, k: 0.8 }, // banco e madeira
   roof: { ph: 'roof_09', px: 1024, k: 0.8, altura: 256 }, // telha de barro velha (fotografia da Poly Haven, 4 m por repetição)
@@ -25,6 +25,7 @@ export const TEXTURAS = {
   trainRoof: { id: 'Metal046B', px: 1024, k: 0.8, pasta: 'comboio', cache: true },
   trainFloor: { id: 'Rubber004', px: 512, k: 0.9, pasta: 'comboio' },
   trainWall: { id: 'Plastic010', px: 512, k: 1, pasta: 'comboio', tom: [0.86, 0.8, 0.66] },
+  tunelTijolo: { id: 'Bricks059', px: 512, k: 0.42, pasta: 'comboio', tom: [0.9, 0.82, 0.74] }, // túnel (B10): tijolo velho, escurecido pelo fumo
 };
 
 // pintura do regional sobre a tinta fotografada: a ferrugem (laranja e castanho) fica; o resto ganha a cor da faixa

@@ -23,6 +23,7 @@ Depois de pôr imagens em `assets/imagens/<id>.png`: `node tools/listar-imagens.
 | Produto: cena de teste | **aprovada** |
 | Produto P3 Personagens | **feita** (A01–A08 fechados; teste das mãos e dos pés verde) |
 | Produto P4 Comboio | **feita** (B02–B05 e C01–C03 fechados; nenhum clicável do comboio sem nada à vista) |
+| Produto P5 Estação | **feita** (B01, B06–B12 e C04 fechados; teste de vizinhos verde) |
 
 ## Feito na fase 1b
 - **Personagens CC0 animadas** (Quaternius): Nuno (casaco cinzento, ganga), Custódio deitado no banco (pose de "Death", de costas, um braço de fora com a chave triangular, jornais por cima), alma de teste (fato, jornal amarrotado colado à cara, anda aos solavancos: a animação só avança a cada passo). Animações: Idle, Walk, Run, HitRecieve (susto), Death, Interact. Shader PS1 com skinning, normais suaves (Gouraud), texturas pintadas por código (tecido gasto com sujidade, pele com manchas, cabelo).
@@ -124,6 +125,21 @@ Depois de pôr imagens em `assets/imagens/<id>.png`: `node tools/listar-imagens.
 - **Finais** (`TXT.endingSlides`): cena em diapositivos (imagem com o filtro, texto à máquina, clique/Espaço avança) e cartão com o título do final, "Final N de 4", finais encontrados, Créditos / Voltar ao título. Final 3 com a Inês acrescenta "Saímos dois. Às 23:59 ela ainda acorda a gritar." Final 4: luz branca, almas com rosto, os seis nomes um a um, o Custódio com rosto ("Obrigado. Sai na próxima."), amanhecer em Santa Luzia com o comboio normal e o maquinista a acenar, "Às 23:59, nenhum comboio voltou a parar em Santa Luzia." Música `final_alvorada` no 4, `final_desfazer` nos outros.
 - Testado no browser (1280×720 e 390×844, consola sem erros): aviso, título com e sem progresso, confirmação, créditos até ao fim, Definições a partir do título, finais 3 (com Inês) e 4 até ao cartão e de volta ao título com o final marcado, final 2 a partir do jogo.
 - Limitação: `img_final_troca` e `img_final_alvorada_1` ainda não existem (aparecem o marcador escuro e, no 4, a luz branca).
+
+## Produto — P5: estação e ambiente
+- **As tuas correções:** as ervas passam a erva seca e ervas daninhas de novembro (quatro variantes desenhadas: tufo de palha partida, espigas secas, labaça castanho-avermelhada com sementes ferrugem, roseta de inverno verde-acinzentada com hastes secas), nunca a mesma duas vezes seguidas; a fachada passa à fotografia de tinta branca a cair sobre o estuque e o tijolo (PaintedPlaster016, CC0) com sujidade, salpicos de terra na base, linha de humidade com sal, escorridos do beiral e do peitoril, ferrugem dos pregos e bolor nos cantos por cima (na V4 mais humidade, bolor e uma mancha de água); o painel de azulejo é azul e branco, pintado à mão, com SANTA LUZIA, moldura e cantos com flor (na V4 caem azulejos de duas letras e há fissuras e escorridos); o rodapé alto é azulejo de padrão azul e branco.
+- **B01** (pontinhos na bilheteira): corte por planos como no comboio. Dentro ou atrás do edifício, a fachada e as paredes do lado descem até 1,05 m e o telhado sai; o alpendre novo (telha, tabeira, caleira e três mãos-francesas) corta-se na linha da parede quando tapa o Nuno.
+- **B06** (objetos da bilheteira em caixas): secretária metálica com a TV de tubo (o ecrã continua a mudar nas voltas), telefone de disco, cofre de ferro, arquivo ferrugento, cadeira pintada e um cinzeiro com beatas no balcão; luz de parede sobre a porta.
+- **B07** (linha escura dentro do comboio): os postes, os fios, a vedação e as árvores do lado da câmara desaparecem com o Nuno dentro do comboio.
+- **B08** (tejadilho a ocupar meio ecrã): com o comboio parado a câmara só recua se o Nuno estiver junto à borda; na chegada e na partida, como antes.
+- **B09** (luz das portas em quadrado): a luz no chão tem a forma da porta, a abrir para fora, com bordas suaves.
+- **B10** (túnel preto e sem forma): hasteal e abóbada de tijolo fotografado (Bricks059, CC0), nichos de abrigo com luzes de serviço, cabos com suportes, caleira com água, poças e escorridos; o signo de giz brilha com um halo.
+- **B11** (tejadilho repetido): fechado na P4. **B12** (texturas repetidas): juntas a cada 2 m e uma fissura por laje com a variante escolhida pela regra dos vizinhos; cartazes, ervas e árvores com variantes.
+- **C04** (jornal de 1983 a partir da V2): o jornal fica no chão em todas as voltas.
+- **Adereços** (assets/modelos/estacao/, 1,0 MB, carregam depois do título): árvores secas das duas espécies alternadas, vedação de arame farpado, armário de sinalização ferrugento, sinais luminosos no fim poente, marco quilométrico de betão; oito cartazes dos anos 80 (baile, vende-se com tiras arrancadas, participação de falecimento da Maria do Céu Lopes, circo, aviso de proibido atravessar a via, feira do gado, vacinação, desaparecido) gastos, rasgados e agrafados.
+- **Regra dos vizinhos** (`src/logic/variacao.js`): variante pelo hash da posição; se for igual à do vizinho já escolhido, passa à seguinte. Teste `tests/variacao.test.mjs`: nenhuma laje igual às do lado, nenhuma fila com duas iguais seguidas, escolha estável.
+- **Auditoria:** `aud_hits.cjs` sem clicáveis a zero; `aud_close.cjs` sem erros (39 planos).
+- **Limitações:** a erva é desenhada em planos cruzados (leve e com variantes); vista muito de perto lê-se como recorte. Os modelos da estação carregam durante o título; numa ligação muito lenta, os primeiros segundos da abertura podem mostrar as peças antigas.
 
 ## Produto — Inês (modelo definitivo)
 - **Modelo:** o teu GLB do Higgsfield (`fontes/ines_rig.glb`, imagem `docs/plano/fontes_3d/ines_corpo.png`), 1,65 m, 8 000 triângulos, textura KTX2; carrega depois do título (`comboio/ines_rig.glb`, 1,1 MB fora do arranque), porque só entra na V3. Troca o corpo provisório em todas as voltas (a cena dos finais com a Inês é imagem, não 3D).

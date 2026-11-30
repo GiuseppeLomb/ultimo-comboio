@@ -3,6 +3,8 @@ import * as THREE from 'three';
 import { Builder, T, V } from './builder.js';
 import { cloneMat } from './ps1.js';
 import { rng, hash2 } from '../logic/rng.js';
+import { sequencia, grelha } from '../logic/variacao.js';
+import { CARTAZ_UV } from './estacao.js';
 
 const k3 = (k) => [k, k, k];
 const vary = (p, amt, s = 1) => 1 - amt + amt * hash2(Math.round(p.x * 3) + s * 1000, Math.round(p.z * 3) + Math.round(p.y * 3) * 77);
@@ -47,6 +49,17 @@ export function buildStation(scene, M, S) {
     col: (p) => k3(vary(p, 0.22) * (0.62 + 0.38 * Math.min(1, (p.z - P.z0) / 1.2)) * (Math.abs(p.x) > 15 ? 0.8 : 1)),
   });
   b.quad(M.coping, V(P.x0, 0, P.z1), V(P.x1 - P.x0, 0, 0), V(0, 0, -P.coping), { uv: [0, 0, P.x1 - P.x0, 1], segU: 32, col: colVar(0.25) });
+  // P5 (B12): juntas de dilatação a cada 2 m e uma fissura por laje, com a variante escolhida pela regra dos vizinhos
+  // (src/logic/variacao.js: nenhuma laje igual à do lado); a variante 4 é sem fissura
+  for (let x = P.x0 + 2; x < P.x1; x += 2) b.decal(M.plain, x, 0.004, (P.z0 + P.z1 - P.coping) / 2, 0.025, P.z1 - P.coping - P.z0, 0, { col: k3(0.16) });
+  if (M.fissuras) {
+    const nx = Math.round((P.x1 - P.x0) / 2), lajes = grelha(nx, 2, 5, 47);
+    lajes.forEach((fila, j) => fila.forEach((v, i) => {
+      if (v === 4) return;
+      const x = P.x0 + 1 + i * 2, z = P.z0 + 1.3 + j * 2.1 + (hash2(i, j) - 0.5) * 0.6;
+      b.decal(M.fissuras, x, 0.005 + (i + j) * 0.0001, z, 1.6, 1.6, hash2(i * 7, j) * 6.28, { uv: [(v & 1) * 0.5, (v >> 1) * 0.5, (v & 1) * 0.5 + 0.5, (v >> 1) * 0.5 + 0.5] });
+    }));
+  }
   b.quad(M.platFace, V(P.x0, TR.bed, P.z1), V(P.x1 - P.x0, 0, 0), V(0, -TR.bed, 0), { tile: [2, 0.95], segU: 16, col: colAO(TR.bed, 0.95, 0.4) });
 
   // ---------- via (bitola ibérica, 1668 mm) ----------
@@ -98,7 +111,7 @@ export function buildStation(scene, M, S) {
   b.cyl(M.metalDark, 0.025, 1.1, { m: T(-25.4, TR.bed + 0.35, TR.z + 2.3, 0, 0.5, 0), seg: 5 });
   b.box(M.plain, 0.18, 0.16, 0.16, { m: T(-25.4, TR.bed + 0.35, TR.z + 2.0), col: [0.85, 0.85, 0.82] });
   // marco quilométrico
-  b.box(M.kmPost, 0.18, 0.65, 0.14, { m: T(13.6, TR.bed + 0.05, TR.z + 2.55, -0.05), faceUv: { f: [0, 0, 1, 1] }, col: k3(0.95) });
+  b.box(M.kmPost, 0.18, 0.65, 0.14, { m: T(13.6, TR.bed + 0.05, TR.z + 2.55, -0.05), faceUv: { f: [0, 0, 1, 1] }, col: k3(0.95), group: 'x:marco' });
 
   // ---------- muro do fundo e grades ----------
   const W = S.wall;
@@ -109,9 +122,12 @@ export function buildStation(scene, M, S) {
   b.vdecal(M.graf5, -2.05, 0.97, wz, 1.5, 0.38);
   b.vdecal(M.tags, 1.4, 0.3, wz, 0.9, 0.45);
   b.vdecal(M.tags, -6.4, 1.1, wz, 0.7, 0.35);
-  b.vdecal(M.posterB, 0.6, 0.85, wz + 0.002, 0.62, 0.62);
-  b.vdecal(M.posterC, -4.0, 1.25, wz + 0.002, 0.56, 0.42);
-  b.vdecal(M.posterA, 1.55, 1.05, wz + 0.003, 0.55, 0.55, 0.05);
+  // cartazes dos anos 80 (estacao.js), gastos e sobrepostos
+  const cartaz = (k, x, y, z, w, ry = 0, opt = {}) => b.vdecal(M.cartazes, x, y, z, w, w * 1.44, ry, { ...opt, uv: CARTAZ_UV[k] });
+  cartaz(0, 0.6, 0.78, wz + 0.002, 0.5);
+  cartaz(5, -4.0, 0.95, wz + 0.002, 0.48);
+  cartaz(7, 1.32, 0.86, wz + 0.003, 0.46, 0.04);
+  cartaz(2, -6.62, 0.8, wz + 0.002, 0.42);
   b.vdecal(M.stain, -0.6, 0.0, wz + 0.001, 0.9, 0.7, 0, { col: k3(0.6) });
   const railing = (x0, x1) => {
     for (let x = x0; x <= x1 + 0.01; x += 1.5) b.box(M.metal, 0.05, 1.1, 0.05, { m: T(x, 0, -4.12), tile: 0.5 });
@@ -132,8 +148,8 @@ export function buildStation(scene, M, S) {
   wbox(b, M.wallExt, w0, w1, 0, 1.0, fz0, fz1, { ...wo(0), ...fac, faceMat: wInt('k') });
   wbox(b, M.wallExt, w0, w1, 2.0, h, fz0, fz1, { ...wo(2.0), ...fac, faceMat: wInt('k') });
   wbox(b, M.wallExt, w1, BD.x1, 0, h, fz0, fz1, { ...wo(0), ...fac, faceMat: wInt('k') });
-  wbox(b, M.wallExt, BD.x0, BD.x0 + t, 0, h, BD.z0, fz0, { ...wo(0), faceMat: wInt('r') });
-  wbox(b, M.wallExt, BD.x1 - t, BD.x1, 0, h, BD.z0, fz0, { ...wo(0), faceMat: wInt('l') });
+  wbox(b, M.wallExt, BD.x0, BD.x0 + t, 0, h, BD.z0, fz0, { ...wo(0), ...fac, faceMat: wInt('r') });
+  wbox(b, M.wallExt, BD.x1 - t, BD.x1, 0, h, BD.z0, fz0, { ...wo(0), ...fac, faceMat: wInt('l') });
   wbox(b, M.wallExt, BD.x0 + t, BD.x1 - t, 0, h, BD.z0, BD.z0 + t, { ...wo(0), faceMat: wInt('f') });
   // azulejo (rodapé alto) na fachada
   for (const [xa, xb] of [[BD.x0, d0], [d1, w0], [w0, w1], [w1, BD.x1]]) {
@@ -142,6 +158,8 @@ export function buildStation(scene, M, S) {
     wbox(b, M.metal, xa, xb, top, top + 0.05, fz1, fz1 + 0.035, { tile: 1, ...fac });
   }
   b.vdecal(M.azPanel, (w0 + w1) / 2, 2.15, fz1 + 0.005, 1.6, 0.4, 0, fac);
+  // P5: tinta a cair, sujidade, humidade e manchas por cima da fotografia (estacao.js; mais podre na V4)
+  if (M.fachada) b.vdecal(M.fachada, (BD.x0 + BD.x1) / 2, 0, fz1 + 0.025, BD.x1 - BD.x0, h, 0, fac);
   // janela da bilheteira com grade
   b.quad(M.glassLit, V(w0, 1.0, fz0 + 0.1), V(w1 - w0, 0, 0), V(0, 1.0, 0), { uv: [0, 0, 1, 1], ...fac });
   b.quad(M.bars, V(w0, 1.0, fz1 + 0.015), V(w1 - w0, 0, 0), V(0, 1.0, 0), { uv: [0, 0, 2, 1], ...fac });
@@ -155,10 +173,17 @@ export function buildStation(scene, M, S) {
   // horário e cartaz na fachada
   wbox(b, M.wood, 8.15, 9.15, 1.2, 2.1, fz1, fz1 + 0.04, { tile: 1, ...fac });
   b.vdecal(M.horario, 8.65, 1.25, fz1 + 0.045, 0.9, 0.8, 0, fac);
-  b.vdecal(M.posterA, 5.35, 1.15, fz1 + 0.025, 0.5, 0.5, 0, fac);
+  cartaz(4, 5.35, 1.08, fz1 + 0.03, 0.44, 0, fac);
+  cartaz(3, 3.38, 1.24, fz1 + 0.03, 0.38, 0, fac);
   b.vdecal(M.tags, 3.35, 0.35, fz1 + 0.025, 0.5, 0.3, 0, fac);
   // caleira, tubo, candeeiro de parede
-  wbox(b, M.metalDark, BD.x0 - 0.2, BD.x1 + 0.2, 2.92, 3.02, fz1 + 0.15, fz1 + 0.27, { tile: 1, group: 'roof' });
+  // P5: alpendre de telha sobre a frente da bilheteira, com tabeira e caleira; as mãos-francesas são modelos
+  // (estacao.js). Corta-se com o telhado quando tapa o Nuno (main.js, corte do edifício).
+  const az0 = BD.x0 - 0.25, az1 = BD.x1 + 0.25, aZ = fz1 + 1.3;
+  b.quad(M.roof, V(az1, 2.98, fz1), V(az0 - az1, 0, 0), V(0, -0.28, aZ - fz1), { tile: 1, seg: 0.8, group: 'roof', double: true, col: colVar(0.2, 0.72) });
+  wbox(b, M.wood, az0, az1, 2.56, 2.72, aZ - 0.05, aZ, { tile: 1, group: 'roof', col: k3(0.55) });
+  wbox(b, M.metalDark, az0, az1, 2.62, 2.72, aZ, aZ + 0.1, { tile: 1, group: 'roof' });
+  out.alpendre = { x0: az0, x1: az1, z: aZ };
   b.cyl(M.metalDark, 0.05, 2.95, { m: T(BD.x1 + 0.1, 0, fz1 + 0.18), seg: 5, group: 'facade' });
   // telhado de duas águas
   const ex0 = BD.x0 - 0.2, ex1 = BD.x1 + 0.2, ez1 = BD.z1 + 0.2, ez0 = BD.z0 - 0.2, rz = (BD.z0 + BD.z1) / 2;
@@ -177,29 +202,32 @@ export function buildStation(scene, M, S) {
   wbox(b, M.wood, 5.55, 9.3, 1.0, 1.05, -5.05, fz0, { tile: 1 });
   wbox(b, M.woodRaw, 8.3, 8.8, 0.6, 0.85, -5.02, -5.0, { tile: 0.5, col: k3(0.7) }); // gaveta
   wbox(b, M.key, 8.5, 8.6, 0.7, 0.74, -5.05, -5.02);
-  wbox(b, M.metalDark, 6.25, 6.5, 1.05, 1.12, -4.75, -4.5, { col: k3(0.5) }); // telefone
-  wbox(b, M.metalDark, 6.22, 6.53, 1.12, 1.17, -4.7, -4.62, { col: k3(0.4) });
-  wbox(b, M.metalDark, 8.55, 9.3, 0, 0.95, -8.3, -7.55, { tile: 0.8, col: colAO(0, 0.6, 0.6) }); // cofre
-  b.cyl(M.metal, 0.07, 0.03, { m: T(8.92, 0.55, -7.55, 0, Math.PI / 2), seg: 8 });
-  wbox(b, M.woodRaw, 5.3, 7.1, 0.72, 0.78, -8.3, -7.45, { tile: 1 }); // secretária
-  for (const [x, z] of [[5.35, -8.25], [7.05, -8.25], [5.35, -7.5], [7.05, -7.5]]) wbox(b, M.woodRaw, x - 0.03, x + 0.03, 0, 0.72, z - 0.03, z + 0.03);
-  wbox(b, M.metalDark, 5.6, 6.0, 0.78, 0.9, -8.2, -7.9, { col: k3(0.6) });
+  // (as peças com grupo 'x:…' são trocadas pelos modelos de assets/modelos/estacao/, estacao.js)
+  const gx = (n) => ({ group: 'x:' + n });
+  wbox(b, M.metalDark, 6.25, 6.5, 1.05, 1.12, -4.75, -4.5, { col: k3(0.5), ...gx('telefone') }); // telefone
+  wbox(b, M.metalDark, 6.22, 6.53, 1.12, 1.17, -4.7, -4.62, { col: k3(0.4), ...gx('telefone') });
+  wbox(b, M.metalDark, 8.55, 9.3, 0, 0.95, -8.3, -7.55, { tile: 0.8, col: colAO(0, 0.6, 0.6), ...gx('cofre') }); // cofre
+  b.cyl(M.metal, 0.07, 0.03, { m: T(8.92, 0.55, -7.55, 0, Math.PI / 2), seg: 8, ...gx('cofre') });
+  wbox(b, M.woodRaw, 5.3, 7.1, 0.72, 0.78, -8.3, -7.45, { tile: 1, ...gx('secretaria') }); // secretária
+  for (const [x, z] of [[5.35, -8.25], [7.05, -8.25], [5.35, -7.5], [7.05, -7.5]]) wbox(b, M.woodRaw, x - 0.03, x + 0.03, 0, 0.72, z - 0.03, z + 0.03, gx('secretaria'));
+  wbox(b, M.metalDark, 5.6, 6.0, 0.78, 0.9, -8.2, -7.9, { col: k3(0.6), ...gx('secretaria') });
   // televisor de tubo em cima da secretária
-  b.box(M.tvBody, 0.5, 0.42, 0.42, { m: T(6.62, 0.78, -7.92), tile: 0.5, col: k3(0.8) });
-  b.box(M.tvBody, 0.34, 0.3, 0.12, { m: T(6.62, 0.84, -8.18), tile: 0.5, col: k3(0.6) });
-  b.vdecal(M.tvScreen, 6.6, 0.84, -7.705, 0.36, 0.28);
-  wbox(b, M.metalDark, 6.78, 6.82, 0.86, 0.88, -7.71, -7.7, { col: [0.8, 0.2, 0.15] });
-  b.decal(M.paper, 6.5, 0.785, -7.8, 0.3, 0.22, 0.3);
-  b.decal(M.paper, 6.7, 0.79, -7.7, 0.25, 0.2, -0.5);
-  wbox(b, M.woodRaw, 6.0, 6.4, 0.44, 0.48, -7.15, -6.75); // cadeira
-  wbox(b, M.woodRaw, 6.0, 6.4, 0.48, 0.95, -7.17, -7.12);
-  for (const [x, z] of [[6.03, -7.12], [6.37, -7.12], [6.03, -6.78], [6.37, -6.78]]) wbox(b, M.woodRaw, x - 0.02, x + 0.02, 0, 0.44, z - 0.02, z + 0.02);
-  wbox(b, M.metal, 3.2, 3.8, 0, 1.3, -8.3, -7.65, { tile: 0.7, col: colAO(0, 0.7, 0.6) }); // arquivo
-  for (const y of [0.35, 0.75, 1.1]) wbox(b, M.metalDark, 3.35, 3.65, y, y + 0.04, -7.65, -7.63);
+  b.box(M.tvBody, 0.5, 0.42, 0.42, { m: T(6.62, 0.78, -7.92), tile: 0.5, col: k3(0.8), ...gx('tv') });
+  b.box(M.tvBody, 0.34, 0.3, 0.12, { m: T(6.62, 0.84, -8.18), tile: 0.5, col: k3(0.6), ...gx('tv') });
+  b.vdecal(M.tvScreen, 6.6, 0.84, -7.705, 0.36, 0.28, 0, gx('tv'));
+  wbox(b, M.metalDark, 6.78, 6.82, 0.86, 0.88, -7.71, -7.7, { col: [0.8, 0.2, 0.15], ...gx('tv') });
+  b.decal(M.paper, 6.5, 0.785, -7.8, 0.3, 0.22, 0.3, gx('secretaria'));
+  b.decal(M.paper, 6.7, 0.79, -7.7, 0.25, 0.2, -0.5, gx('secretaria'));
+  wbox(b, M.woodRaw, 6.0, 6.4, 0.44, 0.48, -7.15, -6.75, gx('cadeira')); // cadeira
+  wbox(b, M.woodRaw, 6.0, 6.4, 0.48, 0.95, -7.17, -7.12, gx('cadeira'));
+  for (const [x, z] of [[6.03, -7.12], [6.37, -7.12], [6.03, -6.78], [6.37, -6.78]]) wbox(b, M.woodRaw, x - 0.02, x + 0.02, 0, 0.44, z - 0.02, z + 0.02, gx('cadeira'));
+  wbox(b, M.metal, 3.2, 3.8, 0, 1.3, -8.3, -7.65, { tile: 0.7, col: colAO(0, 0.7, 0.6), ...gx('arquivo') }); // arquivo
+  for (const y of [0.35, 0.75, 1.1]) wbox(b, M.metalDark, 3.35, 3.65, y, y + 0.04, -7.65, -7.63, gx('arquivo'));
   wbox(b, M.wood, 3.2, 3.62, 0.42, 0.47, -7.0, -5.3, { tile: 1 }); // banco interior
   wbox(b, M.woodRaw, 3.2, 3.25, 0.47, 0.95, -7.0, -5.3, { tile: 1 });
   b.vdecal(M.calendar, 4.6, 1.4, BD.z0 + t + 0.005, 0.42, 0.63);
-  b.vdecal(M.posterC, 7.8, 1.5, BD.z0 + t + 0.005, 0.6, 0.45);
+  cartaz(6, 7.8, 1.3, BD.z0 + t + 0.005, 0.46);
+  cartaz(1, 8.95, 1.15, BD.z0 + t + 0.006, 0.4);
   b.decal(M.paper, 4.6, 0.02, -5.6, 0.3, 0.3, 1.1);
   b.decal(M.stain, 7.5, 0.016, -6.3, 1.0, 0.8, 0.4, { col: k3(0.7) });
   wbox(b, M.plain, 6.29, 6.31, 2.75, h, -6.31, -6.29, { col: k3(0.1) }); // fio
@@ -261,23 +289,25 @@ export function buildStation(scene, M, S) {
   b.cyl(M.metalDark, 0.08, 0.12, { m: T(SN.x, SN.y + 0.9, SN.z), seg: 6, r1: 0.02 });
 
   // ---------- postes telegráficos, vedação, árvores ----------
+  // (do lado da câmara: somem com o Nuno dentro do comboio, B07)
+  const lc = { group: 'ladoCamara' };
   for (let x = -60; x <= 60; x += 15) {
-    b.cyl(M.bark, 0.11, 7, { m: T(x, -0.6, 10.5, 0, (hash2(x, 1) - 0.5) * 0.05), seg: 5, r1: 0.08 });
-    b.box(M.woodRaw, 1.5, 0.1, 0.1, { m: T(x, 6.3, 10.5) });
+    b.cyl(M.bark, 0.11, 7, { m: T(x, -0.6, 10.5, 0, (hash2(x, 1) - 0.5) * 0.05), seg: 5, r1: 0.08, ...lc });
+    b.box(M.woodRaw, 1.5, 0.1, 0.1, { m: T(x, 6.3, 10.5), ...lc });
   }
-  for (const dz of [-0.6, 0, 0.6]) b.box(M.plain, 120, 0.02, 0.02, { m: T(0, 6.42, 10.5 + dz), col: k3(0.15) });
-  for (let x = -60; x <= 60; x += 2.5) b.box(M.woodRaw, 0.08, 1.1, 0.08, { m: T(x, -0.6, 8.8, hash2(x * 10, 2)), col: colVar(0.3, 0.8) });
-  for (const y of [0.3, 0.8]) b.box(M.plain, 120, 0.015, 0.015, { m: T(0, -0.6 + y, 8.8), col: k3(0.25) });
+  for (const dz of [-0.6, 0, 0.6]) b.box(M.plain, 120, 0.02, 0.02, { m: T(0, 6.42, 10.5 + dz), col: k3(0.15), ...lc });
+  for (let x = -60; x <= 60; x += 2.5) b.box(M.woodRaw, 0.08, 1.1, 0.08, { m: T(x, -0.6, 8.8, hash2(x * 10, 2)), col: colVar(0.3, 0.8), group: 'x:vedacao' });
+  for (const y of [0.3, 0.8]) b.box(M.plain, 120, 0.015, 0.015, { m: T(0, -0.6 + y, 8.8), col: k3(0.25), group: 'x:vedacao' });
   S.trees.forEach(([x, z], i) => {
     const r = rng(i * 17 + 5);
     const y0 = z > 7 ? -0.6 : -0.02;
     const hT = 3.2 + r() * 2.5;
     const lean = (r() - 0.5) * 0.2;
-    b.tbox(M.bark, 0.36, 0.36, 0.16, 0.16, hT, { m: T(x, y0, z, r() * 3, lean, 0), skip: 'b' });
+    b.tbox(M.bark, 0.36, 0.36, 0.16, 0.16, hT, { m: T(x, y0, z, r() * 3, lean, 0), skip: 'b', group: 'x:arvores' });
     const nb = 5 + Math.floor(r() * 4);
     for (let k = 0; k < nb; k++) {
       const y = y0 + hT * (0.45 + r() * 0.5), a = r() * 6.28, L = 1.2 + r() * 1.8;
-      b.tbox(M.bark, 0.1, 0.1, 0.03, 0.03, L, { m: T(x, y, z, a, 0.5 + r() * 0.6, 0), skip: 'b' });
+      b.tbox(M.bark, 0.1, 0.1, 0.03, 0.03, L, { m: T(x, y, z, a, 0.5 + r() * 0.6, 0), skip: 'b', group: 'x:arvores' });
     }
   });
 
@@ -320,11 +350,14 @@ export function buildStation(scene, M, S) {
   b.box(M.wallLow, 0.25, 0.5, 0.15, { m: T(-21.0, 0, -7.4, 0.6), tile: 0.5 });
 
   // ---------- ervas, folhas, papéis, beatas, manchas ----------
+  // erva seca de novembro: quatro variantes num atlas (estacao.js), nunca a mesma duas vezes seguidas
+  const ervaV = sequencia(256, 4, 11);
+  let ervaI = 0;
   const tuft = (x, y, z, s = 1) => {
-    const a = R() * 3;
+    const a = R() * 3, q = ervaV[ervaI++ % ervaV.length], u0 = (q & 1) * 0.5, v0 = (q >> 1) * 0.5, hq = q === 3 ? 0.32 : 0.44;
     for (const da of [0, Math.PI / 2]) {
-      const ca = Math.cos(a + da) * 0.2 * s, sa = Math.sin(a + da) * 0.2 * s;
-      b.quad(M.weeds, V(x - ca, y, z - sa), V(ca * 2, 0, sa * 2), V(0, 0.32 * s, 0), { uv: [0, 0, 1, 1], col: colVar(0.3) });
+      const ca = Math.cos(a + da) * 0.22 * s, sa = Math.sin(a + da) * 0.22 * s;
+      b.quad(M.weeds, V(x - ca, y, z - sa), V(ca * 2, 0, sa * 2), V(0, hq * s, 0), { uv: [u0, v0, u0 + 0.5, v0 + 0.5], col: colVar(0.25) });
     }
   };
   for (let i = 0; i < 26; i++) tuft(W.x0 + R() * (W.x1 - W.x0), 0, -3.97, 0.6 + R() * 0.6);
@@ -340,6 +373,7 @@ export function buildStation(scene, M, S) {
   for (let i = 0; i < 40; i++) b.decal(M.leaf, P.x0 + R() * 34 - 2, 0.007 + i * 0.0001, P.z0 + R() * 5, 0.14, 0.14, R() * 6);
   for (let i = 0; i < 10; i++) b.decal(M.paper, P.x0 + R() * 32, 0.008 + i * 0.0001, P.z0 + 0.3 + R() * 4.5, 0.22, 0.2, R() * 6);
   b.decal(M.newspaper, 2.2, 0.01, -2.6, 0.5, 0.4, 0.9);
+  b.decal(M.newspaper, -2.6, 0.012, -2.67, 0.52, 0.4, 2.7); // o jornal de 1983 (objects.js 'jornal'): fica no chão em todas as voltas (C04)
   for (let i = 0; i < 14; i++) b.decal(M.stain, P.x0 + R() * 32, 0.005 + i * 0.0001, P.z0 + 0.4 + R() * 4.4, 0.6 + R() * 1.2, 0.5 + R() * 0.8, R() * 6, { col: k3(0.5) });
   for (let i = 0; i < 34; i++) {
     const near = i < 20;
@@ -358,10 +392,21 @@ export function buildStation(scene, M, S) {
     interior: [BD.x0, BD.z0, BD.x1, BD.z1],
     roof: [], facade: [], alpha: { roof: 1, facade: 1 },
   };
+  out.troca = {}; out.ladoCamara = [];
   for (const m of meshes) {
     const g = m.userData.group;
     if (g === 'roof' || g === 'facade') { m.material = cloneMat(m.material); out.cut[g].push(m.material); }
+    else if (g && g.startsWith('x:')) (out.troca[g.slice(2)] ||= []).push(m);
+    else if (g === 'ladoCamara') out.ladoCamara.push(m);
   }
+  // B01: corte por planos (como no comboio), sem transparência pontilhada. Fachada e paredes do lado: cortam-se acima de
+  // uma altura que desce até 1,05 m; telhado e alpendre: corte em z que desliza do beiral até à parede (ou tudo, dentro)
+  const mk = () => ({ uClip: { value: new THREE.Vector4(1e9, 0, 1e9, 0) }, uClipX: { value: new THREE.Vector2(BD.x0 - 0.5, BD.x1 + 0.5) } });
+  out.cut.clipFac = mk(); out.cut.clipRoof = mk();
+  out.cut.ligar = (mat, g) => { const C = g === 'roof' ? out.cut.clipRoof : out.cut.clipFac; mat.uniforms.uClip = C.uClip; mat.uniforms.uClipX = C.uClipX; };
+  out.cut.alpendre = new THREE.Box3(V(out.alpendre.x0, 2.4, BD.z1 - 0.05), V(out.alpendre.x1, 3.1, out.alpendre.z + 0.1));
+  out.cut.alpendreZ = out.alpendre.z;
+  out.cut.k = 0; out.cut.zR = out.alpendre.z + 0.05;
 
   // ---------- candeeiros (dinâmicos) ----------
   for (const L of S.lamps) {
@@ -426,5 +471,7 @@ export function buildStation(scene, M, S) {
     return m;
   };
   out.clock = { hour: mkHand(0.13, 0.035), minute: mkHand(0.2, 0.025) };
+  for (const m of out.cut.roof) out.cut.ligar(m, 'roof');
+  for (const m of out.cut.facade) out.cut.ligar(m, 'facade');
   return out;
 }

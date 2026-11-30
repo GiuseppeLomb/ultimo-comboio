@@ -45,7 +45,7 @@ test('modelos: todos comprimidos com meshopt e com a fonte guardada', () => {
   const cf = join(dir, 'fontes', 'sketchfab', 'creditos.json');
   const cred = existsSync(cf) ? JSON.parse(readFileSync(cf, 'utf8')) : {};
   const glbs = [...readdirSync(dir).filter((f) => f.endsWith('.glb')).map((f) => ['', f]),
-    ...(existsSync(join(dir, 'comboio')) ? readdirSync(join(dir, 'comboio')).filter((f) => f.endsWith('.glb')).map((f) => ['comboio', f]) : [])];
+    ...['comboio', 'estacao'].flatMap((sub) => (existsSync(join(dir, sub)) ? readdirSync(join(dir, sub)).filter((f) => f.endsWith('.glb')).map((f) => [sub, f]) : []))];
   assert.ok(glbs.length >= 4);
   for (const [sub, f] of glbs) {
     const j = glbJson(readFileSync(join(dir, sub, f)));

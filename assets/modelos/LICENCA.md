@@ -66,6 +66,24 @@ Da Poly Haven (CC0): radio.glb — "Vintage Radio Transceiver" (https://polyhave
 
 Feitos no Blender para este jogo (`tools/pipeline/kit.mjs`, `blender_kit.py`), com texturas da ambientCG (CC0): bagageiro, rolo_destino, apito, gancho, suporte_lanterna; e, para a estação, mao_francesa e marco_km.
 
+## P5: estação (`estacao/`)
+
+Do Sketchfab, descarregados pela API depois de confirmar a licença (também em `fontes/sketchfab/creditos.json`); alterados: reduzidos, à escala, comprimidos (KTX2, meshopt), cor e materiais do jogo.
+- Antique Iron Safe — pixelgrapher, CC BY 4.0: https://sketchfab.com/3d-models/196cf0d3d5094b50874dbf51064a7d3e
+- Phone VEF TA 68 — strnroman, CC BY 4.0: https://sketchfab.com/3d-models/c848036e1d5f455797476659dfd12b06
+- Rusty Filing Cabinet — Amiel Goco, CC BY 4.0: https://sketchfab.com/3d-models/619484b78fbe449ea5c0cdb68e8f2bd6
+- Rusty Electric Box — randombug, CC BY 4.0: https://sketchfab.com/3d-models/2d7b31aeab5f4b90991e137dd3786fad
+- Railway Light Signals — Voynaroveech, CC BY 4.0: https://sketchfab.com/3d-models/19ec11684eae47eb96474634750b4398
+- Dead Tree — MaX3Dd, CC BY 4.0: https://sketchfab.com/3d-models/33ccce6111604656a4b5709483670ec3
+- Old tree — evolveduk, CC BY 4.0: https://sketchfab.com/3d-models/3cb4d59eb4844dc4802480e9ee53785e
+- Wire Fence — Pixel-bit, CC BY 4.0: https://sketchfab.com/3d-models/a9fd3ae41f744b9bb8becb64180a1231
+- Ashtray (used) — Glowbox 3D, CC BY 4.0: https://sketchfab.com/3d-models/e15c6a08493a495f99970bc2e951083a
+- Bulkhead Lamp (Game Ready) — andersonmat, CC BY 4.0: https://sketchfab.com/3d-models/c7ecba33758a46c78537c1c9e6161aeb
+
+Da Poly Haven (CC0): tv.glb — "Television 02" (https://polyhaven.com/a/television_02); secretaria.glb — "Metal Office Desk" (https://polyhaven.com/a/metal_office_desk); cadeira.glb — "Painted Wooden Chair 01" (https://polyhaven.com/a/painted_wooden_chair_01).
+
+Feitos no Blender para este jogo: mao_francesa.glb e marco_km.glb (kit, `tools/pipeline/kit.mjs`).
+
 ## Gerados
 
 - jornais_custodio.glb — jornais em tecido sobre o Custódio deitado: simulação de tecido do Blender

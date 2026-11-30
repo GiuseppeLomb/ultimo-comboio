@@ -411,12 +411,14 @@
  "mao_francesa": {
   "soCor": true,
   "maxtex": 512,
-  "fonte": "kit próprio (blender_kit.py)"
+  "fonte": "kit próprio (blender_kit.py)",
+  "pasta": "estacao"
  },
  "marco_km": {
   "soCor": true,
   "maxtex": 512,
-  "fonte": "kit próprio (blender_kit.py)"
+  "fonte": "kit próprio (blender_kit.py)",
+  "pasta": "estacao"
  },
  "tv": {
   "blender": [

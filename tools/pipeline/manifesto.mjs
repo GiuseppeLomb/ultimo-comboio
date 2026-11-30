@@ -33,6 +33,7 @@ export function buildManifest() {
   for (const m of readFileSync(join(R, 'style.css'), 'utf8').matchAll(/url\('(fonts\/[^']+)'\)/g)) add('arranque', join(R, m[1]));
   for (const f of readdirSync(join(R, 'assets', 'modelos'))) if (f.endsWith('.glb')) add('modelos', join(R, 'assets', 'modelos', f));
   for (const f of walk(join(R, 'assets', 'modelos', 'comboio'))) if (f.endsWith('.glb')) add('comboio', f);
+  for (const f of walk(join(R, 'assets', 'modelos', 'estacao'))) if (f.endsWith('.glb')) add('comboio', f); // adereços da estação (P5): também depois do título
   for (const f of walk(join(R, 'assets', 'texturas'))) if (f.endsWith('.webp')) add(/[\\/]comboio[\\/]/.test(f) ? 'comboio' : 'arranque', f); // L3: texturas fotográficas
   for (const f of walk(join(R, 'assets', 'imagens', 'web'))) if (f.endsWith('.webp') && !f.endsWith('img_titulo.webp')) add('imagens', f);
   for (const f of walk(join(R, 'assets', 'audio'))) if (f.endsWith('.ogg')) add('som', f);

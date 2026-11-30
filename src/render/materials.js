@@ -31,6 +31,11 @@ export function makeMaterials(T) {
     floorTile: ps1Mat({ map: T.floorTile }),
     newspaper: ps1Mat({ map: T.newspaper, side: D }),
     posterA: ps1Mat({ map: T.posterA }),
+    // P5 (estacao.js): cartazes dos anos 80, sujidade da fachada, fissuras da plataforma, tijolo do túnel
+    cartazes: ps1Mat({ map: T.cartazes, alphaTest: 0.5 }),
+    fachada: T.fachadaSuja ? ps1Mat({ map: T.fachadaSuja, transparent: true }) : null,
+    fissuras: T.fissuras ? ps1Mat({ map: T.fissuras, transparent: true, alpha: 0.75 }) : null,
+    tunel: ps1Mat({ map: T.tunelTijolo || T.wallLow }),
     posterB: ps1Mat({ map: T.posterB }),
     posterC: ps1Mat({ map: T.posterC }),
     graf4: ps1Mat({ map: T.graf4 }),
@@ -84,7 +89,7 @@ export function makeMaterials(T) {
     lanternGlass: ps1Mat({ color: 0xffffff, emissive: 0xffe6b0, unlit: true }),
     glowWarm: ps1Mat({ map: T.glow, additive: true, unlit: true, color: 0xd8b878 }),
     bloodFloor: ps1Mat({ map: T.blood, transparent: true, alpha: 0.85 }),
-    doorPool: ps1Mat({ map: T.glow, additive: true, unlit: true, color: 0x000000, side: D }),
+    doorPool: ps1Mat({ map: T.doorPool || T.glow, additive: true, unlit: true, color: 0x000000, side: D }), // B09: com a forma da porta
     cone: ps1Mat({ map: T.cone, additive: true, unlit: true, color: 0x24302a, side: D }),
     flame: ps1Mat({ map: T.flame, additive: true, unlit: true, color: 0xffffff, fogMode: 1 }),
   };

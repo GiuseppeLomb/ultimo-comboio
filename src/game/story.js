@@ -27,7 +27,7 @@ export function createStory(K) {
   // ---------- troca de texturas por volta: a textura passa a usar a fonte da variante (serve a todos os materiais).
   // As variantes têm os mesmos parâmetros e vão para a GPU no pré-aquecimento (main.js), por isso trocar
   // não desenha nem reenvia nada (auditoria D04).
-  const SWAPS = [[Tex.signSantaLuzia, Tex.signSantaLuziaRot], [Tex.horario, Tex.horarioAlv], [Tex.trainSeat, Tex.trainSeatTorn], [Tex.trainGlass, Tex.trainGlassBroken]];
+  const SWAPS = [[Tex.signSantaLuzia, Tex.signSantaLuziaRot], [Tex.horario, Tex.horarioAlv], [Tex.trainSeat, Tex.trainSeatTorn], [Tex.trainGlass, Tex.trainGlassBroken], [Tex.azPanel, Tex.azPanelRot], [Tex.fachadaSuja, Tex.fachadaPodre]].filter(([a, b]) => a && b);
   for (const [a, b] of SWAPS) {
     for (const k of ['wrapS', 'wrapT', 'magFilter', 'minFilter', 'anisotropy', 'colorSpace', 'generateMipmaps', 'flipY', 'premultiplyAlpha', 'format', 'type', 'unpackAlignment']) b[k] = a[k];
     b.needsUpdate = true;
@@ -151,11 +151,15 @@ export function createStory(K) {
   function placeSign(strokes, lx, lz) {
     const c = document.createElement('canvas'); c.width = c.height = 128;
     const g = c.getContext('2d');
-    g.strokeStyle = '#ffffff'; g.lineWidth = 3; g.lineCap = g.lineJoin = 'round';
-    for (const s of strokes) { g.beginPath(); s.forEach((p, i) => (i ? g.lineTo(p.x * 128 / 240, p.y * 128 / 240) : g.moveTo(p.x * 128 / 240, p.y * 128 / 240))); g.stroke(); }
+    // giz a brilhar no escuro (B10): o traço com um halo esverdeado à volta
+    g.lineCap = g.lineJoin = 'round';
+    for (const [w, cor, blur] of [[7, 'rgba(150,200,170,0.35)', 8], [3, '#ffffff', 2]]) {
+      g.strokeStyle = cor; g.lineWidth = w; g.shadowColor = 'rgba(170,230,190,0.9)'; g.shadowBlur = blur;
+      for (const s of strokes) { g.beginPath(); s.forEach((p, i) => (i ? g.lineTo(p.x * 128 / 240, p.y * 128 / 240) : g.moveTo(p.x * 128 / 240, p.y * 128 / 240))); g.stroke(); }
+    }
     const tex = new THREE.CanvasTexture(c);
-    tex.magFilter = tex.minFilter = THREE.NearestFilter;
-    const mat = ps1Mat({ map: tex, additive: true, unlit: true, color: 0xa8b0a0 });
+    tex.magFilter = THREE.LinearFilter; tex.minFilter = THREE.LinearMipmapLinearFilter;
+    const mat = ps1Mat({ map: tex, additive: true, unlit: true, color: 0xc8dcc8 });
     const b = new Builder();
     b.decal(mat, lx, STATION.track.bed + 0.14, lz, 1.7, 1.7, 0);
     if (signMesh) tr.group.remove(signMesh);
@@ -192,6 +196,8 @@ export function createStory(K) {
     // estação e comboio
     puddles.visible = l >= 4;
     swapTex(Tex.signSantaLuzia, l >= 4 ? Tex.signSantaLuziaRot : null);
+    if (Tex.azPanelRot) swapTex(Tex.azPanel, l >= 4 ? Tex.azPanelRot : null); // azulejo com letras caídas (SANT  LUZ A)
+    if (Tex.fachadaPodre) swapTex(Tex.fachadaSuja, l >= 4 ? Tex.fachadaPodre : null); // mais humidade e bolor
     swapTex(Tex.horario, l >= 5 ? Tex.horarioAlv : null);
     swapTex(Tex.trainSeat, l >= 4 ? Tex.trainSeatTorn : null);
     swapTex(Tex.trainGlass, l >= 5 ? Tex.trainGlassBroken : null);

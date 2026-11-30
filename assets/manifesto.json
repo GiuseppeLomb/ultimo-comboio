@@ -4,11 +4,11 @@
   "total": 60000000
  },
  "resumo": {
-  "arranque": 14541047,
-  "comboio": 2951128,
+  "arranque": 14447674,
+  "comboio": 3949930,
   "imagens": 6217682,
   "som": 7734836,
-  "total": 31444693
+  "total": 32350122
  },
  "ficheiros": [
   {
@@ -49,7 +49,7 @@
   {
    "f": "assets/texturas/wallExt.webp",
    "grupo": "arranque",
-   "bytes": 75986
+   "bytes": 64140
   },
   {
    "f": "assets/texturas/wood.webp",
@@ -109,7 +109,7 @@
   {
    "f": "src/data/texts.js",
    "grupo": "arranque",
-   "bytes": 10743
+   "bytes": 12332
   },
   {
    "f": "src/data/train_objects.js",
@@ -129,7 +129,7 @@
   {
    "f": "src/game/story.js",
    "grupo": "arranque",
-   "bytes": 28692
+   "bytes": 29290
   },
   {
    "f": "src/logic/interact.js",
@@ -192,9 +192,14 @@
    "bytes": 5684
   },
   {
+   "f": "src/logic/variacao.js",
+   "grupo": "arranque",
+   "bytes": 1605
+  },
+  {
    "f": "src/main.js",
    "grupo": "arranque",
-   "bytes": 68408
+   "bytes": 70209
   },
   {
    "f": "src/render/actors.js",
@@ -217,6 +222,11 @@
    "bytes": 9823
   },
   {
+   "f": "src/render/estacao.js",
+   "grupo": "arranque",
+   "bytes": 33609
+  },
+  {
    "f": "src/render/fx.js",
    "grupo": "arranque",
    "bytes": 1206
@@ -229,7 +239,7 @@
   {
    "f": "src/render/materials.js",
    "grupo": "arranque",
-   "bytes": 5251
+   "bytes": 5699
   },
   {
    "f": "src/render/poses.js",
@@ -244,17 +254,17 @@
   {
    "f": "src/render/station.js",
    "grupo": "arranque",
-   "bytes": 26315
+   "bytes": 30453
   },
   {
    "f": "src/render/textures.js",
    "grupo": "arranque",
-   "bytes": 38025
+   "bytes": 38152
   },
   {
    "f": "src/render/train.js",
    "grupo": "arranque",
-   "bytes": 22090
+   "bytes": 24524
   },
   {
    "f": "src/teste/cena.js",
@@ -497,6 +507,81 @@
    "bytes": 23228
   },
   {
+   "f": "assets/modelos/estacao/armario_sinalizacao.glb",
+   "grupo": "comboio",
+   "bytes": 36420
+  },
+  {
+   "f": "assets/modelos/estacao/arquivo.glb",
+   "grupo": "comboio",
+   "bytes": 103452
+  },
+  {
+   "f": "assets/modelos/estacao/arvore_seca.glb",
+   "grupo": "comboio",
+   "bytes": 83732
+  },
+  {
+   "f": "assets/modelos/estacao/arvore_velha.glb",
+   "grupo": "comboio",
+   "bytes": 171740
+  },
+  {
+   "f": "assets/modelos/estacao/beatas.glb",
+   "grupo": "comboio",
+   "bytes": 31648
+  },
+  {
+   "f": "assets/modelos/estacao/cadeira.glb",
+   "grupo": "comboio",
+   "bytes": 26216
+  },
+  {
+   "f": "assets/modelos/estacao/cofre.glb",
+   "grupo": "comboio",
+   "bytes": 69500
+  },
+  {
+   "f": "assets/modelos/estacao/luz_teto.glb",
+   "grupo": "comboio",
+   "bytes": 22068
+  },
+  {
+   "f": "assets/modelos/estacao/mao_francesa.glb",
+   "grupo": "comboio",
+   "bytes": 64304
+  },
+  {
+   "f": "assets/modelos/estacao/marco_km.glb",
+   "grupo": "comboio",
+   "bytes": 63572
+  },
+  {
+   "f": "assets/modelos/estacao/secretaria.glb",
+   "grupo": "comboio",
+   "bytes": 84640
+  },
+  {
+   "f": "assets/modelos/estacao/sinais_luminosos.glb",
+   "grupo": "comboio",
+   "bytes": 41184
+  },
+  {
+   "f": "assets/modelos/estacao/telefone.glb",
+   "grupo": "comboio",
+   "bytes": 50492
+  },
+  {
+   "f": "assets/modelos/estacao/tv.glb",
+   "grupo": "comboio",
+   "bytes": 53284
+  },
+  {
+   "f": "assets/modelos/estacao/vedacao_arame.glb",
+   "grupo": "comboio",
+   "bytes": 78372
+  },
+  {
    "f": "assets/texturas/comboio/trainFloor.webp",
    "grupo": "comboio",
    "bytes": 27542
@@ -515,6 +600,11 @@
    "f": "assets/texturas/comboio/trainWall.webp",
    "grupo": "comboio",
    "bytes": 1082
+  },
+  {
+   "f": "assets/texturas/comboio/tunelTijolo.webp",
+   "grupo": "comboio",
+   "bytes": 18178
   },
   {
    "f": "assets/imagens/web/face_custodio_novo.webp",
@@ -835,16 +925,6 @@
    "f": "assets/modelos/jornais_custodio.glb",
    "grupo": "modelos",
    "bytes": 97780
-  },
-  {
-   "f": "assets/modelos/mao_francesa.glb",
-   "grupo": "modelos",
-   "bytes": 64304
-  },
-  {
-   "f": "assets/modelos/marco_km.glb",
-   "grupo": "modelos",
-   "bytes": 63572
   },
   {
    "f": "assets/modelos/nettle_plant.glb",

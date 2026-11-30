@@ -754,5 +754,6 @@ export function makeTextures() {
     for (let i = 0; i < 30; i++) { const x = rv() * w, y = rv() * h; g.beginPath(); g.moveTo(x, y); g.lineTo(x + (rv() - 0.5) * 60, y + (rv() - 0.5) * 12); g.stroke(); }
   });
   T.trainRoof = T.metal.clone(); // L3: passa a ser a fotografia de metal (assets/texturas/comboio/trainRoof.webp)
+  T.trainRoof.source = new THREE.Source(T.metal.image); // fonte própria: a fotografia não muda também o metal da estação
   return T;
 }

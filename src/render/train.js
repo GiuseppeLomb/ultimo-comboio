@@ -332,16 +332,43 @@ export function buildTravel(M, TR, trackZ, bed) {
   const proto = pb.mesh();
   const poles = [];
   for (let i = 0; i < 6; i++) { const p = proto.clone(); p.position.set(i * 50 - 100, 0, trackZ + 6.5); group.add(p); poles.push(p); }
-  // túnel visto de cima: paredes de tijolo dos dois lados (sem abóbada, para se ver o comboio) e chão escuro
+  // túnel (B10): hasteal e meia abóbada de tijolo do lado de lá (a do lado da câmara é cortada, para se ver o comboio),
+  // nichos de abrigo com luzes de serviço (uma em cada duas acesa), cabos presos à parede, caleira com água junto à
+  // parede, poças entre os carris e escorridos de humidade. Tijolo fotografado (tunelTijolo) depois do título.
   const tb = new Builder();
-  const R = 3.3;
-  tb.quad(M.wallLow, V(60, bed, trackZ - R), V(-120, 0, 0), V(0, 4.2, 0), { tile: 2, segU: 40, segV: 3, col: shade(bed, 3, 0.35) });
-  tb.quad(M.wallLow, V(-60, bed, trackZ + R), V(120, 0, 0), V(0, 4.2, 0), { tile: 2, segU: 40, segV: 3, col: shade(bed, 3, 0.35), group: 'near', flipN: true, double: true });
-  for (let x = -60; x <= 60; x += 6) {
-    tb.box(M.metalDark, 0.4, 4.4, 0.3, { m: T(x, bed, trackZ - R - 0.1), col: k3(0.4) });
-    tb.box(M.metalDark, 0.4, 4.4, 0.3, { m: T(x, bed, trackZ + R + 0.1), col: k3(0.4), group: 'near' });
+  const R = 3.3, HP = 2.0, tm = M.tunel || M.wallLow;
+  const perfil = [[trackZ - R, bed], [trackZ - R, bed + HP]];
+  for (let k = 1; k <= 6; k++) { const a = (k / 6) * (Math.PI / 2); perfil.push([trackZ - R * Math.cos(a), bed + HP + R * 0.8 * Math.sin(a)]); }
+  const escuro = (p) => k3(0.3 + 0.5 * Math.min(1, (p.y - bed) / 3.5) * (0.85 + 0.15 * hash2(Math.round(p.x), 9)));
+  let vv = 0;
+  for (let i = 0; i < perfil.length - 1; i++) {
+    const [z0, y0] = perfil[i], [z1, y1] = perfil[i + 1], L = Math.hypot(z1 - z0, y1 - y0);
+    tb.quad4(tm, V(-60, y0, z0), V(60, y0, z0), V(60, y1, z1), V(-60, y1, z1), { uv: [-37.5, vv / 1.6, 37.5, (vv + L) / 1.6], segU: 40, segV: Math.max(1, Math.round(L / 0.8)), double: true, col: escuro });
+    vv += L;
   }
-  tb.plane(M.gravel, -60, trackZ - R, 60, trackZ + R, bed + 0.12, { tile: 1.2, seg: 4, col: k3(0.4) });
+  tb.quad4(tm, V(60, bed, trackZ + R), V(-60, bed, trackZ + R), V(-60, bed + HP, trackZ + R), V(60, bed + HP, trackZ + R), { uv: [37.5, 0, -37.5, HP / 1.6], segU: 40, group: 'near', double: true, col: escuro });
+  tb.plane(M.gravel, -60, trackZ - R, 60, trackZ + R, bed + 0.12, { tile: 1.2, seg: 4, col: k3(0.36) });
+  // caleira com água junto à parede e poças
+  tb.plane(M.plain, -60, trackZ - R + 0.05, 60, trackZ - R + 0.35, bed + 0.125, { seg: 4, col: k3(0.05) });
+  for (let x = -57; x < 60; x += 7 + hash2(x, 3) * 5) tb.decal(M.puddle, x, bed + 0.14, trackZ - R + 0.2, 1.6 + hash2(x, 4), 0.28, 0);
+  for (let x = -55; x < 60; x += 9 + hash2(x, 5) * 7) tb.decal(M.puddle, x, bed + 0.135, trackZ + (hash2(x, 6) - 0.5) * 1.2, 0.9 + hash2(x, 7) * 0.8, 0.5, hash2(x, 8) * 3);
+  // nichos de abrigo (escuros, com lintel) e luzes de serviço
+  const lampT = cloneMat(M.lampOn);
+  lampT.uniforms.uEmissive.value.setHex(0xc07a34);
+  const brilho = cloneMat(M.glow);
+  brilho.uniforms.uColor.value.setRGB(0.55, 0.32, 0.12);
+  for (let x = -54, n = 0; x <= 54; x += 12, n++) {
+    const zw = trackZ - R + 0.02;
+    tb.box(M.plain, 1.0, 1.85, 0.03, { m: T(x, bed + 0.12, zw), col: k3(0.03) });
+    tb.box(tm, 1.2, 0.18, 0.06, { m: T(x, bed + 1.97, zw), col: k3(0.4) });
+    tb.box(M.metalDark, 0.16, 0.12, 0.1, { m: T(x, bed + 1.62, zw + 0.05), col: k3(0.5) });
+    if (n % 2 === 0) { tb.box(lampT, 0.1, 0.08, 0.06, { m: T(x, bed + 1.56, zw + 0.1) }); tb.vdecal(brilho, x, bed + 0.9, zw + 0.14, 1.5, 1.5); }
+  }
+  // cabos ao longo da parede, com suportes a cada 3 m
+  for (const [y, k] of [[1.42, 0.3], [1.5, 0.22], [1.58, 0.38]]) tb.box(M.metalDark, 120, 0.025, 0.025, { m: T(0, bed + y, trackZ - R + 0.1), col: k3(k) });
+  for (let x = -60; x <= 60; x += 3) tb.box(M.metalDark, 0.04, 0.24, 0.12, { m: T(x, bed + 1.38, trackZ - R + 0.06), col: k3(0.35) });
+  // escorridos de humidade na parede
+  for (let x = -58; x < 60; x += 4 + hash2(x, 11) * 6) tb.vdecal(M.stain, x, bed + 0.3 + hash2(x, 12) * 1.2, trackZ - R + 0.015, 0.6 + hash2(x, 13) * 0.8, 0.9 + hash2(x, 14) * 1.2, 0, { col: k3(0.35) });
   const tunnelMeshes = tb.build();
   const tunnel = new THREE.Group();
   const tunnelNear = [];

@@ -10,6 +10,7 @@ import { buildStation, quadMesh } from './render/station.js';
 import { loadActorLib, carregarActor } from './render/actors.js';
 import { gltfLoader } from './render/loaders.js';
 import { decorarComboio, trocarLanterna, bancosDaVolta } from './render/comboio_modelos.js';
+import { texturasEstacao, decorarEstacao } from './render/estacao.js';
 import { makeNuno, makeSoul, makeHomeless, makeShadow } from './render/characters.js';
 import { makeFogLayers, updateFog } from './render/fx.js';
 import { Builder } from './render/builder.js';
@@ -92,7 +93,8 @@ async function boot() {
   const camera = new THREE.PerspectiveCamera(CONFIG.cam.fov, 16 / 9, 0.3, 120);
 
   const T = makeTextures();
-  if (L3) for (const t of [T.glow, T.beam]) { t.magFilter = t.minFilter = THREE.LinearFilter; t.needsUpdate = true; } // L3: brilhos suaves, sem quadrados
+  texturasEstacao(T, STATION); // P5: azulejo, erva seca, fachada suja, cartazes, fissuras, luz das portas (desenhados)
+  if (L3) for (const t of [T.glow, T.beam, T.bars, T.glassLit]) if (t) { t.magFilter = t.minFilter = THREE.LinearFilter; t.needsUpdate = true; } // L3: brilhos e grades suaves, sem quadrados
   const M = makeMaterials(T);
   const st = buildStation(scene, M, STATION);
   // L3: cones de luz dos candeeiros (o âmbar mais forte e mais largo), com cor por vértice a desvanecer para baixo
@@ -285,6 +287,16 @@ async function boot() {
     return feito;
   });
   window.__comboioPronto = comboioPronto;
+  // P5: os adereços da estação (assets/modelos/estacao/ e os do kit) carregam depois do título, como o comboio
+  const ESTACAO = ['tv', 'secretaria', 'cadeira', 'cofre', 'telefone', 'arquivo', 'armario_sinalizacao', 'sinais_luminosos', 'arvore_seca', 'arvore_velha', 'vedacao_arame', 'beatas', 'luz_teto', 'mao_francesa', 'marco_km'];
+  window.__estacaoPronta = Promise.all([
+    ...(L3 ? [photo('tunelTijolo', 'comboio/')] : []),
+    Promise.all(ESTACAO.map((n) => GL.loadAsync('assets/modelos/estacao/' + n + '.glb').then((g) => [n, g.scene]).catch(() => [n, null]))),
+  ]).then((r) => {
+    const feito = decorarEstacao(st, Object.fromEntries(r[r.length - 1].filter(([, s]) => s)), STATION, M, scene);
+    if (R.renderer.compileAsync) R.renderer.compileAsync(scene, camera).catch(() => {});
+    return feito;
+  });
   // a Inês (gerada no Higgsfield) só entra na V3: carrega depois do título, fora do arranque
   window.__inesPronta = carregarActor(lib, 'ines', 'assets/modelos/comboio/ines_rig.glb', R.renderer).then(() => { story.trocarInes(); return true; }).catch(() => false);
   if (DEBUG) {
@@ -684,7 +696,7 @@ async function boot() {
   function surface(x, z) { return x < STATION.platform.x0 - 0.2 || z < -4.25 && !inBuilding(x, z) ? 'terra' : 'betao'; }
 
   // ---------- comboio: entrar, sair, mover ----------
-  const hit2 = new THREE.Vector3();
+  const hit2 = new THREE.Vector3(), hit3 = new THREE.Vector3();
   function nearestDoor(lx, maxD = 99) {
     let best = null, bd = maxD;
     for (const d of TRAIN.doors) {
@@ -1114,11 +1126,16 @@ async function boot() {
     ray.ray.set(camera.position, dir.normalize());
     const bh = ray.ray.intersectBox(C.box, hit);
     const occl = bh && camera.position.distanceTo(bh) < dist - 0.2;
-    const rB = inside || occl ? 0 : 1, fB = inside || occl ? 0.14 : 1;
-    C.alpha.roof += (rB - C.alpha.roof) * Math.min(1, dt * 6);
-    C.alpha.facade += (fB - C.alpha.facade) * Math.min(1, dt * 6);
-    for (const m of C.roof) m.uniforms.uAlpha.value = C.alpha.roof;
-    for (const m of C.facade) m.uniforms.uAlpha.value = C.alpha.facade;
+    // B01: corte por planos, como no comboio (sem transparência pontilhada). Dentro ou atrás do edifício a fachada e
+    // as paredes do lado descem até 1,05 m e o telhado sai todo; o alpendre, se tapar o Nuno, corta-se na linha da parede.
+    const ha = ray.ray.intersectBox(C.alpendre, hit3);
+    const occA = ha && camera.position.distanceTo(ha) < dist - 0.2;
+    const kd = Math.min(1, dt * 6);
+    C.k += ((inside || occl ? 1 : 0) - C.k) * kd;
+    C.zR += ((inside || occl ? STATION.building.z0 - 1 : occA ? STATION.building.z1 : C.alpendreZ + 0.05) - C.zR) * kd;
+    C.clipFac.uClip.value.set(1e9, 0, STATION.building.z0 + 0.25, 6 + (1.05 - 6) * C.k);
+    C.clipRoof.uClip.value.set(1e9, 0, C.zR, 1.0);
+    for (const m of st.ladoCamara) m.visible = !game.aboard; // B07: postes, vedação e árvores entre a câmara e o comboio
     void I;
     {
       // dentro: sem tejadilho; a parede do lado da câmara fica com 0,55 m e o resto (tabiques, topos, WC, bancos) com 1,05 m;
@@ -1179,7 +1196,9 @@ async function boot() {
     if (settings.reduceMotion) game.cineK = ck; // corta direto
     else game.cineK += (ck - game.cineK) * Math.min(1, dt * (game.cineSkip ? 3 : 5));
     game.cineOn = onPlat && !game.cineSkip && sh.k > 0.02 && !paused;
-    game.frameW += ((onPlat && ts.visibleAtStation ? 1 : 0) - game.frameW) * Math.min(1, dt * 1.2);
+    // B08: com o comboio parado a câmara só recua se o Nuno estiver junto à borda; na chegada e na partida, sempre
+    const querTrem = onPlat && ts.visibleAtStation && (game.run.stage !== 'portas' || player.z > STATION.platform.z1 - 1.6);
+    game.frameW += ((querTrem ? 1 : 0) - game.frameW) * Math.min(1, dt * 1.2);
     // na partida a câmara desliza um pouco atrás do comboio
     const slide = game.run.stage === 'partida' ? Math.min(4, ts.x - TRAIN.dockX) : 0;
     game.slide = settings.reduceMotion ? slide : (game.slide || 0) + (slide - (game.slide || 0)) * Math.min(1, dt * 1.5);

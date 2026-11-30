@@ -7,10 +7,15 @@
   "licenca": "CC0"
  },
  "wallExt": {
-  "id": "Plaster007",
+  "id": "PaintedPlaster016",
   "px": 1024,
-  "k": 0.7,
-  "fonte": "https://ambientcg.com/view?id=Plaster007",
+  "k": 0.6,
+  "tom": [
+   0.96,
+   0.93,
+   0.86
+  ],
+  "fonte": "https://ambientcg.com/view?id=PaintedPlaster016",
   "licenca": "CC0"
  },
  "gravel": {
@@ -73,6 +78,19 @@
    0.66
   ],
   "fonte": "https://ambientcg.com/view?id=Plastic010",
+  "licenca": "CC0"
+ },
+ "tunelTijolo": {
+  "id": "Bricks059",
+  "px": 512,
+  "k": 0.42,
+  "pasta": "comboio",
+  "tom": [
+   0.9,
+   0.82,
+   0.74
+  ],
+  "fonte": "https://ambientcg.com/view?id=Bricks059",
   "licenca": "CC0"
  }
 }
