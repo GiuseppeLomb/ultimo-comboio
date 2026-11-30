@@ -118,6 +118,7 @@ export function createGore(scene, settings) {
   const volta = new THREE.Group(); scene.add(volta); // o que sai quando a volta muda
   const vivos = []; // poças a crescer e decalques a aparecer
   const anexos = [], presos = []; // grupos presos ao comboio/túnel; peças presas a ossos (saem na limpeza)
+  const rastos = new Map();
   const red = () => !!settings.goreReduced;
   let ordem = 0;
   function chao(nome, x, y, z, w, d, rot = 0, pai = volta, cresce = 0) {
@@ -153,11 +154,22 @@ export function createGore(scene, settings) {
     chao, parede,
     poca(x, y, z, r, dur = 6, pai = volta) { const k = red() ? 0.45 : 1; return chao('poca', x, y, z, r * 2 * k, r * 1.7 * k, rnd() * 6, pai, dur); },
     // rasto de (x0, z0) a (x1, z1), com unhas no início (de onde foi puxado)
-    rasto(x0, z0, x1, z1, y, unhas = true, pai = volta) {
+    // um rasto só, que estica desde (x0, z0) até onde o corpo vai (chamar de novo com o mesmo id atualiza-o);
+    // a textura repete-se ao longo do comprimento (1 m por repetição)
+    rasto(id, x0, z0, x1, z1, y, pai = volta) {
       const dx = x1 - x0, dz = z1 - z0, L = Math.hypot(dx, dz);
       if (L < 0.05) return;
-      const m = chao('rasto', (x0 + x1) / 2, y, (z0 + z1) / 2, red() ? 0.22 : 0.55, L * 1.1, Math.atan2(-dx, -dz), pai);
-      if (unhas && !red()) chao('unhas', x0, y, z0, 0.36, 0.36, Math.atan2(-dx, -dz), pai);
+      let r = rastos.get(id);
+      if (!r || !r.m.parent) {
+        const mt = mat('rasto', red()).clone(); mt.uniforms.uMap.value = texturas().rasto.clone(); mt.uniforms.uMap.value.wrapT = THREE.RepeatWrapping; mt.uniforms.uMap.value.needsUpdate = true;
+        const m = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), mt); m.renderOrder = 3; pai.add(m);
+        if (!red()) chao('unhas', x0, y, z0, 0.36, 0.36, Math.atan2(-dx, -dz), pai);
+        r = { m }; rastos.set(id, r);
+      }
+      const m = r.m;
+      m.rotation.set(-Math.PI / 2, 0, Math.atan2(-dx, -dz)); m.position.set((x0 + x1) / 2, y + 0.006, (z0 + z1) / 2);
+      m.scale.set(red() ? 0.22 : 0.55, L, 1);
+      const uv = m.geometry.attributes.uv; for (let i = 0; i < uv.count; i++) uv.setY(i, uv.getY(i) > 0.5 ? L : 0); uv.needsUpdate = true;
       return m;
     },
     // jato: da origem, na direção dada, durante dur segundos (não acontece com gore reduzido)
@@ -241,7 +253,7 @@ export function createGore(scene, settings) {
       for (const m of [...volta.children]) volta.remove(m);
       for (const g of anexos) for (const m of [...g.children]) g.remove(m);
       for (const m of presos) if (m.parent) m.parent.remove(m);
-      presos.length = 0;
+      presos.length = 0; rastos.clear();
       vivos.length = 0; jatos.length = 0; for (const q of P) q.vivo = false; gotas.count = 0;
       ecra.style.transition = 'none'; ecra.style.opacity = '0';
     },

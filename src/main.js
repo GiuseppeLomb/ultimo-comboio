@@ -1030,7 +1030,7 @@ async function boot() {
       if (ar && !game.aboard) {
         ar.t += dt; const k = Math.min(1, ar.t / 1.1), e = k * k;
         player.x = ar.x + ar.dx * 1.3 * e; player.z = ar.z + ar.dz * 1.3 * e;
-        if (Math.hypot(player.x - ar.px, player.z - ar.pz) > 0.18) { gore.rasto(ar.px, ar.pz, player.x, player.z, ar.y, ar.t < 0.3); ar.px = player.x; ar.pz = player.z; }
+        gore.rasto('morte', ar.x, ar.z, player.x, player.z, ar.y);
         if (k >= 1 && !ar.poca) { ar.poca = true; gore.poca(player.x, ar.y, player.z, 0.6, 3); }
       } else if (ar && !ar.poca) { ar.poca = true; gore.poca(pLocal.x + tr.group.position.x, ar.y, pLocal.z + TZ, 0.5, 2.5); }
     }

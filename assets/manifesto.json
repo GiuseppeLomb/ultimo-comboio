@@ -4,11 +4,11 @@
   "total": 60000000
  },
  "resumo": {
-  "arranque": 14467883,
+  "arranque": 14468499,
   "comboio": 3910734,
   "imagens": 6217682,
   "som": 7734836,
-  "total": 32331135
+  "total": 32331751
  },
  "ficheiros": [
   {
@@ -129,7 +129,7 @@
   {
    "f": "src/game/story.js",
    "grupo": "arranque",
-   "bytes": 31975
+   "bytes": 31877
   },
   {
    "f": "src/logic/interact.js",
@@ -199,7 +199,7 @@
   {
    "f": "src/main.js",
    "grupo": "arranque",
-   "bytes": 73620
+   "bytes": 73516
   },
   {
    "f": "src/render/actors.js",
@@ -234,7 +234,7 @@
   {
    "f": "src/render/gore.js",
    "grupo": "arranque",
-   "bytes": 15856
+   "bytes": 16674
   },
   {
    "f": "src/render/loaders.js",

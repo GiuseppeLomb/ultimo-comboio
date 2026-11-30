@@ -111,7 +111,11 @@ async function build(id, gore) {
 // Pré-carrega (só os bytes, para a cache do browser) as imagens que podem aparecer em breve, uma de cada vez.
 const fetched = new Set();
 let queue = [], busy = false;
+let aquecido = false;
 export function prefetchImages(ids) {
+  // D03: a primeira imagem filtrada arranca o Worker (o pico de ~80 ms ao abrir o primeiro objeto); faz-se aqui, em
+  // tempo livre, com a primeira imagem da lista (fica em cache, pronta a abrir)
+  if (!aquecido && ids.length) { aquecido = true; const idle = window.requestIdleCallback || ((f) => setTimeout(f, 300)); idle(() => filteredImage([...ids][0])); }
   for (const id of ids) if (!fetched.has(id) && (!manifest || manifest.has(id))) { fetched.add(id); queue.push(id); }
   if (!busy) pump();
 }

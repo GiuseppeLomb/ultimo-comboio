@@ -483,8 +483,7 @@ export function createStory(K) {
     const x = ines.lev0.x - 2.2 * e, z = ines.lev0.z, y = TRAIN.floor;
     // P7: o rasto de quem é puxado, com as unhas a riscar o chão no início, e a poça onde some
     if (gore) {
-      const px = ines.levP ?? ines.lev0.x;
-      if (Math.abs(px - x) > 0.2) { gore.rasto(px, z, x, z, y, ines.levP === undefined, noComboio); ines.levP = x; }
+      gore.rasto('ines', ines.lev0.x, z, x, z, y, noComboio);
       if (k >= 1) { gore.poca(x - 0.3, y, z, 0.55, 3, noComboio); gore.poca(x - 0.2, y, z + 0.5, 0.25, 2, noComboio); }
     }
     inesA.root.position.set(G + x, y, TZ + z); inesA.root.rotation.y = Math.PI / 2; // de frente para o Nuno, puxada para trás

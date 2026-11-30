@@ -26,6 +26,7 @@ Depois de pôr imagens em `assets/imagens/<id>.png`: `node tools/listar-imagens.
 | Produto P5 Estação | **feita** (B01, B06–B12 e C04 fechados; teste de vizinhos verde) |
 | Produto P6 Câmara e transições | **feita** (D01, D02, D05–D07 fechados; auditoria fotograma a fotograma sem cortes para preto nem fotogramas isolados) |
 | Produto P7 Gore 3D | **feita** (cada momento capturado com e sem Gore reduzido; sem flashes brancos) |
+| Produto P8 Polimento e versão 2.0 | **feita** no que se pode medir aqui (falta o teste em telemóveis reais e no Firefox) |
 
 ## Feito na fase 1b
 - **Personagens CC0 animadas** (Quaternius): Nuno (casaco cinzento, ganga), Custódio deitado no banco (pose de "Death", de costas, um braço de fora com a chave triangular, jornais por cima), alma de teste (fato, jornal amarrotado colado à cara, anda aos solavancos: a animação só avança a cada passo). Animações: Idle, Walk, Run, HitRecieve (susto), Death, Interact. Shader PS1 com skinning, normais suaves (Gouraud), texturas pintadas por código (tecido gasto com sujidade, pele com manchas, cabelo).
@@ -127,6 +128,17 @@ Depois de pôr imagens em `assets/imagens/<id>.png`: `node tools/listar-imagens.
 - **Finais** (`TXT.endingSlides`): cena em diapositivos (imagem com o filtro, texto à máquina, clique/Espaço avança) e cartão com o título do final, "Final N de 4", finais encontrados, Créditos / Voltar ao título. Final 3 com a Inês acrescenta "Saímos dois. Às 23:59 ela ainda acorda a gritar." Final 4: luz branca, almas com rosto, os seis nomes um a um, o Custódio com rosto ("Obrigado. Sai na próxima."), amanhecer em Santa Luzia com o comboio normal e o maquinista a acenar, "Às 23:59, nenhum comboio voltou a parar em Santa Luzia." Música `final_alvorada` no 4, `final_desfazer` nos outros.
 - Testado no browser (1280×720 e 390×844, consola sem erros): aviso, título com e sem progresso, confirmação, créditos até ao fim, Definições a partir do título, finais 3 (com Inês) e 4 até ao cartão e de volta ao título com o final marcado, final 2 a partir do jogo.
 - Limitação: `img_final_troca` e `img_final_alvorada_1` ainda não existem (aparecem o marcador escuro e, no 4, a luz branca).
+
+## Produto — P8: polimento e versão 2.0
+- **Desempenho** (`perf.cjs`, 390×844 com toque, CPU 4× mais lenta): as peças do comboio passaram a ser cortadas pela câmara quando estão fora do ecrã (estavam marcadas para se desenharem sempre) e as árvores ficaram com 1 300–1 500 triângulos. Estação 150 fps (52 chamadas de desenho, 133 mil triângulos), chegada e portas 81 fps (135 chamadas, 179 mil), a bordo 82 fps (132 chamadas, 168 mil), viagem 103 fps (105 chamadas, 84 mil); p95 entre 8,7 e 15,6 ms, abaixo dos 16,6 ms dos 60 fps. Na chegada ficam 179 mil triângulos, acima dos 150 mil do plano, mas com folga de tempo.
+- **D03** (pico ao abrir o primeiro objeto): o Worker das imagens arranca em tempo livre com a primeira imagem da volta, em vez de no clique.
+- **Motores:** WebKit (o do Safari, via Playwright) arranca em 3 s, carrega tudo, WebGL2, sem erros. O Firefox do Playwright não abre neste computador (o Windows não deixa correr o executável): fica para testares.
+- **Acessibilidade:** as definições já existentes (volume, sem som, Gore reduzido, tamanho do texto, reduzir movimento) cobrem o gore novo: com reduzir movimento não há salpicos na câmara nem rasgão; a camada de salpicos fica escondida dos leitores de ecrã.
+- **Créditos:** todos os modelos (Sketchfab CC BY com autor, link e alterações; Poly Haven, Quaternius, Higgsfield, peças próprias), texturas (ambientCG, Poly Haven, desenhadas por código), bibliotecas (three.js, Basis Universal, zstddec, SMAA, meshopt), letra, som e imagens.
+- **Versão 2.0** no título. O protótipo continua em `/prototipo/`.
+- **Auditoria repetida:** `aud_tour.cjs` em 1280×720 e 390×844 (42 capturas cada, sem erros), `aud_close.cjs` (39 planos, sem erros), `aud_hits.cjs` (nenhum clicável a zero), `aud_frames.cjs` (sem cortes para preto nem fotogramas isolados). O protótipo em `/prototipo/` carrega sem erros.
+- **Gore (acerto):** os rastos de arrasto (morte e Inês) são um só, que estica desde onde o corpo foi agarrado, com a textura a repetir ao longo do comprimento.
+- **Orçamento de download:** arranque 14,5 MB (máx. 15), total 32,3 MB (máx. 60).
 
 ## Produto — P7: gore no 3D
 - **Módulo** `src/render/gore.js`: o sangue da cena de teste aprovada (salpicos com raios e gotículas, escorridos de largura variável com gota no fim, mãos com falhas de pressão, poça com lóbulos e regos), mais rasto de arrasto, marcas de unhas, pele sem rosto a rasgar; jatos de gotas com gravidade que deixam manchas ao cair; poças que crescem; salpicos na câmara numa camada por cima do jogo. Só vermelho escuro e preto: nunca branco.

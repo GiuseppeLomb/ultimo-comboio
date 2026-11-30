@@ -19,7 +19,7 @@ function material(src, tr, grupo, opts = {}) {
 // uma cópia do modelo com os materiais do jogo, posta em (x, y, z), rodada ry em volta da vertical, com escala s
 function peca(tr, cena, grupo, x, y, z, ry = 0, s = 1, opts = {}) {
   const o = cena.clone(true);
-  o.traverse((m) => { if (m.isMesh) { m.material = material(m.material, tr, grupo, opts); m.frustumCulled = false; m.userData.group = grupo; } });
+  o.traverse((m) => { if (m.isMesh) { m.material = material(m.material, tr, grupo, opts); m.userData.group = grupo; } }); // cortadas pela câmara quando fora do ecrã (P8)
   o.position.set(x, y, z); o.rotation.y = ry;
   if (Array.isArray(s)) o.scale.set(...s); else o.scale.setScalar(s);
   tr.group.add(o);
@@ -50,7 +50,7 @@ function juntar(tr, cena, grupo, matrizes, opts = {}) {
   if (!partes.length) return null;
   const g = mergeGeometries(partes, false);
   const mesh = new THREE.Mesh(g, material(mat, tr, grupo, opts));
-  mesh.frustumCulled = false; mesh.userData.group = grupo;
+  mesh.userData.group = grupo;
   tr.group.add(mesh);
   return mesh;
 }
