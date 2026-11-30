@@ -28,10 +28,11 @@
   "licenca": "CC0"
  },
  "roof": {
-  "id": "RoofingTiles012A",
+  "ph": "roof_09",
   "px": 512,
-  "k": 0.75,
-  "fonte": "https://ambientcg.com/view?id=RoofingTiles012A",
+  "k": 0.8,
+  "altura": 256,
+  "fonte": "https://polyhaven.com/a/roof_09",
   "licenca": "CC0"
  }
 }

@@ -20,6 +20,7 @@ export const U = {
   // L3: nevoeiro de altura (queda por metro, força) e força do brilho molhado (0 no protótipo)
   uFogHK: { value: new THREE.Vector2(0, 0) },
   uWetK: { value: 0 },
+  uTempo: { value: 0 }, // segundos, para a ondulação das poças
 };
 
 const BAYER = /* glsl */ `
@@ -46,7 +47,7 @@ uniform vec3 uLightCol[${MAXL}];
 uniform float uLightRange[${MAXL}];
 uniform int uLightCount;
 uniform vec3 uAmbient, uMoonDir, uMoonCol;
-uniform float uFogNear, uFogFar, uUnlit, uWrap;
+uniform float uFogNear, uFogFar, uUnlit, uWrap, uSemLuz;
 uniform vec2 uSnap, uScroll;
 uniform vec3 uRim;
 uniform vec2 uFogHK;
@@ -70,6 +71,7 @@ void main() {
     L = uAmbient + uMoonCol * max(dot(n, uMoonDir), 0.0);
     for (int i = 0; i < ${MAXL}; i++) {
       if (i >= uLightCount) break;
+      if (float(i) == uSemLuz) continue; // uma luz que não chega a esta superfície (ex.: o candeeiro ao topo do telhado)
       vec3 d = uLightPos[i] - wp.xyz;
       float dist = length(d);
       float a = clamp(1.0 - dist / uLightRange[i], 0.0, 1.0);
@@ -107,14 +109,17 @@ uniform sampler2D uMap;
 uniform float uHasMap, uAlpha, uAlphaTest, uFogMode, uBlend;
 uniform vec3 uColor, uEmissive, uFogColor;
 // corte por planos (comboio): acima de uma altura, por faixas de z e dentro de um intervalo de x
+// uClipSoft > 0: o primeiro corte esbate-se ao longo de z (de uClip.x a uClip.x + uClipSoft), com ruído, sem grelha
 uniform vec4 uClip;
 uniform vec2 uClipX;
-// L3: brilho molhado por píxel (as superfícies com uWet refletem as luzes, sobretudo a âmbar)
+uniform float uClipSoft;
+// L3: brilho molhado por píxel (as superfícies com uWet refletem as luzes, sobretudo a âmbar). Só as poças (uPoca)
+// espelham as luzes: reflexo curto, partido em traços e a ondular; o resto do chão molhado tem um brilho largo e fraco.
 uniform vec3 uLightPos[${MAXL}];
 uniform vec3 uLightCol[${MAXL}];
 uniform float uLightRange[${MAXL}];
 uniform int uLightCount;
-uniform float uWet, uWetK, uUnlit, uAdd;
+uniform float uWet, uWetK, uUnlit, uAdd, uPoca, uTempo, uSemLuz;
 varying vec3 vN;
 varying vec3 vWP;
 varying vec3 vLight;
@@ -123,7 +128,11 @@ varying float vW;
 varying float vFog;
 ${BAYER}
 void main() {
-  if (vWP.x > uClipX.x && vWP.x < uClipX.y && ((vWP.z > uClip.x && vWP.y > uClip.y) || (vWP.z > uClip.z && vWP.y > uClip.w))) discard;
+  if (vWP.x > uClipX.x && vWP.x < uClipX.y) {
+    float f1 = vWP.y > uClip.y ? smoothstep(uClip.x, uClip.x + max(uClipSoft, 0.0001), vWP.z) : 0.0;
+    if (vWP.z > uClip.z && vWP.y > uClip.w) discard;
+    if (f1 > fract(sin(dot(floor(gl_FragCoord.xy), vec2(12.9898, 78.233))) * 43758.5453)) discard;
+  }
   vec2 uv = vUvA / vW;
   vec4 t = vec4(1.0);
   if (uHasMap > 0.5) t = texture2D(uMap, uv);
@@ -136,18 +145,30 @@ void main() {
     vec3 toP = normalize(vWP - cameraPosition);
     for (int i = 0; i < ${MAXL}; i++) {
       if (i >= uLightCount) break;
+      if (float(i) == uSemLuz) continue;
       vec3 d = uLightPos[i] - vWP;
       float dist = length(d);
       float a = clamp(1.0 - dist / (uLightRange[i] * 2.2), 0.0, 1.0);
-      if (N.y > 0.6) {
-        // chão molhado: a imagem da luz espelhada no chão, esticada na direção da câmara (riscos, não discos)
+      if (N.y > 0.6 && uPoca > 0.5) {
+        // poça: a imagem da luz espelhada na água, curta, a ondular e partida em traços (as rugas da água)
         vec3 Lm = vec3(uLightPos[i].x, 2.0 * vWP.y - uLightPos[i].y, uLightPos[i].z);
         vec3 toL = normalize(Lm - cameraPosition);
         float dAz = atan(toP.z, toP.x) - atan(toL.z, toL.x);
         dAz = mod(dAz + 3.14159265, 6.2831853) - 3.14159265;
         float dEl = asin(clamp(toP.y, -1.0, 1.0)) - asin(clamp(toL.y, -1.0, 1.0));
-        float sa = mix(0.05, 0.014, wet), se = mix(0.06, 0.14, wet);
-        S += uLightCol[i] * exp(-dAz * dAz / (sa * sa) - dEl * dEl / (se * se)) * clamp(1.0 - dist / (uLightRange[i] * 1.2), 0.0, 1.0) * 0.9;
+        float onda = sin(vWP.x * 23.0 + vWP.z * 9.0 + uTempo * 1.7) * 0.6 + sin(vWP.z * 31.0 - vWP.x * 7.0 - uTempo * 2.3) * 0.4;
+        dAz += onda * 0.012;
+        dEl += sin(vWP.x * 17.0 - uTempo * 1.3) * 0.006;
+        float tracos = smoothstep(-0.2, 0.5, sin(dEl * 260.0 + onda * 2.5 + uTempo * 2.0)); // partido em traços
+        float sa = 0.022, se = 0.05;
+        S += uLightCol[i] * exp(-dAz * dAz / (sa * sa) - dEl * dEl / (se * se)) * tracos * clamp(1.0 - dist / (uLightRange[i] * 1.4), 0.0, 1.0) * 1.3;
+        // poca 2 (sangue, mais espesso): também um lustro largo perto da luz
+        vec3 H = normalize(d / max(dist, 0.001) + V);
+        S += uLightCol[i] * pow(max(dot(N, H), 0.0), 10.0) * a * 0.3 * clamp(uPoca - 1.0, 0.0, 1.0);
+      } else if (N.y > 0.6) {
+        // chão húmido: brilho largo e fraco, sem riscos
+        vec3 H = normalize(d / max(dist, 0.001) + V);
+        S += uLightCol[i] * pow(max(dot(N, H), 0.0), 16.0) * a * 0.12;
       } else {
         vec3 H = normalize(d / max(dist, 0.001) + V);
         S += uLightCol[i] * pow(max(dot(N, H), 0.0), 60.0) * a;
@@ -173,7 +194,8 @@ void main() {
   else gl_FragColor = vec4(c, a); // transparente: o alfa do alvo fica como está
 }`;
 
-// opts: map, color, emissive, alpha, alphaTest, unlit, wrap, transparent (mistura), additive, side, fogMode
+// opts: map, color, emissive, alpha, alphaTest, unlit, wrap, transparent (mistura), additive, side, fogMode,
+//       wet (brilho molhado), poca (espelha as luzes), semLuz (índice de uma luz que não a ilumina), rim
 export function ps1Mat(opts = {}) {
   const blend = !!(opts.transparent || opts.additive);
   const m = new THREE.ShaderMaterial({
@@ -188,6 +210,9 @@ export function ps1Mat(opts = {}) {
       uUnlit: { value: opts.unlit ? 1 : 0 },
       uWrap: { value: opts.wrap ?? 0.3 },
       uWet: { value: opts.wet ?? 0 },
+      uPoca: { value: +(opts.poca || 0) }, // 1 água, 2 sangue
+      uSemLuz: { value: opts.semLuz ?? -1 },
+      uClipSoft: { value: 0 },
       uScroll: { value: new THREE.Vector2() },
       uRim: { value: new THREE.Vector3(...(opts.rim || [0, 0, 0])) },
       uFogMode: { value: opts.fogMode ?? (opts.additive ? 1 : 0) },

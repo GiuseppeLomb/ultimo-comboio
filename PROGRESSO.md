@@ -20,7 +20,7 @@ Depois de pôr imagens em `assets/imagens/<id>.png`: `node tools/listar-imagens.
 | 7 Testes e versão final | **feita** (versão 1.0, agora o protótipo em `/prototipo/`) |
 | Produto P1 Pipeline | **feita** (KTX2 ativo desde a cena de teste) |
 | Produto P2 Look L3 | **feita** (o protótipo continua em `?look=L1`) |
-| Produto: cena de teste | **direção aprovada**; passo A (objetos novos) feito, B (correções) e C (lista de assets) a seguir |
+| Produto: cena de teste | **direção aprovada**; passos A (objetos novos) e B (correções) feitos, C (lista de assets) a seguir |
 
 ## Feito na fase 1b
 - **Personagens CC0 animadas** (Quaternius): Nuno (casaco cinzento, ganga), Custódio deitado no banco (pose de "Death", de costas, um braço de fora com a chave triangular, jornais por cima), alma de teste (fato, jornal amarrotado colado à cara, anda aos solavancos: a animação só avança a cada passo). Animações: Idle, Walk, Run, HitRecieve (susto), Death, Interact. Shader PS1 com skinning, normais suaves (Gouraud), texturas pintadas por código (tecido gasto com sujidade, pele com manchas, cabelo).
@@ -122,6 +122,26 @@ Depois de pôr imagens em `assets/imagens/<id>.png`: `node tools/listar-imagens.
 - **Finais** (`TXT.endingSlides`): cena em diapositivos (imagem com o filtro, texto à máquina, clique/Espaço avança) e cartão com o título do final, "Final N de 4", finais encontrados, Créditos / Voltar ao título. Final 3 com a Inês acrescenta "Saímos dois. Às 23:59 ela ainda acorda a gritar." Final 4: luz branca, almas com rosto, os seis nomes um a um, o Custódio com rosto ("Obrigado. Sai na próxima."), amanhecer em Santa Luzia com o comboio normal e o maquinista a acenar, "Às 23:59, nenhum comboio voltou a parar em Santa Luzia." Música `final_alvorada` no 4, `final_desfazer` nos outros.
 - Testado no browser (1280×720 e 390×844, consola sem erros): aviso, título com e sem progresso, confirmação, créditos até ao fim, Definições a partir do título, finais 3 (com Inês) e 4 até ao cartão e de volta ao título com o final marcado, final 2 a partir do jogo.
 - Limitação: `img_final_troca` e `img_final_alvorada_1` ainda não existem (aparecem o marcador escuro e, no 4, a luz branca).
+
+## Produto — cena de teste, passo B: correções
+- **Reflexos:** só as poças espelham as luzes (opção `poca` do material): o reflexo é curto, a ondular e partido em traços (as rugas da água); o resto do chão molhado tem um brilho largo e fraco, sem riscos. A poça da frente do Nuno está onde a câmara de três quartos vê a imagem do candeeiro.
+- **Telhado:** telha de barro velha fotografada (Poly Haven "Roof 09", CC0, 4 m por repetição, `tools/pipeline/texturas.mjs` passa a aceitar a Poly Haven) com o relevo do mapa de altura em geometria (11 000 triângulos; a luz é por vértice). O candeeiro já não ilumina o topo do telhado (opção `semLuz` do material: está abaixo do beiral).
+- **Corte do beiral** (como o corte do comboio): quando a câmara está à frente da fachada e o jogador perto dela, o beiral, as mãos-francesas e a parte do telhado à frente da parede desfazem-se em ruído ao longo de 0,45 m (com transição), e veem-se o azulejo, a porta e o banco. A parede sobe até ao telhado para não abrir uma fresta. `?telhado=1` mostra o telhado inteiro.
+- **Pretos:** nevoeiro verde-água quase preto, mais denso com a altura e a distância (de 4 a 20 m), vinheta mais forte; para compensar, mais luar e luz ambiente perto. Medido (`tools/pipeline/medir_cor.py`, agora também com a percentagem de pretos profundos, valor < 0,1):
+
+  | imagem | âmbar | verde-água | escuro/neutro | pretos profundos |
+  |---|---|---|---|---|
+  | alvo_estacao_v1 | 9,4% | 60,8% | 29,8% | 18,9% |
+  | cena V1 antes | 8,9% | 86,1% | 5,0% | — |
+  | **cena V1 agora** | **12,3%** | **56,5%** | **31,2%** | 49,8% |
+  | alvo_estacao_v4 | 10,9% | 54,8% | 34,3% | 30,1% |
+  | cena V4 antes | 7,4% | 85,1% | 7,5% | — |
+  | **cena V4 agora** | **8,6%** | **59,8%** | **31,7%** | 49,9% |
+
+  Os escuros batem com os alvos (30–34%). **Limitação:** nos alvos os escuros são pretos fundos em poucas zonas e os meios-tons (nevoeiro e parede) são mais claros; na cena há mais píxeis muito escuros (50% contra 19–30%). Fica para afinar com a cena completa de P5 (mais nevoeiro iluminado ao fundo).
+- **Sangue (V4):** decalques com máscara desenhados no jogo: salpicos (mancha irregular, raios finos com gota na ponta, gotículas) e escorridos de largura variável que afinam e acabam numa gota, na fachada, no azulejo, na placa (dentro do painel) e na face da plataforma; mãos de sangue com dedos e falhas de pressão, e uma arrastada, no assento e no encosto do banco (a posição mede-se no modelo); poça grande e brilhante entre o Custódio e o Nuno, a crescer, que espelha o candeeiro e tem lustro largo.
+- **Câmara do produto** (`CONFIG.camProduto`): na estação a três quartos, 35° de inclinação e mais perto, a seguir o jogador (o Nuno ocupa cerca de 1/4 da altura do ecrã, 7,6 m); dentro do comboio 50°; transição suave entre as duas em 1,4 s (início e fim lentos). Na cena: ligações "estação", "comboio" e "transição" (ou tecla C). O jogo passa a usá-la em P3–P5, com o cenário novo; até lá fica a câmara do protótipo.
+- Comparações: [`cena_teste_v1.jpg`](docs/plano/cena_teste_v1.jpg), [`cena_teste_v4.jpg`](docs/plano/cena_teste_v4.jpg), [`cena_teste_pormenores.jpg`](docs/plano/cena_teste_pormenores.jpg).
 
 ## Produto — cena de teste, passo A: objetos 3D novos
 - **Cinco objetos gerados no Higgsfield (Tripo H3.1)** em `assets/modelos/fontes/` (imagens de origem em `docs/plano/fontes_3d/`), passados pelo pipeline (`tools/pipeline/modelos.json`): escala real, origem na base, maior medida horizontal em X (opção nova `--eixo-x`; `--rodar` para virar a janela), redução e textura de cor em KTX2. Candeeiro 3,8 m (3 000 triângulos), caixote de rede 0,75 m (2 500), placa 1,9 m de largura (2 000), porta dupla 2,4 m (2 000), janela 1,55 m (2 200).

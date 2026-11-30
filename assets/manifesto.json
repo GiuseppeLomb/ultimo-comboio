@@ -4,10 +4,10 @@
   "total": 60000000
  },
  "resumo": {
-  "arranque": 7173706,
+  "arranque": 7231303,
   "imagens": 6217682,
   "som": 7734836,
-  "total": 21126224
+  "total": 21183821
  },
  "ficheiros": [
   {
@@ -36,9 +36,14 @@
    "bytes": 18174
   },
   {
+   "f": "assets/texturas/roof_altura.webp",
+   "grupo": "arranque",
+   "bytes": 6408
+  },
+  {
    "f": "assets/texturas/roof.webp",
    "grupo": "arranque",
-   "bytes": 3820
+   "bytes": 44218
   },
   {
    "f": "assets/texturas/wallExt.webp",
@@ -73,7 +78,7 @@
   {
    "f": "src/data/config.js",
    "grupo": "arranque",
-   "bytes": 1494
+   "bytes": 1933
   },
   {
    "f": "src/data/items.js",
@@ -103,7 +108,7 @@
   {
    "f": "src/data/texts.js",
    "grupo": "arranque",
-   "bytes": 9235
+   "bytes": 9233
   },
   {
    "f": "src/data/train_objects.js",
@@ -228,7 +233,7 @@
   {
    "f": "src/render/ps1.js",
    "grupo": "arranque",
-   "bytes": 19242
+   "bytes": 20978
   },
   {
    "f": "src/render/station.js",
@@ -248,7 +253,7 @@
   {
    "f": "src/teste/cena.js",
    "grupo": "arranque",
-   "bytes": 26679
+   "bytes": 35297
   },
   {
    "f": "src/ui/debug.js",

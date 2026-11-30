@@ -8,6 +8,10 @@ export const CONFIG = {
   // L3: nevoeiro de altura, brilho molhado, luz ambiente e luar mais fortes e nevoeiro verde-água iluminado
   // (os mesmos valores da cena de teste: o âmbar fica só perto do candeeiro e o resto lê-se em verde-água)
   l3: { fogHK: [0.7, 0.45], wet: 1, ambientK: 2.0, moonK: 2.4, fog: [0.2, 0.27, 0.26] },
+  // câmara do produto (cena de teste; o jogo passa a usá-la em P3–P5): na estação a três quartos (52° de rotação em
+  // relação à fachada, 35° de inclinação, a personagem com cerca de 1/4 da altura do ecrã); dentro do comboio 50°;
+  // transição suave entre as duas (segundos)
+  camProduto: { estacao: { pitch: 35, yaw: 38, dist: 7.6, fov: 40 }, comboio: { pitch: 50, yaw: 38, dist: 7.0, fov: 40 }, transicao: 1.4 },
   cam: { pitch: 58, fov: 34, dist: 7.4, maxDist: 14, yaw: 0, follow: 3.2, minWidth: 5.4, // ~30% mais perto que na fase 1
     portrait: { pitch: 60, yaw: -28, lookAhead: 1.3, maxDist: 12.5, ambient: 1.45, fog: 8 } }, // retrato: mais alto, Nuno mais abaixo, mais luz
   player: { speed: 2.2, run: 3.6, radius: 0.28 },
